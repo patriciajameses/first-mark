@@ -13,19 +13,38 @@ import type {
 
 export const INTENT_META: Record<
   Intent,
-  { label: string; subtitle: string; hint: string }
+  { label: string; cardLabel: string; subtitle: string; hint: string }
 > = {
   practice: {
     label: 'Practice a skill',
+    cardLabel: 'Practice drill',
     subtitle: 'Warmups, quick studies, and low-pressure drills',
-    hint: 'Repetition beats perfection — treat this page as scratch paper.',
+    hint: 'Goal: finish the timer, not a masterpiece.',
   },
   piece: {
     label: 'Make a piece',
+    cardLabel: 'Project prompt',
     subtitle: 'A cohesive drawing or painting idea with mood and story',
-    hint: 'Commit to one rough thumbnail before refining a single detail.',
+    hint: 'Goal: finish the timer, not a masterpiece.',
   },
 };
+
+export const QUICK_TIMER_MINUTES = [5, 10, 25] as const;
+
+export const DEFAULT_SKILL_TAGS = [
+  'hands',
+  'lighting',
+  'ink',
+  'shapes',
+  'color',
+  'gesture',
+  'composition',
+  'perspective',
+  'value',
+  'texture',
+  'faces',
+  'silhouettes',
+] as const;
 
 export const TIME_META: Record<
   TimeEnergy,
@@ -116,6 +135,7 @@ interface SubjectEntry {
 
 const PRACTICE_SUBJECTS: Record<TimeEnergy, SubjectEntry[]> = {
   '10m': [
+    { text: 'Draw 5 messy 2-minute silhouettes focusing only on big shapes', vibe: 'Loose' },
     { text: 'Your nearest mug seen from a dramatic low angle', vibe: 'Observational' },
     { text: 'Five quick gestures of people waiting in line', vibe: 'Loose' },
     { text: 'One crumpled paper napkin drawn only as shadow shapes', vibe: 'Minimal' },
@@ -171,6 +191,7 @@ const PIECE_SUBJECTS: Record<TimeEnergy, SubjectEntry[]> = {
     { text: 'A chaotic bouquet of wildflowers spilling out of a jam jar', vibe: 'Loose' },
   ],
   '30m': [
+    { text: 'A cramped midnight ramen stall in heavy rain', vibe: 'Moody' },
     { text: 'A corner bakery window seen through light rain at blue hour', vibe: 'Cozy' },
     { text: 'A florist wrapping unruly eucalyptus in crinkled brown paper', vibe: 'Observational' },
     { text: 'A small wooden pier vanishing softly into still morning fog', vibe: 'Atmospheric' },
@@ -208,6 +229,7 @@ const STYLES_BY_VIBE: Record<VibeTag, string[]> = {
     'Quiet still-life realism — loose around the edges',
   ],
   Moody: [
+    'Chunky ink outlines + only 2 colors',
     'Blue-hour melancholy with deep shadow masses',
     'Rain-washed noir hush and one glowing accent',
     'Subdued muted tones with heavy, quiet atmosphere',
@@ -218,6 +240,7 @@ const STYLES_BY_VIBE: Record<VibeTag, string[]> = {
     'Lighthearted hand-inked charm, imperfect on purpose',
   ],
   Minimal: [
+    'Chunky ink outlines + only 2 colors',
     'Bold flat graphic shapes with generous negative space',
     'Spare Japanese-woodblock simplicity and calm balance',
     'Reduced to essential curves — zero clutter',
@@ -251,7 +274,8 @@ const STYLES_BY_VIBE: Record<VibeTag, string[]> = {
 
 const CONSTRAINTS_BY_TOOL: Record<ToolMedium, string[]> = {
   pencil: [
-    '10-minute timer — no erasing allowed',
+    'No erasing for the first 5 minutes',
+    'Use only straight lines',
     'Use only 3 values: paper white, mid-grey, and dark graphite',
     'Start with light gestural shapes — no dark outlines yet',
     'Keep the pencil on the page for your first 60 seconds',
@@ -259,14 +283,16 @@ const CONSTRAINTS_BY_TOOL: Record<ToolMedium, string[]> = {
     'Leave 40% of the sketchbook page completely untouched',
   ],
   digital: [
+    'No erasing for the first 5 minutes',
+    'Use only straight lines',
     'Work on a single layer only — no undo button for 5 minutes',
     'Use only 2 colors plus white or dark charcoal',
     'Stick to one hard-edged brush at a slightly chunky size',
     'Block the entire scene with the lasso tool before adding detail',
     'Stay zoomed out at 50% until the shapes read clearly',
-    'Lock your palette before drawing the first stroke',
   ],
   paint: [
+    'No erasing for the first 5 minutes',
     'Use only 2 colors — mix everything between them',
     'No sketching first; jump straight in with the biggest brush',
     'Leave raw paper or canvas peeking through as your brightest highlights',
@@ -275,11 +301,12 @@ const CONSTRAINTS_BY_TOOL: Record<ToolMedium, string[]> = {
     'Limit yourself to 3 distinct washes from light to dark',
   ],
   nearby: [
+    'No erasing for the first 5 minutes',
+    'Use only straight lines',
     'Draw directly in pen — every "mistake" becomes texture',
     'Fill one tiny thumbnail no bigger than your palm',
     'Use only 15–20 deliberate lines total',
     'Draw only the shadows and empty spaces, never the outline',
-    'Start from the smallest detail and let it grow outward',
     'Use your non-dominant hand for the initial contour',
   ],
 };
@@ -365,11 +392,32 @@ export function composeSentence(subject: string, style: string, intent: Intent):
 export function createInitialTasteProfile(): TasteProfile {
   return {
     likedVibes: {},
+    likedStyles: {},
     skippedVibes: [],
+    skippedStyles: [],
     skippedPrompts: [],
     likedCount: 0,
     skippedCount: 0,
   };
+}
+
+function pickStyle(
+  vibe: VibeTag,
+  taste: TasteProfile,
+  exclude?: string
+): string {
+  const raw = STYLES_BY_VIBE[vibe] ?? STYLES_BY_VIBE.Observational;
+  const nonSkipped = raw.filter((s) => !taste.skippedStyles.includes(s));
+  const pool = nonSkipped.length > 0 ? nonSkipped : raw;
+  const filtered = exclude !== undefined ? pool.filter((s) => s !== exclude) : pool;
+  const finalPool = filtered.length > 0 ? filtered : pool;
+
+  const weighted: string[] = [];
+  for (const s of finalPool) {
+    const boost = Math.min(3, taste.likedStyles[s] ?? 0);
+    for (let i = 0; i < 1 + boost; i++) weighted.push(s);
+  }
+  return weighted[Math.floor(Math.random() * weighted.length)];
 }
 
 export function generatePrompt(options: {
@@ -396,9 +444,8 @@ export function generatePrompt(options: {
     vibe = picked.vibe;
   }
 
-  const stylePool = STYLES_BY_VIBE[vibe] ?? STYLES_BY_VIBE.Observational;
   const style =
-    locks.style && current ? current.style : pickRandom(stylePool, current?.style);
+    locks.style && current ? current.style : pickStyle(vibe, taste, current?.style);
 
   const constraintPool = getTimeAwareConstraints(prefs.time, prefs.tool);
   const constraint =
@@ -447,8 +494,7 @@ export function rerollPromptSlot(
     const targetVibe = pickRandom(
       vibePool.includes(current.vibe) ? [current.vibe, ...vibePool] : vibePool
     );
-    const styles = STYLES_BY_VIBE[targetVibe];
-    style = pickRandom(styles, current.style);
+    style = pickStyle(targetVibe, taste, current.style);
     vibe = targetVibe;
   } else if (slot === 'constraint') {
     const pool = getTimeAwareConstraints(prefs.time, prefs.tool);

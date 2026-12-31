@@ -2,16 +2,18 @@
 
 A quiet, distraction-free art prompt studio built to help artists beat art block and decision paralysis — one card at a time.
 
-## How Version 1 Works
+## Features
 
-- **3-step calm setup:**
-  1. **Why am I here?** → `Practice a skill` *(warmups, drills)* or `Make a piece` *(a full drawing/painting idea)*
-  2. **Energy / Time?** → `10 mins` *(low energy)*, `30 mins`, or `1+ hour`
-  3. **Medium / Tools?** → `Pencil & sketchbook`, `Digital`, `Paint / Markers`, or `Whatever's nearby`
-- **Only 1 card at a time** — zero endless scrolling.
-- **Smart Reroll** — love the subject, hate the style? Tap `↻` on **Subject**, **Style**, **Mini constraint**, or **Palette** to reroll *just that piece* without starting over (or lock any slot while rolling all).
-- **Built-in "Just Start" Timer + Mini Constraint** — tool- and time-aware constraints like *"10-minute timer — no erasing"* or *"Use only 2 colors"* paired with a focus-mode timer and soft singing-bowl chime.
-- **Your Taste Profile** — save prompts you love to boost those vibes, or skip vibes that don't click so future rolls feel tailored to you (stored privately in `localStorage`, editable anytime under **Taste**).
+- **3-step calm setup:** Pick why you're here (`Practice a skill` or `Make a piece`), time/energy (`10 mins`, `30 mins`, `1+ hour`), and tools (`Pencil & sketchbook`, `Digital`, `Paint / Markers`, `Whatever's nearby`).
+- **One card at a time (3 clear parts):**
+  - **The What:** Either a focused **Practice drill** or a **Project prompt**.
+  - **Style direction:** A clear visual angle so you aren't guessing how to approach it.
+  - **One mini constraint:** A tiny rule that stops overthinking (e.g., *"No erasing for the first 5 minutes"* or *"Use only straight lines"*).
+- **Smart buttons:**
+  - **Lock & Swap:** Lock any part you like and swap just the style, constraint, subject, or palette without starting over.
+  - **Built-in "Just Start" timer (5 / 10 / 25m):** Right on the card (plus an expandable Focus Mode) with a gentle singing-bowl chime.
+  - **`Save` / `Not my vibe`:** Every tap privately teaches the tool what vibes and styles you like or want hidden (`localStorage`, editable under **Taste**).
+- **My Sketchbook Log (no social pressure):** When the timer finishes (or anytime you tap **Done**), log what you practiced with quick skill tags (`hands`, `lighting`, `ink`, custom tags) and an optional private note. View your session history, minutes practiced, and top skills inside **Log**.
 - **Warm Paper & Studio Night themes** + keyboard shortcuts (`Space`, `←`, `S`, `V`, `F`, `T`, `C`, `?`, `Esc`).
 
 ## Local Development
@@ -27,14 +29,3 @@ Build for production:
 npm run build
 npm run preview
 ```
-
-## Push to GitHub & Deploy on Vercel
-
-1. Create an empty repository on GitHub (e.g., `first-mark`).
-2. Push this project:
-   ```bash
-   git remote add origin https://github.com/<your-username>/first-mark.git
-   git branch -M main
-   git push -u origin main
-   ```
-3. Import the repo at [vercel.com/new](https://vercel.com/new) — `vercel.json` is already configured (`npm run build` → `dist`).

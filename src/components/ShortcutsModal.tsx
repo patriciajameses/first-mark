@@ -10,8 +10,8 @@ const SHORTCUTS = [
   { key: '←', label: 'Return to previous prompt' },
   { key: 'F', label: 'Just start / exit focus timer' },
   { key: 'T', label: 'Pause or resume the timer' },
-  { key: 'S', label: 'Save & boost current prompt vibe' },
-  { key: 'V', label: 'Skip current vibe (hide from rolls)' },
+  { key: 'S', label: 'Save prompt and boost vibe/style' },
+  { key: 'V', label: 'Not my vibe (skip vibe & style)' },
   { key: 'C', label: 'Copy prompt text' },
   { key: 'Esc', label: 'Close overlays or exit focus mode' },
 ];

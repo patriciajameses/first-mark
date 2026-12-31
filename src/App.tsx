@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  BookOpen,
   Bookmark,
   Check,
   Copy,
@@ -19,8 +20,10 @@ import type {
   LockState,
   RerollSlot,
   SavedPrompt,
+  SketchbookLogEntry,
   TasteProfile,
   ThemeMode,
+  TimeEnergy,
   UserPreferences,
   VibeTag,
 } from './types';
@@ -35,12 +38,14 @@ import {
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { ConstraintCards } from './components/ConstraintCards';
 import { FocusTimer } from './components/FocusTimer';
-import { SavedDrawer } from './components/SavedDrawer';
+import { SavedDrawer, type DrawerTab } from './components/SavedDrawer';
+import { SketchbookLogModal } from './components/SketchbookLogModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { playGentleChime } from './utils/chime';
 
 const STORAGE_PREFS = 'first-mark:prefs:v2';
 const STORAGE_SAVED = 'first-mark:saved:v2';
+const STORAGE_LOG = 'first-mark:log:v1';
 const STORAGE_TASTE = 'first-mark:taste:v2';
 const STORAGE_THEME = 'first-mark:theme:v1';
 const STORAGE_SOUND = 'first-mark:sound:v1';
@@ -51,6 +56,11 @@ const EMPTY_LOCKS: LockState = {
   constraint: false,
   palette: false,
 };
+
+function defaultTimerMinutesFor(time: TimeEnergy): 5 | 10 | 25 {
+  if (time === '10m') return 10;
+  return 25;
+}
 
 function loadPrefs(): UserPreferences | null {
   try {
@@ -68,6 +78,15 @@ function loadSaved(): SavedPrompt[] {
   try {
     const raw = localStorage.getItem(STORAGE_SAVED);
     return raw ? (JSON.parse(raw) as SavedPrompt[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadLog(): SketchbookLogEntry[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_LOG);
+    return raw ? (JSON.parse(raw) as SketchbookLogEntry[]) : [];
   } catch {
     return [];
   }
@@ -110,10 +129,12 @@ export default function App() {
   const [showSetup, setShowSetup] = useState<boolean>(() => loadPrefs() === null);
   const [taste, setTaste] = useState<TasteProfile>(loadTaste);
   const [saved, setSaved] = useState<SavedPrompt[]>(loadSaved);
+  const [logEntries, setLogEntries] = useState<SketchbookLogEntry[]>(loadLog);
   const [locks, setLocks] = useState<LockState>(EMPTY_LOCKS);
   const [focusMode, setFocusMode] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerTab, setDrawerTab] = useState<'saved' | 'taste'>('saved');
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>('saved');
+  const [logModalOpen, setLogModalOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(loadSound);
   const [toast, setToast] = useState<string | null>(null);
@@ -133,13 +154,10 @@ export default function App() {
   const [history, setHistory] = useState<ArtPrompt[]>([]);
   const recentRef = useRef<string[]>([currentPrompt.sentence]);
 
-  // Timer state synced with energy/time choice
-  const [timerTotalSeconds, setTimerTotalSeconds] = useState(
-    TIME_META[activePrefs.time].minutes * 60
-  );
-  const [timerRemaining, setTimerRemaining] = useState(
-    TIME_META[activePrefs.time].minutes * 60
-  );
+  // Built-in 5 / 10 / 25 minute "Just Start" timer
+  const initialTimerSecs = defaultTimerMinutesFor(activePrefs.time) * 60;
+  const [timerTotalSeconds, setTimerTotalSeconds] = useState(initialTimerSecs);
+  const [timerRemaining, setTimerRemaining] = useState(initialTimerSecs);
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerFinished, setTimerFinished] = useState(false);
 
@@ -148,7 +166,7 @@ export default function App() {
   const showToast = useCallback((message: string) => {
     setToast(message);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(null), 2000);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 2200);
   }, []);
 
   // Theme sync
@@ -188,6 +206,14 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem(STORAGE_LOG, JSON.stringify(logEntries));
+    } catch {
+      // ignore
+    }
+  }, [logEntries]);
+
+  useEffect(() => {
+    try {
       localStorage.setItem(STORAGE_TASTE, JSON.stringify(taste));
     } catch {
       // ignore
@@ -202,7 +228,7 @@ export default function App() {
     }
   }, [soundEnabled]);
 
-  // Timer countdown
+  // Timer countdown — opens Sketchbook Log modal softly on completion
   useEffect(() => {
     if (!timerRunning) return;
     const id = window.setInterval(() => {
@@ -211,6 +237,7 @@ export default function App() {
           setTimerRunning(false);
           setTimerFinished(true);
           if (soundEnabled) playGentleChime();
+          setLogModalOpen(true);
           return 0;
         }
         return prev - 1;
@@ -229,10 +256,14 @@ export default function App() {
     [saved, currentPrompt.id]
   );
 
-  const currentSavedEntry = useMemo(
-    () => saved.find((item) => item.prompt.id === currentPrompt.id),
-    [saved, currentPrompt.id]
-  );
+  const currentTimerMinutes = Math.max(1, Math.round(timerTotalSeconds / 60));
+
+  const elapsedMinutesForLog = useMemo(() => {
+    if (timerFinished || timerRemaining === 0) return currentTimerMinutes;
+    const elapsedSeconds = timerTotalSeconds - timerRemaining;
+    if (elapsedSeconds >= 60) return Math.round(elapsedSeconds / 60);
+    return currentTimerMinutes;
+  }, [timerFinished, timerRemaining, timerTotalSeconds, currentTimerMinutes]);
 
   const handleCompleteSetup = useCallback(
     (nextPrefs: UserPreferences) => {
@@ -242,7 +273,7 @@ export default function App() {
       setSkipStreak(0);
       setNudgeDismissed(false);
 
-      const seconds = TIME_META[nextPrefs.time].minutes * 60;
+      const seconds = defaultTimerMinutesFor(nextPrefs.time) * 60;
       setTimerTotalSeconds(seconds);
       setTimerRemaining(seconds);
       setTimerRunning(false);
@@ -297,9 +328,13 @@ export default function App() {
       }
       setLocks((prev) => ({ ...prev, [slot]: false }));
       const label =
-        slot === 'constraint'
-          ? 'New mini constraint'
-          : `New ${slot}`;
+        slot === 'subject'
+          ? `New ${INTENT_META[currentPrompt.intent].cardLabel.toLowerCase()}`
+          : slot === 'style'
+            ? 'New style direction'
+            : slot === 'constraint'
+              ? 'New mini constraint'
+              : 'New palette';
       showToast(label);
     },
     [currentPrompt, activePrefs, taste, showToast]
@@ -330,14 +365,18 @@ export default function App() {
       { prompt: currentPrompt, savedAt: Date.now(), note: '', done: false },
       ...prev,
     ]);
-    // Quietly teach Taste Profile when the user saves a prompt
     setTaste((prev) => ({
       ...prev,
       likedVibes: {
         ...prev.likedVibes,
         [currentPrompt.vibe]: (prev.likedVibes[currentPrompt.vibe] ?? 0) + 1,
       },
+      likedStyles: {
+        ...prev.likedStyles,
+        [currentPrompt.style]: (prev.likedStyles[currentPrompt.style] ?? 0) + 1,
+      },
       skippedVibes: prev.skippedVibes.filter((v) => v !== currentPrompt.vibe),
+      skippedStyles: prev.skippedStyles.filter((s) => s !== currentPrompt.style),
       likedCount: prev.likedCount + 1,
     }));
     showToast(`Saved · boosted "${currentPrompt.vibe}"`);
@@ -345,11 +384,15 @@ export default function App() {
 
   const handleSkipVibe = useCallback(() => {
     const vibe = currentPrompt.vibe;
+    const style = currentPrompt.style;
     const nextTaste: TasteProfile = {
       ...taste,
       skippedVibes: taste.skippedVibes.includes(vibe)
         ? taste.skippedVibes
         : [...taste.skippedVibes, vibe],
+      skippedStyles: taste.skippedStyles.includes(style)
+        ? taste.skippedStyles
+        : [...taste.skippedStyles.slice(-20), style],
       skippedPrompts: taste.skippedPrompts.includes(currentPrompt.subject)
         ? taste.skippedPrompts
         : [...taste.skippedPrompts.slice(-30), currentPrompt.subject],
@@ -357,12 +400,12 @@ export default function App() {
     };
     setTaste(nextTaste);
     setLocks(EMPTY_LOCKS);
-    showToast(`Skipped "${vibe}" vibe — undo in Your taste`);
+    showToast(`Not my vibe — skipped "${vibe}"`);
     handleRoll({ ignoreLocks: true, countAsSkip: false, nextTaste });
   }, [currentPrompt, taste, handleRoll, showToast]);
 
   const handleCopyPrompt = useCallback(async () => {
-    const text = `${currentPrompt.sentence}\n\nMini constraint: ${currentPrompt.constraint}\nPalette: ${currentPrompt.palette.name} (${currentPrompt.palette.colors.join(', ')})`;
+    const text = `${INTENT_META[currentPrompt.intent].cardLabel}: ${currentPrompt.subject}\nStyle direction: ${currentPrompt.style}\nMini constraint: ${currentPrompt.constraint}\nPalette: ${currentPrompt.palette.name} (${currentPrompt.palette.colors.join(', ')})`;
     try {
       await navigator.clipboard.writeText(text);
       showToast('Prompt copied');
@@ -395,30 +438,55 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [timerFinished, timerRemaining, timerTotalSeconds]);
 
-  const handleMarkMade = useCallback(() => {
-    setSaved((prev) => {
-      const exists = prev.some((i) => i.prompt.id === currentPrompt.id);
-      if (exists) {
-        return prev.map((i) =>
-          i.prompt.id === currentPrompt.id ? { ...i, done: true } : i
-        );
-      }
-      return [
-        { prompt: currentPrompt, savedAt: Date.now(), note: '', done: true },
-        ...prev,
-      ];
-    });
-    setTaste((prev) => ({
-      ...prev,
-      likedVibes: {
-        ...prev.likedVibes,
-        [currentPrompt.vibe]: (prev.likedVibes[currentPrompt.vibe] ?? 0) + 1,
-      },
-      likedCount: prev.likedCount + 1,
-    }));
+  const handleOpenLogModal = useCallback(() => {
     setTimerRunning(false);
-    showToast('Marked as made — nice work');
-  }, [currentPrompt, showToast]);
+    setLogModalOpen(true);
+  }, []);
+
+  const handleSaveLogEntry = useCallback(
+    (skills: string[], note: string) => {
+      const entry: SketchbookLogEntry = {
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        promptId: currentPrompt.id,
+        sentence: currentPrompt.subject,
+        intent: currentPrompt.intent,
+        minutes: elapsedMinutesForLog,
+        skills,
+        note,
+        completedAt: Date.now(),
+      };
+      setLogEntries((prev) => [entry, ...prev]);
+
+      // Mark saved card as done if it exists
+      setSaved((prev) =>
+        prev.map((item) =>
+          item.prompt.id === currentPrompt.id ? { ...item, done: true } : item
+        )
+      );
+
+      // Completing a prompt teaches the taste profile that you enjoy this vibe & style
+      setTaste((prev) => ({
+        ...prev,
+        likedVibes: {
+          ...prev.likedVibes,
+          [currentPrompt.vibe]: (prev.likedVibes[currentPrompt.vibe] ?? 0) + 1,
+        },
+        likedStyles: {
+          ...prev.likedStyles,
+          [currentPrompt.style]: (prev.likedStyles[currentPrompt.style] ?? 0) + 1,
+        },
+        likedCount: prev.likedCount + 1,
+      }));
+
+      setLogModalOpen(false);
+      setFocusMode(false);
+      setTimerRunning(false);
+      setTimerFinished(false);
+      setTimerRemaining(timerTotalSeconds);
+      showToast('Added to My Sketchbook Log');
+    },
+    [currentPrompt, elapsedMinutesForLog, timerTotalSeconds, showToast]
+  );
 
   const handleSelectMinutes = useCallback((minutes: number) => {
     const secs = minutes * 60;
@@ -473,6 +541,13 @@ export default function App() {
     });
   }, []);
 
+  const handleRestoreSkippedStyle = useCallback((style: string) => {
+    setTaste((prev) => ({
+      ...prev,
+      skippedStyles: prev.skippedStyles.filter((s) => s !== style),
+    }));
+  }, []);
+
   const handleResetTaste = useCallback(() => {
     setTaste(createInitialTasteProfile());
     showToast('Taste profile reset');
@@ -490,7 +565,8 @@ export default function App() {
       if (inInput) return;
 
       if (e.key === 'Escape') {
-        if (shortcutsOpen) setShortcutsOpen(false);
+        if (logModalOpen) setLogModalOpen(false);
+        else if (shortcutsOpen) setShortcutsOpen(false);
         else if (drawerOpen) setDrawerOpen(false);
         else if (focusMode) {
           setFocusMode(false);
@@ -501,7 +577,7 @@ export default function App() {
         return;
       }
 
-      if (drawerOpen || shortcutsOpen || showSetup) return;
+      if (logModalOpen || drawerOpen || shortcutsOpen || showSetup) return;
 
       if (e.code === 'Space' && !focusMode) {
         e.preventDefault();
@@ -538,6 +614,7 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
+    logModalOpen,
     drawerOpen,
     shortcutsOpen,
     showSetup,
@@ -553,7 +630,6 @@ export default function App() {
   ]);
 
   const showNudge = !showSetup && !focusMode && !nudgeDismissed && skipStreak >= 5;
-  const sessionMinutes = TIME_META[activePrefs.time].minutes;
 
   return (
     <div className="paper-grain relative flex min-h-screen flex-col">
@@ -562,16 +638,16 @@ export default function App() {
         {focusMode ? (
           <>
             <span className="font-mono-meta text-[10.5px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
-              Focus session · {INTENT_META[currentPrompt.intent].label}
+              Focus session · {INTENT_META[currentPrompt.intent].cardLabel}
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={handleMarkMade}
+                onClick={handleOpenLogModal}
                 className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-xs text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
                 <Check className="h-3.5 w-3.5" />
-                <span>{currentSavedEntry?.done ? 'Made' : 'Mark made'}</span>
+                <span>Done</span>
               </button>
               <button
                 type="button"
@@ -607,13 +683,32 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setDrawerTab('saved');
+                  setDrawerTab('log');
                   setDrawerOpen(true);
                 }}
                 className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
               >
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>Log</span>
+                {logEntries.length > 0 && (
+                  <span className="font-mono-meta rounded-full bg-[var(--bg-subtle)] px-1.5 py-0.2 text-[10px] text-[var(--ink-muted)]">
+                    {logEntries.length}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerTab('saved');
+                  setDrawerOpen(true);
+                }}
+                aria-label="Saved prompts"
+                title="Saved prompts"
+                className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+              >
                 <Bookmark className="h-3.5 w-3.5" />
-                <span>Saved</span>
+                <span className="hidden sm:inline">Saved</span>
                 {saved.length > 0 && (
                   <span className="font-mono-meta rounded-full bg-[var(--bg-subtle)] px-1.5 py-0.2 text-[10px] text-[var(--ink-muted)]">
                     {saved.length}
@@ -662,7 +757,7 @@ export default function App() {
         )}
       </header>
 
-      {/* Main Content: Either Calm 3-Step Setup OR Single Prompt Card */}
+      {/* Main Content */}
       {showSetup ? (
         <main className="relative z-10 flex flex-1 items-center justify-center">
           <OnboardingFlow
@@ -674,15 +769,15 @@ export default function App() {
       ) : (
         <main
           className={`relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-6 ${
-            focusMode ? 'py-4 sm:py-6' : 'py-6 sm:py-10'
+            focusMode ? 'py-4 sm:py-6' : 'py-5 sm:py-8'
           }`}
         >
-          {/* Quiet Session Summary Pill — click to retune your 3 choices */}
+          {/* Quiet Session Summary Pill */}
           {!focusMode && (
             <button
               type="button"
               onClick={() => setShowSetup(true)}
-              className="mb-6 flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-[12px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+              className="mb-5 flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-[12px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
               title="Change intent, time, or tools"
             >
               <span>{INTENT_META[activePrefs.intent].label}</span>
@@ -694,23 +789,23 @@ export default function App() {
             </button>
           )}
 
-          {/* The ONE Prompt Card */}
+          {/* The ONE Tailored Card */}
           <section
             aria-live="polite"
             className={`relative w-full rounded-[28px] border border-[var(--border)] bg-[var(--surface-elevated)] px-6 transition-all duration-500 ${
               focusMode
                 ? 'max-w-2xl border-transparent bg-transparent py-6 shadow-none sm:px-10 sm:py-8'
-                : 'py-8 sm:px-12 sm:py-11'
+                : 'py-7 sm:px-11 sm:py-10'
             }`}
             style={{
               boxShadow: focusMode ? 'none' : 'var(--shadow-card)',
             }}
           >
-            {/* Card top metadata + Save / Skip Vibe / Copy */}
-            <div className="mb-5 flex items-center justify-between gap-3">
+            {/* Card top metadata + labeled Save / Not my vibe / Copy */}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono-meta text-[10.5px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
                 <span className="whitespace-nowrap">
-                  {currentPrompt.vibe} · {TIME_META[currentPrompt.time].shortLabel}
+                  {INTENT_META[currentPrompt.intent].cardLabel} · {currentPrompt.vibe}
                 </span>
                 {anyLocked && !focusMode && (
                   <span className="ml-2 whitespace-nowrap text-[var(--accent)]">
@@ -720,40 +815,44 @@ export default function App() {
               </span>
 
               {!focusMode && (
-                <div className="flex items-center gap-0.5">
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={handleToggleSave}
-                    aria-label={isSaved ? 'Remove bookmark' : 'Save & like prompt'}
+                    aria-label={isSaved ? 'Remove saved prompt' : 'Save prompt'}
                     title={isSaved ? 'Saved (S)' : 'Save & boost this vibe (S)'}
-                    className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors ${
+                    className={`flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-medium transition-colors ${
                       isSaved
-                        ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
                     }`}
                   >
                     <Bookmark
-                      className="h-4 w-4"
+                      className="h-3 w-3"
                       fill={isSaved ? 'currentColor' : 'none'}
                     />
+                    <span>{isSaved ? 'Saved' : 'Save'}</span>
                   </button>
+
                   <button
                     type="button"
                     onClick={handleSkipVibe}
-                    aria-label={`Skip ${currentPrompt.vibe} vibe`}
-                    title={`Not my vibe — hide "${currentPrompt.vibe}" (V)`}
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)]"
+                    aria-label={`Not my vibe — skip ${currentPrompt.vibe}`}
+                    title={`Teach the tool to skip "${currentPrompt.vibe}" and this style (V)`}
+                    className="flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 text-[11.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
                   >
-                    <ThumbsDown className="h-3.5 w-3.5" />
+                    <ThumbsDown className="h-3 w-3" />
+                    <span>Not my vibe</span>
                   </button>
+
                   <button
                     type="button"
                     onClick={handleCopyPrompt}
                     aria-label="Copy prompt"
                     title="Copy prompt (C)"
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
                   >
-                    <Copy className="h-4 w-4" />
+                    <Copy className="h-3.5 w-3.5" />
                   </button>
                 </div>
               )}
@@ -765,13 +864,12 @@ export default function App() {
                 className={`font-serif-display font-normal tracking-[-0.015em] text-[var(--ink)] ${
                   focusMode
                     ? 'text-center text-[28px] leading-[1.3] sm:text-[38px]'
-                    : 'text-[25px] leading-[1.32] sm:text-[33px]'
+                    : 'text-[24px] leading-[1.32] sm:text-[32px]'
                 }`}
               >
                 {currentPrompt.sentence}
               </h1>
 
-              {/* In Focus Mode, highlight ONLY the Mini Constraint + Palette */}
               {focusMode ? (
                 <div className="mt-7 flex flex-col items-center gap-4">
                   <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-4 py-1.5 text-[13px] text-[var(--ink)]">
@@ -800,21 +898,40 @@ export default function App() {
                   </div>
                 </div>
               ) : (
-                /* Smart Reroll modular pieces — reroll just ONE slot in one click */
-                <ConstraintCards
-                  prompt={currentPrompt}
-                  locks={locks}
-                  onToggleLock={handleToggleLock}
-                  onRerollSlot={handleRerollSlot}
-                  onCopyHex={handleCopyHex}
-                />
+                <>
+                  {/* 3-Part Lock & Swap cards (The What / Style Direction / Mini Constraint) + Palette */}
+                  <ConstraintCards
+                    prompt={currentPrompt}
+                    locks={locks}
+                    onToggleLock={handleToggleLock}
+                    onRerollSlot={handleRerollSlot}
+                    onCopyHex={handleCopyHex}
+                  />
+
+                  {/* Built-in "Just Start" 5 / 10 / 25-min Timer right on the card */}
+                  <FocusTimer
+                    variant="inline"
+                    totalSeconds={timerTotalSeconds}
+                    remainingSeconds={timerRemaining}
+                    isRunning={timerRunning}
+                    isFinished={timerFinished}
+                    soundEnabled={soundEnabled}
+                    onToggleRun={handleToggleTimerRun}
+                    onReset={handleResetTimer}
+                    onSelectMinutes={handleSelectMinutes}
+                    onToggleSound={() => setSoundEnabled((s) => !s)}
+                    onDone={handleOpenLogModal}
+                    onExpandFocus={handleJustStart}
+                  />
+                </>
               )}
             </div>
 
-            {/* Focus Mode timer */}
+            {/* Focus Mode expanded timer */}
             {focusMode && (
               <div className="mt-9 flex justify-center border-t border-[var(--border)] pt-8">
                 <FocusTimer
+                  variant="focus"
                   totalSeconds={timerTotalSeconds}
                   remainingSeconds={timerRemaining}
                   isRunning={timerRunning}
@@ -824,7 +941,7 @@ export default function App() {
                   onReset={handleResetTimer}
                   onSelectMinutes={handleSelectMinutes}
                   onToggleSound={() => setSoundEnabled((s) => !s)}
-                  compact
+                  onDone={handleOpenLogModal}
                 />
               </div>
             )}
@@ -832,18 +949,19 @@ export default function App() {
 
           {/* Anti-paralysis gentle nudge */}
           {showNudge && (
-            <div className="mt-5 flex w-full max-w-xl items-center justify-between gap-3 rounded-2xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-4 py-3 text-[13px] text-[var(--ink)]">
+            <div className="mt-4 flex w-full max-w-xl items-center justify-between gap-3 rounded-2xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-4 py-3 text-[13px] text-[var(--ink)]">
               <div className="flex items-start gap-2.5">
                 <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
                 <p className="leading-snug text-[var(--ink-secondary)]">
-                  Overthinking it? Try hitting{' '}
-                  <strong className="font-medium text-[var(--ink)]">↻</strong> on just the style, or{' '}
+                  Overthinking it?{' '}
+                  <strong className="font-medium text-[var(--ink)]">Lock</strong> one part you like and tap{' '}
+                  <strong className="font-medium text-[var(--ink)]">Swap</strong>, or hit{' '}
                   <button
                     type="button"
                     onClick={handleJustStart}
                     className="cursor-pointer font-medium text-[var(--ink)] underline decoration-[var(--accent)] underline-offset-2"
                   >
-                    just start for {sessionMinutes}m
+                    Just start ({currentTimerMinutes}m)
                   </button>
                   .
                 </p>
@@ -859,9 +977,9 @@ export default function App() {
             </div>
           )}
 
-          {/* Action Bar */}
+          {/* Bottom card actions */}
           {!focusMode && (
-            <div className="mt-6 flex w-full flex-col items-center gap-3.5">
+            <div className="mt-5 flex w-full flex-col items-center gap-3">
               <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   type="button"
@@ -869,7 +987,7 @@ export default function App() {
                   disabled={history.length === 0}
                   aria-label="Previous prompt"
                   title="Previous prompt (←)"
-                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition-all hover:border-[var(--border-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-35"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition-all hover:border-[var(--border-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </button>
@@ -877,27 +995,27 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleRoll()}
-                  className="group flex h-11 cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-5 text-[14px] font-medium text-[var(--ink)] transition-all hover:border-[var(--ink)] active:scale-[0.98]"
+                  className="group flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-5 text-[13.5px] font-medium text-[var(--ink)] transition-all hover:border-[var(--ink)] active:scale-[0.98]"
                 >
                   <RefreshCw className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-180" />
-                  <span>{anyLocked ? 'Reroll unlocked' : 'New prompt'}</span>
+                  <span>{anyLocked ? 'Swap unlocked' : 'New prompt'}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleJustStart}
-                  className="flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-[14px] font-medium text-[var(--bg)] transition-all hover:opacity-90 active:scale-[0.98]"
+                  className="flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[var(--ink)] px-5 text-[13.5px] font-medium text-[var(--bg)] transition-all hover:opacity-90 active:scale-[0.98]"
                 >
                   <PenTool className="h-3.5 w-3.5" />
-                  <span>Just start · {sessionMinutes}m</span>
+                  <span>Focus mode · {currentTimerMinutes}m</span>
                 </button>
               </div>
 
               <p className="font-mono-meta hidden text-[11px] text-[var(--ink-muted)] sm:block">
                 <span className="text-[var(--ink-secondary)]">space</span> new ·{' '}
                 <span className="text-[var(--ink-secondary)]">s</span> save ·{' '}
-                <span className="text-[var(--ink-secondary)]">v</span> skip vibe ·{' '}
-                <span className="text-[var(--ink-secondary)]">f</span> just start
+                <span className="text-[var(--ink-secondary)]">v</span> not my vibe ·{' '}
+                <span className="text-[var(--ink-secondary)]">f</span> focus mode
               </p>
             </div>
           )}
@@ -906,7 +1024,7 @@ export default function App() {
 
       {/* Quiet footer */}
       <footer
-        className={`relative z-10 mx-auto w-full max-w-4xl px-6 pb-6 text-center transition-opacity duration-300 ${
+        className={`relative z-10 mx-auto w-full max-w-4xl px-6 pb-5 text-center transition-opacity duration-300 ${
           focusMode ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
       >
@@ -921,17 +1039,18 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="animate-toast-in fixed top-5 left-1/2 z-50 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--bg)] shadow-lg"
+          className="animate-toast-in fixed bottom-5 left-1/2 z-50 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--bg)] shadow-lg sm:top-5 sm:bottom-auto"
         >
           {toast}
         </div>
       )}
 
-      {/* Saved & Taste Profile Drawer */}
+      {/* Saved / Log / Taste Profile Drawer */}
       <SavedDrawer
         open={drawerOpen}
         initialTab={drawerTab}
         items={saved}
+        logEntries={logEntries}
         taste={taste}
         onClose={() => setDrawerOpen(false)}
         onLoadPrompt={(p) => {
@@ -940,7 +1059,7 @@ export default function App() {
           setPrefs({ intent: p.intent, time: p.time, tool: p.tool });
           setShowSetup(false);
           setPromptKey((k) => k + 1);
-          const secs = TIME_META[p.time].minutes * 60;
+          const secs = defaultTimerMinutesFor(p.time) * 60;
           setTimerTotalSeconds(secs);
           setTimerRemaining(secs);
           setTimerRunning(false);
@@ -963,9 +1082,23 @@ export default function App() {
         onRemove={(id) =>
           setSaved((prev) => prev.filter((item) => item.prompt.id !== id))
         }
+        onRemoveLogEntry={(id) =>
+          setLogEntries((prev) => prev.filter((entry) => entry.id !== id))
+        }
         onToggleVibeLike={handleToggleVibeLike}
         onToggleVibeSkip={handleToggleVibeSkip}
+        onRestoreSkippedStyle={handleRestoreSkippedStyle}
         onResetTaste={handleResetTaste}
+      />
+
+      {/* Sketchbook Log Modal (opens on timer end or tapping Done) */}
+      <SketchbookLogModal
+        open={logModalOpen}
+        prompt={currentPrompt}
+        minutesPracticed={elapsedMinutesForLog}
+        timerFinished={timerFinished}
+        onSave={handleSaveLogEntry}
+        onClose={() => setLogModalOpen(false)}
       />
 
       <ShortcutsModal

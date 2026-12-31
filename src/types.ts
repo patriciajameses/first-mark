@@ -51,10 +51,23 @@ export interface LockState {
 
 export interface TasteProfile {
   likedVibes: Record<string, number>;
+  likedStyles: Record<string, number>;
   skippedVibes: VibeTag[];
+  skippedStyles: string[];
   skippedPrompts: string[];
   likedCount: number;
   skippedCount: number;
+}
+
+export interface SketchbookLogEntry {
+  id: string;
+  promptId: string;
+  sentence: string;
+  intent: Intent;
+  minutes: number;
+  skills: string[];
+  note: string;
+  completedAt: number;
 }
 
 export interface SavedPrompt {
