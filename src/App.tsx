@@ -5,6 +5,7 @@ import {
   Bookmark,
   Check,
   Copy,
+  GraduationCap,
   HelpCircle,
   Moon,
   PenTool,
@@ -39,6 +40,7 @@ import { OnboardingFlow } from './components/OnboardingFlow';
 import { ConstraintCards } from './components/ConstraintCards';
 import { FocusTimer } from './components/FocusTimer';
 import { SavedDrawer, type DrawerTab } from './components/SavedDrawer';
+import { GoDeeperDrawer } from './components/GoDeeperDrawer';
 import { SketchbookLogModal } from './components/SketchbookLogModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { playGentleChime } from './utils/chime';
@@ -134,6 +136,7 @@ export default function App() {
   const [focusMode, setFocusMode] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>('saved');
+  const [goDeeperOpen, setGoDeeperOpen] = useState(false);
   const [logModalOpen, setLogModalOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(loadSound);
@@ -548,6 +551,23 @@ export default function App() {
     }));
   }, []);
 
+  const handleUseDrillFromGuide = useCallback(
+    (drill: string) => {
+      setHistory((prev) => [...prev.slice(-19), currentPrompt]);
+      setCurrentPrompt((prev) => ({
+        ...prev,
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        intent: 'practice',
+        subject: drill,
+        sentence: drill,
+      }));
+      setPromptKey((k) => k + 1);
+      setLocks(EMPTY_LOCKS);
+      showToast('Loaded style drill onto your card');
+    },
+    [currentPrompt, showToast]
+  );
+
   const handleResetTaste = useCallback(() => {
     setTaste(createInitialTasteProfile());
     showToast('Taste profile reset');
@@ -567,6 +587,7 @@ export default function App() {
       if (e.key === 'Escape') {
         if (logModalOpen) setLogModalOpen(false);
         else if (shortcutsOpen) setShortcutsOpen(false);
+        else if (goDeeperOpen) setGoDeeperOpen(false);
         else if (drawerOpen) setDrawerOpen(false);
         else if (focusMode) {
           setFocusMode(false);
@@ -577,7 +598,7 @@ export default function App() {
         return;
       }
 
-      if (logModalOpen || drawerOpen || shortcutsOpen || showSetup) return;
+      if (logModalOpen || goDeeperOpen || drawerOpen || shortcutsOpen || showSetup) return;
 
       if (e.code === 'Space' && !focusMode) {
         e.preventDefault();
@@ -602,6 +623,9 @@ export default function App() {
       } else if (e.key.toLowerCase() === 'v' && !focusMode) {
         e.preventDefault();
         handleSkipVibe();
+      } else if (e.key.toLowerCase() === 'g' && !focusMode) {
+        e.preventDefault();
+        setGoDeeperOpen(true);
       } else if (e.key.toLowerCase() === 'c') {
         e.preventDefault();
         handleCopyPrompt();
@@ -615,6 +639,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
     logModalOpen,
+    goDeeperOpen,
     drawerOpen,
     shortcutsOpen,
     showSetup,
@@ -815,13 +840,24 @@ export default function App() {
               </span>
 
               {!focusMode && (
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setGoDeeperOpen(true)}
+                    aria-label="Go deeper — style breakdown, artists, books and supplies"
+                    title="Mini Art School (G)"
+                    className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border)] px-2.5 text-[11.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)]/60 hover:text-[var(--accent)]"
+                  >
+                    <GraduationCap className="h-3.5 w-3.5" />
+                    <span>Go deeper</span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={handleToggleSave}
                     aria-label={isSaved ? 'Remove saved prompt' : 'Save prompt'}
                     title={isSaved ? 'Saved (S)' : 'Save & boost this vibe (S)'}
-                    className={`flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-medium transition-colors ${
+                    className={`flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[11.5px] font-medium transition-colors ${
                       isSaved
                         ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                         : 'border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
@@ -839,7 +875,7 @@ export default function App() {
                     onClick={handleSkipVibe}
                     aria-label={`Not my vibe — skip ${currentPrompt.vibe}`}
                     title={`Teach the tool to skip "${currentPrompt.vibe}" and this style (V)`}
-                    className="flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 text-[11.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
+                    className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border)] px-2.5 text-[11.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
                   >
                     <ThumbsDown className="h-3 w-3" />
                     <span>Not my vibe</span>
@@ -850,7 +886,7 @@ export default function App() {
                     onClick={handleCopyPrompt}
                     aria-label="Copy prompt"
                     title="Copy prompt (C)"
-                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+                    className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>
@@ -1013,6 +1049,7 @@ export default function App() {
 
               <p className="font-mono-meta hidden text-[11px] text-[var(--ink-muted)] sm:block">
                 <span className="text-[var(--ink-secondary)]">space</span> new ·{' '}
+                <span className="text-[var(--ink-secondary)]">g</span> go deeper ·{' '}
                 <span className="text-[var(--ink-secondary)]">s</span> save ·{' '}
                 <span className="text-[var(--ink-secondary)]">v</span> not my vibe ·{' '}
                 <span className="text-[var(--ink-secondary)]">f</span> focus mode
@@ -1089,6 +1126,15 @@ export default function App() {
         onToggleVibeSkip={handleToggleVibeSkip}
         onRestoreSkippedStyle={handleRestoreSkippedStyle}
         onResetTaste={handleResetTaste}
+      />
+
+      {/* Version 2: Mini Art School "Go Deeper" Drawer */}
+      <GoDeeperDrawer
+        open={goDeeperOpen}
+        prompt={currentPrompt}
+        activeTool={activePrefs.tool}
+        onClose={() => setGoDeeperOpen(false)}
+        onUseDrill={handleUseDrillFromGuide}
       />
 
       {/* Sketchbook Log Modal (opens on timer end or tapping Done) */}

@@ -77,4 +77,29 @@ export interface SavedPrompt {
   done: boolean;
 }
 
+export interface ArtistStudy {
+  name: string;
+  discipline: string;
+  notice: string;
+}
+
+export interface BookRecommendation {
+  title: string;
+  author: string;
+  why: string;
+}
+
+export interface ArtSchoolGuide {
+  summary: string;
+  breakdown: {
+    shapes: string;
+    colors: string;
+    lineWeight: string;
+  };
+  drill: string;
+  artists: ArtistStudy[];
+  suppliesByTool: Record<ToolMedium, string>;
+  book: BookRecommendation;
+}
+
 export type ThemeMode = 'paper' | 'night';
