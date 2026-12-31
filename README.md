@@ -1,4 +1,4 @@
-# First Mark
+# DIY Art School
 
 A quiet, distraction-free art prompt studio built to help artists beat art block and decision paralysis — one card at a time.
 
@@ -14,7 +14,7 @@ A quiet, distraction-free art prompt studio built to help artists beat art block
   - **Built-in "Just Start" timer (5 / 10 / 25m):** Right on the card (plus an expandable Focus Mode) with a gentle singing-bowl chime.
   - **`Save` / `Not my vibe`:** Every tap privately teaches the tool what vibes and styles you like or want hidden (`localStorage`, editable under **Taste**).
 - **My Sketchbook Log (no social pressure):** When the timer finishes (or anytime you tap **Done**), log what you practiced with quick skill tags (`hands`, `lighting`, `ink`, custom tags) and an optional private note. View your session history, minutes practiced, and top skills inside **Log**.
-- **Mini Art School (`Go deeper`):** Every prompt/style opens a quiet study drawer with a **Style breakdown** (shapes, colors, line weight + a one-click practice drill), **Artists to study** (3 real artists and what to notice in their work), and **Books & supplies** matched to your selected tool.
+- **DIY Art School (`Go deeper`):** Every prompt/style opens a quiet study drawer with a **Style breakdown** (shapes, colors, line weight + a one-click practice drill), **Artists to study** (3 real artists and what to notice in their work), and **Books & supplies** matched to your selected tool.
 - **Warm Paper & Studio Night themes** + keyboard shortcuts (`Space`, `←`, `S`, `V`, `F`, `T`, `C`, `?`, `Esc`).
 
 ## Local Development

@@ -693,14 +693,14 @@ export default function App() {
               type="button"
               onClick={() => !showSetup && setShowSetup(true)}
               className="flex cursor-pointer items-center gap-2.5 text-left"
-              title="First Mark"
+              title="DIY Art School"
             >
               <span
                 aria-hidden="true"
                 className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--accent)]"
               />
               <span className="font-serif-display text-[19px] tracking-tight text-[var(--ink)]">
-                first mark
+                diy art school
               </span>
             </button>
 
@@ -845,7 +845,7 @@ export default function App() {
                     type="button"
                     onClick={() => setGoDeeperOpen(true)}
                     aria-label="Go deeper — style breakdown, artists, books and supplies"
-                    title="Mini Art School (G)"
+                    title="DIY Art School (G)"
                     className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border)] px-2.5 text-[11.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)]/60 hover:text-[var(--accent)]"
                   >
                     <GraduationCap className="h-3.5 w-3.5" />
@@ -1128,7 +1128,7 @@ export default function App() {
         onResetTaste={handleResetTaste}
       />
 
-      {/* Version 2: Mini Art School "Go Deeper" Drawer */}
+      {/* Version 2: DIY Art School "Go Deeper" Drawer */}
       <GoDeeperDrawer
         open={goDeeperOpen}
         prompt={currentPrompt}

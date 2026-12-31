@@ -31,7 +31,7 @@ export function GoDeeperDrawer({
       />
       <aside
         role="dialog"
-        aria-label="Go deeper — Mini Art School"
+        aria-label="Go deeper — DIY Art School"
         className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[var(--border)] bg-[var(--surface)] shadow-2xl"
       >
         {/* Header */}
@@ -39,7 +39,7 @@ export function GoDeeperDrawer({
           <div>
             <span className="font-mono-meta inline-flex items-center gap-1.5 text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
               <GraduationCap className="h-3.5 w-3.5" />
-              Mini Art School · {prompt.vibe}
+              DIY Art School · {prompt.vibe}
             </span>
             <h2 className="font-serif-display mt-1 text-2xl text-[var(--ink)]">
               Go deeper
