@@ -457,16 +457,8 @@ export function SchoolModal({
           {/* TAB 4: PIN BOARD, SUPPLIES & STYLE DEEP-DIVES */}
           {tab === 'supplies' && (
             <div className="space-y-9">
-              {/* Artist Pin Board & Style Mixer */}
+              {/* Artist Pin Board & Style Mixer — Tactile Studio Corkboard */}
               <section>
-                <div className="mb-4">
-                  <h3 className="font-serif-display text-[22px] text-[var(--ink)]">
-                    Artist pin board &amp; style mixer
-                  </h3>
-                  <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
-                    Pin historical masters or Instagram artists, click into their works, and blend what you love — clothing, cinema, album covers, or other art styles — into a direction that’s yours.
-                  </p>
-                </div>
                 <ArtistPinBoardView
                   onSendStyleMixToCard={(sentence, constraint, palette, styleDirection) => {
                     if (onSendStyleMixToCard) {

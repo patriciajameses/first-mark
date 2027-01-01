@@ -18,6 +18,10 @@ import {
   type SavedStyleMix,
 } from '../data/pinBoard';
 import type { ColorPalette } from '../types';
+import { MaskingTape, RedPushpin, SpiralTornSheet } from './CorkboardProps';
+
+// Subtle natural angles so cards look hand-pinned onto the corkboard without hurting readability
+const CARD_TILTS = [-1.8, 1.35, -1.1, 1.75, 0.9, -1.4];
 
 const STORAGE_ARTISTS = 'diy-art-school:pinboard-artists:v1';
 const STORAGE_MIXES = 'diy-art-school:pinboard-mixes:v1';
@@ -144,7 +148,23 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
       const r = localStorage.getItem(STORAGE_ARTISTS);
       if (r) {
         const parsed = JSON.parse(r) as PinnedArtist[];
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Backfill verified direct artwork URLs onto untouched starter cards without overwriting user edits
+          const starterWorkMap = new Map<string, PinnedArtwork>();
+          for (const sa of STARTER_PINNED_ARTISTS) {
+            for (const sw of sa.artworks) starterWorkMap.set(sw.id, sw);
+          }
+          return parsed.map((a) => ({
+            ...a,
+            artworks: a.artworks.map((w) => {
+              const sw = starterWorkMap.get(w.id);
+              if (sw && sw.imageUrl && !w.imageUrl) {
+                return { ...w, title: w.id === 'mucha-seasons' ? sw.title : w.title, imageUrl: sw.imageUrl };
+              }
+              return w;
+            }),
+          }));
+        }
       }
     } catch {
       // ignore
@@ -392,191 +412,203 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
   if (selectedArtist && selectedArtwork) {
     const recipe = buildRecipeSentence(selectedArtist, selectedArtwork);
     return (
-      <div className="space-y-6">
-        <button
-          type="button"
-          onClick={() => setSelectedArtworkId(null)}
-          className="inline-flex cursor-pointer items-center gap-1.5 border-b border-transparent pb-0.5 text-[13px] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to {selectedArtist.name}’s works
-        </button>
+      <div className="corkboard-frame p-4 sm:p-7">
+        <div className="relative z-10 space-y-6">
+          <button
+            type="button"
+            onClick={() => setSelectedArtworkId(null)}
+            className="cork-paper inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium text-[#1f1916] transition-transform hover:-translate-y-0.5"
+            style={{ transform: 'rotate(-0.8deg)' }}
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to {selectedArtist.name}’s works
+          </button>
 
-        <div className="grid grid-cols-1 gap-7 lg:grid-cols-[minmax(240px,310px)_1fr]">
-          {/* Source Artwork Plate */}
-          <div className="space-y-3">
-            <ArtworkPlate
-              artwork={selectedArtwork}
-              className="aspect-[4/5] w-full rounded-[4px]"
-            />
-            <div>
-              <p className="text-[12px] text-[var(--accent)]">{selectedArtist.name}</p>
-              <h3 className="font-serif-display text-[22px] leading-[1.2] text-[var(--ink)]">
-                {selectedArtwork.title}
-              </h3>
-              {selectedArtwork.medium && (
-                <p className="text-[12px] text-[var(--ink-muted)]">
-                  {selectedArtwork.medium}
-                  {selectedArtwork.year ? `, ${selectedArtwork.year}` : ''}
-                </p>
-              )}
-              {selectedArtwork.note && (
-                <p className="mt-2 text-[13px] leading-[1.5] text-[var(--ink-secondary)]">
-                  {selectedArtwork.note}
-                </p>
-              )}
-            </div>
-            <div className="flex gap-1.5">
-              {selectedArtwork.palette.map((hex) => (
-                <div
-                  key={hex}
-                  className="h-3.5 flex-1 rounded-[1px] border border-[var(--border)]"
-                  style={{ backgroundColor: hex }}
-                  title={hex}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Interactive Style Mixer */}
-          <div className="space-y-5">
-            <div className="border-b border-[var(--border)] pb-3">
-              <h3 className="font-serif-display text-[24px] leading-[1.2] text-[var(--ink)]">
-                Build a similar style
-              </h3>
-              <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
-                Combine {selectedArtist.name}’s piece with art styles, clothing, cinema, album covers, or anything else you love.
-              </p>
-            </div>
-
-            {(
-              [
-                { label: 'Art styles', items: MIXER_PRESETS.artStyles, state: mixStyles, setter: setMixStyles },
-                { label: 'Clothing & fashion', items: MIXER_PRESETS.clothing, state: mixClothing, setter: setMixClothing },
-                { label: 'Cinema & film mood', items: MIXER_PRESETS.cinema, state: mixCinema, setter: setMixCinema },
-                { label: 'Album covers & music', items: MIXER_PRESETS.albums, state: mixAlbums, setter: setMixAlbums },
-              ] as const
-            ).map((group) => (
-              <div key={group.label}>
-                <span className="mb-2 block text-[12px] font-medium text-[var(--ink-muted)]">
-                  {group.label}
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {group.items.map((item) => {
-                    const active = group.state.includes(item);
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => toggleChip(group.state, group.setter, item)}
-                        className={`cursor-pointer rounded-[3px] border px-2.5 py-1 text-[12px] transition-colors ${
-                          active
-                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
-                            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
-                        }`}
-                      >
-                        {item}
-                      </button>
-                    );
-                  })}
-                </div>
+          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[minmax(240px,300px)_1fr]">
+            {/* Pinned Reference Artwork Clipping */}
+            <div
+              className="cork-paper cork-pin-card relative mx-auto w-full max-w-[310px] p-3 pb-4"
+              style={{ transform: 'rotate(-1.8deg)' }}
+            >
+              <div className="pointer-events-none absolute -top-5 left-1/2 z-20 w-9 -translate-x-1/2">
+                <RedPushpin tilt={-6} className="w-9" />
               </div>
-            ))}
-
-            {/* Anything else custom input */}
-            <div>
-              <span className="mb-2 block text-[12px] font-medium text-[var(--ink-muted)]">
-                Anything else (architecture, cafés, ceramics, books…)
-              </span>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={customInput}
-                  onChange={(e) => setCustomInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleAddCustomTag();
-                    }
-                  }}
-                  placeholder="Type any influence and press Enter…"
-                  className="flex-1 border-b border-[var(--border-strong)] bg-transparent px-1 py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddCustomTag}
-                  className="flex h-8 cursor-pointer items-center gap-1 rounded-[3px] border border-[var(--border-strong)] px-3 text-[12px] font-medium text-[var(--ink)] hover:border-[var(--accent)]"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Add
-                </button>
-              </div>
-              {mixCustom.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {mixCustom.map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setMixCustom((prev) => prev.filter((x) => x !== t))}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-[3px] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[12px] text-[var(--accent)]"
-                    >
-                      {t} <X className="h-3 w-3" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Live Combined Style Recipe */}
-            <div className="border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] p-4">
-              <span className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--accent)]">
-                <Sparkles className="h-3.5 w-3.5" />
-                Your style recipe
-              </span>
-              <p className="font-serif-display mt-1.5 text-[20px] leading-[1.35] text-[var(--ink)]">
-                {recipe}
-              </p>
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onSendStyleMixToCard(
-                      recipe,
-                      allMixTags.length > 0
-                        ? `Blend references from ${allMixTags.slice(0, 3).join(' + ')} in one cohesive piece.`
-                        : `Study ${selectedArtist.name}’s core value & color balance.`,
-                      {
-                        name: `${selectedArtist.name} Mix`,
-                        colors: selectedArtwork.palette,
-                      },
-                      allMixTags.length > 0
-                        ? `${selectedArtist.name} (${selectedArtwork.title}) × ${allMixTags.slice(0, 2).join(' + ')}`
-                        : `${selectedArtist.name} — ${selectedArtist.discipline}`
-                    )
-                  }
-                  className="cursor-pointer rounded-[3px] bg-[var(--accent)] px-4 py-1.5 text-[12px] font-medium text-[var(--accent-ink)] hover:opacity-90"
-                >
-                  Send to prompt card
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSaveMix}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--ink)] hover:border-[var(--accent)]"
-                >
-                  <Bookmark className="h-3.5 w-3.5" />
-                  <span>{savedNotice ? 'Saved to board!' : 'Save recipe'}</span>
-                </button>
-                {allMixTags.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={resetMixer}
-                    className="cursor-pointer text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                  >
-                    Clear picks
-                  </button>
+              <ArtworkPlate
+                artwork={selectedArtwork}
+                className="aspect-[4/5] w-full rounded-[1px] border-[#d8cebd]"
+              />
+              <div className="pt-3">
+                <p className="font-cork-hand text-[14px] text-[#6b5079]">{selectedArtist.name}</p>
+                <h3 className="font-cork-title text-[25px] leading-[1.08] text-[#1f1916]">
+                  {selectedArtwork.title}
+                </h3>
+                {selectedArtwork.medium && (
+                  <p className="mt-0.5 text-[12px] text-[#5a4e46]">
+                    {selectedArtwork.medium}
+                    {selectedArtwork.year ? `, ${selectedArtwork.year}` : ''}
+                  </p>
+                )}
+                {selectedArtwork.note && (
+                  <p className="font-cork-hand mt-2 text-[15px] leading-[1.35] text-[#403731]">
+                    “{selectedArtwork.note}”
+                  </p>
                 )}
               </div>
+              <div className="mt-3 flex gap-1.5">
+                {selectedArtwork.palette.map((hex) => (
+                  <div
+                    key={hex}
+                    className="h-4 flex-1 rounded-[1px] border border-[#1f1916]/15"
+                    style={{ backgroundColor: hex }}
+                    title={hex}
+                  />
+                ))}
+              </div>
             </div>
+
+            {/* Interactive Style Mixer on Spiral-Torn Notebook Sheet */}
+            <SpiralTornSheet tilt={0.5} className="w-full max-w-none">
+              <div className="space-y-5 pt-1">
+                <div className="border-b border-[#d9cebc] pb-3">
+                  <h3 className="font-cork-title text-[30px] leading-[1.05] text-[#1f1916]">
+                    BUILD A SIMILAR STYLE
+                  </h3>
+                  <p className="font-cork-hand mt-1 text-[16px] text-[#4e433c]">
+                    Blend {selectedArtist.name}’s piece with art styles, clothing, cinema, album covers, or anything else you love.
+                  </p>
+                </div>
+
+                {(
+                  [
+                    { label: 'Art styles', items: MIXER_PRESETS.artStyles, state: mixStyles, setter: setMixStyles },
+                    { label: 'Clothing & fashion', items: MIXER_PRESETS.clothing, state: mixClothing, setter: setMixClothing },
+                    { label: 'Cinema & film mood', items: MIXER_PRESETS.cinema, state: mixCinema, setter: setMixCinema },
+                    { label: 'Album covers & music', items: MIXER_PRESETS.albums, state: mixAlbums, setter: setMixAlbums },
+                  ] as const
+                ).map((group) => (
+                  <div key={group.label}>
+                    <span className="font-cork-hand mb-1.5 block text-[15px] font-medium text-[#5a4e46]">
+                      {group.label}
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {group.items.map((item) => {
+                        const active = group.state.includes(item);
+                        return (
+                          <button
+                            key={item}
+                            type="button"
+                            onClick={() => toggleChip(group.state, group.setter, item)}
+                            className={`cursor-pointer rounded-[2px] border px-2.5 py-1 text-[12px] transition-colors ${
+                              active
+                                ? 'border-[#6b5079] bg-[#efe6f4] font-semibold text-[#4c345a]'
+                                : 'border-[#d5cab8] bg-[#fffdf8] text-[#403731] hover:border-[#6b5079]'
+                            }`}
+                          >
+                            {item}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+
+                {/* Anything else custom input */}
+                <div>
+                  <span className="font-cork-hand mb-1.5 block text-[15px] text-[#5a4e46]">
+                    Anything else (architecture, cafés, ceramics, books…)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={customInput}
+                      onChange={(e) => setCustomInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddCustomTag();
+                        }
+                      }}
+                      placeholder="Type any influence and press Enter…"
+                      className="flex-1 border-b border-[#b9ad99] bg-transparent px-1 py-1.5 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[13px]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddCustomTag}
+                      className="flex h-8 cursor-pointer items-center gap-1 rounded-[2px] border border-[#1f1916]/30 bg-[#fffdf8] px-3 text-[12px] font-medium text-[#1f1916] hover:border-[#6b5079]"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add
+                    </button>
+                  </div>
+                  {mixCustom.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {mixCustom.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setMixCustom((prev) => prev.filter((x) => x !== t))}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-[#6b5079] bg-[#efe6f4] px-2.5 py-0.5 text-[12px] text-[#4c345a]"
+                        >
+                          {t} <X className="h-3 w-3" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Live Combined Style Recipe (Taped Ruled Index Scrap) */}
+                <div className="cork-ruled-paper relative mt-3 border border-[#d6ccb8] p-4 pt-5 shadow-sm">
+                  <MaskingTape angle={-2} className="absolute -top-2.5 left-1/2 -translate-x-1/2" />
+                  <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[#6b5079]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Your style recipe
+                  </span>
+                  <p className="font-cork-hand mt-1.5 text-[21px] leading-[1.3] text-[#1f1916]">
+                    {recipe}
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onSendStyleMixToCard(
+                          recipe,
+                          allMixTags.length > 0
+                            ? `Blend references from ${allMixTags.slice(0, 3).join(' + ')} in one cohesive piece.`
+                            : `Study ${selectedArtist.name}’s core value & color balance.`,
+                          {
+                            name: `${selectedArtist.name} Mix`,
+                            colors: selectedArtwork.palette,
+                          },
+                          allMixTags.length > 0
+                            ? `${selectedArtist.name} (${selectedArtwork.title}) × ${allMixTags.slice(0, 2).join(' + ')}`
+                            : `${selectedArtist.name} — ${selectedArtist.discipline}`
+                        )
+                      }
+                      className="cursor-pointer rounded-[2px] bg-[#1f1916] px-4 py-1.5 text-[12px] font-medium text-[#faf6ee] hover:bg-[#3a2f29]"
+                    >
+                      Send to prompt card
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveMix}
+                      className="flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[#1f1916]/25 bg-[#fffdf8] px-3.5 py-1.5 text-[12px] font-medium text-[#1f1916] hover:border-[#6b5079]"
+                    >
+                      <Bookmark className="h-3.5 w-3.5" />
+                      <span>{savedNotice ? 'Pinned to board!' : 'Save recipe'}</span>
+                    </button>
+                    {allMixTags.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={resetMixer}
+                        className="cursor-pointer text-[12px] text-[#5a4e46] hover:text-[#1f1916]"
+                      >
+                        Clear picks
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </SpiralTornSheet>
           </div>
         </div>
       </div>
@@ -586,424 +618,488 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
   // ── LEVEL 2: ARTIST DETAIL & ALL ARTWORKS ─────────────────────────────────
   if (selectedArtist) {
     return (
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => setSelectedArtistId(null)}
-            className="inline-flex cursor-pointer items-center gap-1.5 border-b border-transparent pb-0.5 text-[13px] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            All pinned artists
-          </button>
+      <div className="corkboard-frame p-4 sm:p-7">
+        <div className="relative z-10 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setSelectedArtistId(null)}
+              className="cork-paper inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium text-[#1f1916] transition-transform hover:-translate-y-0.5"
+              style={{ transform: 'rotate(-0.8deg)' }}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              All pinned artists
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setShowAddArt((v) => !v)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] bg-[var(--ink)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--bg)] hover:opacity-90"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Pin artwork
-          </button>
-        </div>
-
-        <div className="border-b border-[var(--border)] pb-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <div>
-              <span className="text-[12px] font-medium text-[var(--accent)]">
-                {selectedArtist.era === 'historical' ? 'Historical master' : 'Current artist'} · {selectedArtist.discipline}
-              </span>
-              <h3 className="font-serif-display mt-0.5 text-[28px] leading-[1.2] text-[var(--ink)]">
-                {selectedArtist.name}
-              </h3>
-            </div>
-            {selectedArtist.handle && (
-              <a
-                href={selectedArtist.handle}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 border-b border-[var(--border-strong)] pb-0.5 text-[12.5px] font-medium text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-              >
-                Visit profile <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-            )}
+            <button
+              type="button"
+              onClick={() => setShowAddArt((v) => !v)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[#1f1916]/15 bg-[#1f1916] px-3.5 py-1.5 text-[12px] font-medium text-[#faf6ee] shadow-md hover:bg-[#362c27]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Pin artwork
+            </button>
           </div>
-          <p className="mt-2 max-w-[65ch] text-[14px] leading-[1.55] text-[var(--ink-secondary)]">
-            {selectedArtist.styleNotes}
-          </p>
-        </div>
 
-        {showAddArt && (
-          <form
-            onSubmit={handleCreateArtwork}
-            className="folio-sheet space-y-3 p-5"
-          >
-            <h4 className="font-serif-display text-[19px] text-[var(--ink)]">
-              Pin an artwork by {selectedArtist.name}
-            </h4>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <input
-                type="text"
-                required
-                value={artTitle}
-                onChange={(e) => setArtTitle(e.target.value)}
-                placeholder="Artwork title*"
-                className="border-b border-[var(--border-strong)] bg-transparent py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
-              />
-              <input
-                type="text"
-                value={artYear}
-                onChange={(e) => setArtYear(e.target.value)}
-                placeholder="Year (optional)"
-                className="border-b border-[var(--border-strong)] bg-transparent py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
-              />
-              <input
-                type="text"
-                value={artMedium}
-                onChange={(e) => setArtMedium(e.target.value)}
-                placeholder="Medium (e.g. Gouache)"
-                className="border-b border-[var(--border-strong)] bg-transparent py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
-              />
+          <SpiralTornSheet tilt={-0.6} className="max-w-2xl">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <div>
+                <span className="font-cork-hand text-[14px] text-[#6b5079]">
+                  {selectedArtist.era === 'historical' ? 'Historical master' : 'Current artist'} · {selectedArtist.discipline}
+                </span>
+                <h3 className="font-cork-title mt-0.5 text-[32px] leading-[1.05] text-[#1f1916]">
+                  {selectedArtist.name}
+                </h3>
+              </div>
+              {selectedArtist.handle && (
+                <a
+                  href={selectedArtist.handle}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 border-b border-[#1f1916]/40 pb-0.5 text-[12.5px] font-medium text-[#1f1916] hover:border-[#6b5079] hover:text-[#6b5079]"
+                >
+                  Visit profile <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              )}
             </div>
-            <input
-              type="text"
-              value={artNote}
-              onChange={(e) => setArtNote(e.target.value)}
-              placeholder="What caught your eye about this piece?"
-              className="w-full border-b border-[var(--border-strong)] bg-transparent py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
-            />
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <input
-                type="text"
-                value={artImg}
-                onChange={(e) => setArtImg(e.target.value)}
-                placeholder="Paste image URL (or upload a screenshot →)"
-                className="min-w-[200px] flex-1 border-b border-[var(--border-strong)] bg-transparent py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
-              />
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--border-strong)] px-3 py-1.5 text-[12px] text-[var(--ink)] hover:border-[var(--accent)]">
-                <ImagePlus className="h-3.5 w-3.5" />
-                Upload photo
-                <input type="file" accept="image/*" onChange={handleUploadArtImg} className="hidden" />
-              </label>
-            </div>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowAddArt(false)}
-                className="cursor-pointer text-[12px] text-[var(--ink-muted)]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="cursor-pointer rounded-[3px] bg-[var(--accent)] px-4 py-1.5 text-[12px] font-medium text-[var(--accent-ink)]"
-              >
-                Pin artwork
-              </button>
-            </div>
-          </form>
-        )}
+            <p className="font-cork-hand mt-2 max-w-[65ch] text-[16.5px] leading-[1.35] text-[#403731]">
+              {selectedArtist.styleNotes}
+            </p>
+            <p className="mt-2.5 text-[12px] text-[#665950]">
+              Click any pinned artwork below to open the <strong className="font-semibold text-[#1f1916]">Style mixer</strong> and blend it with clothing, cinema, album covers &amp; more.
+            </p>
+          </SpiralTornSheet>
 
-        <p className="text-[12.5px] text-[var(--ink-muted)]">
-          Click any artwork below to open the <strong className="font-medium text-[var(--ink)]">Style mixer</strong> and blend it with clothing, cinema, album covers, and other art styles.
-        </p>
-
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {selectedArtist.artworks.map((work) => (
-            <div key={work.id} className="group flex flex-col">
-              <button
-                type="button"
-                onClick={() => {
-                  resetMixer();
-                  setSelectedArtworkId(work.id);
-                }}
-                className="flex cursor-pointer flex-col text-left"
-              >
-                <ArtworkPlate
-                  artwork={work}
-                  className="aspect-[4/3] w-full rounded-[4px] transition-opacity group-hover:opacity-92"
+          {showAddArt && (
+            <form
+              onSubmit={handleCreateArtwork}
+              className="cork-paper relative mx-auto max-w-2xl space-y-3 p-5 pt-7"
+            >
+              <div className="pointer-events-none absolute -top-5 left-6 w-8">
+                <RedPushpin tilt={-10} className="w-8" />
+              </div>
+              <div className="pointer-events-none absolute -top-5 right-6 w-8">
+                <RedPushpin tilt={9} className="w-8" />
+              </div>
+              <h4 className="font-cork-title text-[24px] text-[#1f1916]">
+                Pin an artwork by {selectedArtist.name}
+              </h4>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <input
+                  type="text"
+                  required
+                  value={artTitle}
+                  onChange={(e) => setArtTitle(e.target.value)}
+                  placeholder="Artwork title*"
+                  className="border-b border-[#b9ad99] bg-transparent py-1.5 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[13px]"
                 />
-                <div className="pt-2.5">
-                  <p className="font-serif-display text-[19px] leading-[1.25] text-[var(--ink)] group-hover:text-[var(--accent)]">
-                    {work.title}
-                  </p>
-                  <p className="text-[12px] text-[var(--ink-muted)]">
-                    {work.year || work.medium || 'Click to build a similar style'}
-                  </p>
-                </div>
-              </button>
-              <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
+                <input
+                  type="text"
+                  value={artYear}
+                  onChange={(e) => setArtYear(e.target.value)}
+                  placeholder="Year (optional)"
+                  className="border-b border-[#b9ad99] bg-transparent py-1.5 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[13px]"
+                />
+                <input
+                  type="text"
+                  value={artMedium}
+                  onChange={(e) => setArtMedium(e.target.value)}
+                  placeholder="Medium (e.g. Gouache)"
+                  className="border-b border-[#b9ad99] bg-transparent py-1.5 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[13px]"
+                />
+              </div>
+              <input
+                type="text"
+                value={artNote}
+                onChange={(e) => setArtNote(e.target.value)}
+                placeholder="What caught your eye about this piece?"
+                className="w-full border-b border-[#b9ad99] bg-transparent py-1.5 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[13px]"
+              />
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <input
+                  type="text"
+                  value={artImg}
+                  onChange={(e) => setArtImg(e.target.value)}
+                  placeholder="Paste image URL (or upload a screenshot →)"
+                  className="min-w-[200px] flex-1 border-b border-[#b9ad99] bg-transparent py-1.5 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[13px]"
+                />
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[#1f1916]/30 bg-[#fffdf8] px-3 py-1.5 text-[12px] text-[#1f1916] hover:border-[#6b5079]">
+                  <ImagePlus className="h-3.5 w-3.5" />
+                  Upload photo
+                  <input type="file" accept="image/*" onChange={handleUploadArtImg} className="hidden" />
+                </label>
+              </div>
+              <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    resetMixer();
-                    setSelectedArtworkId(work.id);
-                  }}
-                  className="cursor-pointer border-b border-[var(--accent)]/40 text-[var(--accent)] hover:border-[var(--accent)]"
+                  onClick={() => setShowAddArt(false)}
+                  className="cursor-pointer text-[12px] text-[#5a4e46]"
                 >
-                  Build similar style
+                  Cancel
                 </button>
                 <button
-                  type="button"
-                  onClick={() => handleDeleteArtwork(selectedArtist.id, work.id)}
-                  aria-label={`Remove ${work.title}`}
-                  className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                  type="submit"
+                  className="cursor-pointer rounded-[2px] bg-[#1f1916] px-4 py-1.5 text-[12px] font-medium text-[#faf6ee]"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  Pin artwork
                 </button>
               </div>
-            </div>
-          ))}
+            </form>
+          )}
+
+          <div className="grid grid-cols-1 gap-7 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+            {selectedArtist.artworks.map((work, idx) => {
+              const tilt = CARD_TILTS[idx % CARD_TILTS.length];
+              const useTape = idx % 2 === 1;
+              return (
+                <article
+                  key={work.id}
+                  className="cork-paper cork-pin-card group relative flex flex-col p-3 pb-3.5"
+                  style={{ transform: `rotate(${tilt}deg)` }}
+                >
+                  {useTape ? (
+                    <MaskingTape
+                      angle={idx % 3 === 0 ? -5 : 4}
+                      className="absolute -top-2.5 left-1/2 z-20 -translate-x-1/2"
+                    />
+                  ) : (
+                    <div className="pointer-events-none absolute -top-5 left-1/2 z-20 w-8 -translate-x-1/2">
+                      <RedPushpin tilt={idx % 4 === 0 ? -8 : 7} className="w-8" />
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetMixer();
+                      setSelectedArtworkId(work.id);
+                    }}
+                    className="flex cursor-pointer flex-col text-left"
+                  >
+                    <ArtworkPlate
+                      artwork={work}
+                      className="aspect-[4/3] w-full rounded-[1px] border-[#d8cebd]"
+                    />
+                    <div className="pt-2.5">
+                      <p className="font-cork-title text-[22px] leading-[1.1] text-[#1f1916] group-hover:text-[#6b5079]">
+                        {work.title}
+                      </p>
+                      <p className="font-cork-hand text-[14px] text-[#5a4e46]">
+                        {work.year || work.medium || 'Click to build a similar style'}
+                      </p>
+                    </div>
+                  </button>
+                  <div className="mt-2 flex items-center justify-between border-t border-[#ded4c3] pt-2 text-[11.5px]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        resetMixer();
+                        setSelectedArtworkId(work.id);
+                      }}
+                      className="cursor-pointer border-b border-[#6b5079]/50 font-medium text-[#6b5079] hover:border-[#6b5079]"
+                    >
+                      Build similar style
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteArtwork(selectedArtist.id, work.id)}
+                      aria-label={`Remove ${work.title}`}
+                      className="cursor-pointer p-1 text-[#665950] hover:text-[#1f1916]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
     );
   }
 
-  // ── LEVEL 1: PIN BOARD WALL ───────────────────────────────────────────────
+  // ── LEVEL 1: PIN BOARD WALL (TACTILE STUDIO CORKBOARD) ────────────────────
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
-        <div className="flex items-center gap-4">
-          {(
-            [
-              { id: 'all', label: `All (${artists.length})` },
-              { id: 'historical', label: 'Historical' },
-              { id: 'current', label: 'Current / IG' },
-            ] as const
-          ).map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setEraFilter(f.id)}
-              className={`cursor-pointer border-b pb-0.5 text-[12.5px] transition-colors ${
-                eraFilter === f.id
-                  ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
-                  : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+    <div className="corkboard-frame px-4 pb-8 pt-4 sm:px-8 sm:pb-10 sm:pt-5">
+      <div className="relative z-10 space-y-8">
+        {/* Centerpiece Spiral-Torn Notebook Sheet + Black Binder Clip + Red Pushpin */}
+        <SpiralTornSheet tilt={-0.6} className="max-w-xl text-center">
+          <h3 className="font-cork-title text-[36px] leading-[1.02] text-[#1a1512] sm:text-[44px]">
+            ARTIST PIN BOARD
+          </h3>
+          <p className="font-cork-hand mx-auto mt-1 max-w-[46ch] text-[17px] leading-[1.3] text-[#403731] sm:text-[18px]">
+            Pin historical masters &amp; Instagram artists — click any artwork to blend it with clothing, cinema &amp; album covers.
+          </p>
 
-        <button
-          type="button"
-          onClick={() => setShowAddArtist((v) => !v)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] bg-[var(--ink)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--bg)] hover:opacity-90"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Pin artist
-        </button>
-      </div>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 border-t border-[#ded4c3] pt-3.5">
+            <div className="flex items-center gap-3.5">
+              {(
+                [
+                  { id: 'all', label: `All (${artists.length})` },
+                  { id: 'historical', label: 'Historical' },
+                  { id: 'current', label: 'Current / IG' },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setEraFilter(f.id)}
+                  className={`cursor-pointer border-b-2 pb-0.5 text-[12.5px] transition-colors ${
+                    eraFilter === f.id
+                      ? 'border-[#c42126] font-semibold text-[#1a1512]'
+                      : 'border-transparent text-[#5a4e46] hover:text-[#1a1512]'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
 
-      {showAddArtist && (
-        <form onSubmit={handleCreateArtist} className="folio-sheet space-y-3 p-5">
-          <h4 className="font-serif-display text-[20px] text-[var(--ink)]">
-            Pin a favorite artist to your wall
-          </h4>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <input
-              type="text"
-              required
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              placeholder="Artist name*"
-              className="border-b border-[var(--border-strong)] bg-transparent py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
-            />
-            <select
-              value={newEra}
-              onChange={(e) => setNewEra(e.target.value as ArtistEra)}
-              className="rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5 text-base text-[var(--ink)] sm:text-[13px]"
-            >
-              <option value="current">Current / Instagram artist</option>
-              <option value="historical">Historical master</option>
-            </select>
-            <input
-              type="text"
-              value={newHandle}
-              onChange={(e) => setNewHandle(e.target.value)}
-              placeholder="Instagram @handle or website"
-              className="border-b border-[var(--border-strong)] bg-transparent py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
-            />
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <input
-              type="text"
-              value={newDiscipline}
-              onChange={(e) => setNewDiscipline(e.target.value)}
-              placeholder="Medium / vibe (e.g. Gouache landscapes)"
-              className="border-b border-[var(--border-strong)] bg-transparent py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
-            />
-            <input
-              type="text"
-              value={newFirstTitle}
-              onChange={(e) => setNewFirstTitle(e.target.value)}
-              placeholder="Favorite artwork title to pin"
-              className="border-b border-[var(--border-strong)] bg-transparent py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
-            />
-          </div>
-          <input
-            type="text"
-            value={newNotes}
-            onChange={(e) => setNewNotes(e.target.value)}
-            placeholder="Why do you love their style? (colors, lighting, linework…)"
-            className="w-full border-b border-[var(--border-strong)] bg-transparent py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
-          />
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <input
-              type="text"
-              value={newFirstImg}
-              onChange={(e) => setNewFirstImg(e.target.value)}
-              placeholder="Paste artwork image URL (optional)"
-              className="min-w-[200px] flex-1 border-b border-[var(--border-strong)] bg-transparent py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
-            />
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--border-strong)] px-3 py-1.5 text-[12px] text-[var(--ink)] hover:border-[var(--accent)]">
-              <ImagePlus className="h-3.5 w-3.5" />
-              Upload photo
-              <input type="file" accept="image/*" onChange={handleUploadArtistImg} className="hidden" />
-            </label>
-          </div>
-          <div className="flex justify-end gap-3 pt-2">
             <button
               type="button"
-              onClick={() => setShowAddArtist(false)}
-              className="cursor-pointer text-[12px] text-[var(--ink-muted)]"
+              onClick={() => setShowAddArtist((v) => !v)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] bg-[#1f1916] px-3.5 py-1.5 text-[12px] font-medium text-[#faf6ee] hover:bg-[#3a2f29]"
             >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="cursor-pointer rounded-[3px] bg-[var(--accent)] px-4 py-1.5 text-[12px] font-medium text-[var(--accent-ink)]"
-            >
-              Save to pin board
+              <Plus className="h-3.5 w-3.5" />
+              Pin artist
             </button>
           </div>
-        </form>
-      )}
+        </SpiralTornSheet>
 
-      {/* Pinned Artist Postcards Grid */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {filteredArtists.map((artist) => {
-          const cover = artist.artworks[0];
-          return (
-            <article
-              key={artist.id}
-              className="group relative flex flex-col border border-[var(--border)] bg-[var(--surface-elevated)] p-3 transition-colors hover:border-[var(--accent)]"
-            >
-              {/* Tiny decorative brass/rose pin dot */}
-              <span
-                aria-hidden="true"
-                className="mx-auto -mt-4.5 mb-2 h-2.5 w-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--cedar)] shadow-sm"
+        {showAddArtist && (
+          <form
+            onSubmit={handleCreateArtist}
+            className="cork-paper relative mx-auto max-w-2xl space-y-3 p-5 pt-7"
+            style={{ transform: 'rotate(0.4deg)' }}
+          >
+            <div className="pointer-events-none absolute -top-5 left-6 w-8">
+              <RedPushpin tilt={-9} className="w-8" />
+            </div>
+            <div className="pointer-events-none absolute -top-5 right-6 w-8">
+              <RedPushpin tilt={8} className="w-8" />
+            </div>
+            <h4 className="font-cork-title text-[25px] text-[#1f1916]">
+              Pin a favorite artist to your board
+            </h4>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <input
+                type="text"
+                required
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Artist name*"
+                className="border-b border-[#b9ad99] bg-transparent py-1.5 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[13px]"
               />
+              <select
+                value={newEra}
+                onChange={(e) => setNewEra(e.target.value as ArtistEra)}
+                className="rounded-[2px] border border-[#b9ad99] bg-[#fffdf8] px-2.5 py-1.5 text-base text-[#1f1916] sm:text-[13px]"
+              >
+                <option value="current">Current / Instagram artist</option>
+                <option value="historical">Historical master</option>
+              </select>
+              <input
+                type="text"
+                value={newHandle}
+                onChange={(e) => setNewHandle(e.target.value)}
+                placeholder="Instagram @handle or website"
+                className="border-b border-[#b9ad99] bg-transparent py-1.5 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[13px]"
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <input
+                type="text"
+                value={newDiscipline}
+                onChange={(e) => setNewDiscipline(e.target.value)}
+                placeholder="Medium / vibe (e.g. Gouache landscapes)"
+                className="border-b border-[#b9ad99] bg-transparent py-1.5 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[13px]"
+              />
+              <input
+                type="text"
+                value={newFirstTitle}
+                onChange={(e) => setNewFirstTitle(e.target.value)}
+                placeholder="Favorite artwork title to pin"
+                className="border-b border-[#b9ad99] bg-transparent py-1.5 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[13px]"
+              />
+            </div>
+            <input
+              type="text"
+              value={newNotes}
+              onChange={(e) => setNewNotes(e.target.value)}
+              placeholder="Why do you love their style? (colors, lighting, linework…)"
+              className="w-full border-b border-[#b9ad99] bg-transparent py-1.5 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[13px]"
+            />
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <input
+                type="text"
+                value={newFirstImg}
+                onChange={(e) => setNewFirstImg(e.target.value)}
+                placeholder="Paste artwork image URL (optional)"
+                className="min-w-[200px] flex-1 border-b border-[#b9ad99] bg-transparent py-1.5 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[13px]"
+              />
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[#1f1916]/30 bg-[#fffdf8] px-3 py-1.5 text-[12px] text-[#1f1916] hover:border-[#6b5079]">
+                <ImagePlus className="h-3.5 w-3.5" />
+                Upload photo
+                <input type="file" accept="image/*" onChange={handleUploadArtistImg} className="hidden" />
+              </label>
+            </div>
+            <div className="flex justify-end gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => setSelectedArtistId(artist.id)}
-                className="flex flex-1 cursor-pointer flex-col text-left"
+                onClick={() => setShowAddArtist(false)}
+                className="cursor-pointer text-[12px] text-[#5a4e46]"
               >
-                {cover && (
-                  <ArtworkPlate
-                    artwork={cover}
-                    className="aspect-[4/3] w-full rounded-[2px]"
-                  />
-                )}
-                <div className="flex-1 pt-3">
-                  <span className="text-[11px] font-medium text-[var(--accent)]">
-                    {artist.era === 'historical' ? 'Historical' : 'Current'} · {artist.artworks.length}{' '}
-                    {artist.artworks.length === 1 ? 'work' : 'works'}
-                  </span>
-                  <h4 className="font-serif-display mt-0.5 text-[19px] leading-[1.2] text-[var(--ink)] group-hover:text-[var(--accent)]">
-                    {artist.name}
-                  </h4>
-                  <p className="mt-1 line-clamp-2 text-[12px] leading-[1.45] text-[var(--ink-secondary)]">
-                    {artist.styleNotes}
-                  </p>
-                </div>
+                Cancel
               </button>
+              <button
+                type="submit"
+                className="cursor-pointer rounded-[2px] bg-[#1f1916] px-4 py-1.5 text-[12px] font-medium text-[#faf6ee]"
+              >
+                Save to pin board
+              </button>
+            </div>
+          </form>
+        )}
 
-              <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border)] pt-2 text-[11.5px]">
+        {/* Tilted Pinned Artist Photo Cards with Glossy 3D Red Pushpins & Masking Tape */}
+        <div className="grid grid-cols-1 gap-8 pt-2 sm:grid-cols-2 lg:grid-cols-4">
+          {filteredArtists.map((artist, idx) => {
+            const cover = artist.artworks[0];
+            const tilt = CARD_TILTS[idx % CARD_TILTS.length];
+            const useTape = idx % 2 === 1;
+            return (
+              <article
+                key={artist.id}
+                className="cork-paper cork-pin-card group relative flex flex-col p-3 pb-3.5"
+                style={{ transform: `rotate(${tilt}deg)` }}
+              >
+                {useTape ? (
+                  <MaskingTape
+                    angle={idx % 3 === 0 ? -5 : 4.5}
+                    className="absolute -top-2.5 left-1/2 z-20 -translate-x-1/2"
+                  />
+                ) : (
+                  <div className="pointer-events-none absolute -top-5 left-1/2 z-20 w-8 -translate-x-1/2">
+                    <RedPushpin tilt={idx % 4 === 0 ? -8 : 6} className="w-8" />
+                  </div>
+                )}
+
                 <button
                   type="button"
                   onClick={() => setSelectedArtistId(artist.id)}
-                  className="cursor-pointer font-medium text-[var(--ink)] hover:text-[var(--accent)]"
+                  className="flex flex-1 cursor-pointer flex-col text-left"
                 >
-                  Open board
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteArtist(artist.id)}
-                  aria-label={`Unpin ${artist.name}`}
-                  className="cursor-pointer text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      {/* Saved Style Recipes Shelf */}
-      {mixes.length > 0 && (
-        <section className="border-t border-[var(--border)] pt-6">
-          <span className="mb-3 block text-[12px] font-medium text-[var(--ink-muted)]">
-            Saved style recipes ({mixes.length})
-          </span>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {mixes.map((mix) => {
-              const tags = [
-                ...mix.artStyles,
-                ...mix.clothing,
-                ...mix.cinema,
-                ...mix.albums,
-                ...mix.custom,
-              ];
-              return (
-                <div
-                  key={mix.id}
-                  className="flex flex-col justify-between border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] p-4"
-                >
-                  <div>
-                    <span className="text-[11.5px] font-medium text-[var(--accent)]">
-                      {mix.artistName} — “{mix.artworkTitle}”
+                  {cover && (
+                    <ArtworkPlate
+                      artwork={cover}
+                      className="aspect-[4/3] w-full rounded-[1px] border-[#d8cebd]"
+                    />
+                  )}
+                  <div className="flex-1 pt-3">
+                    <span className="font-cork-hand text-[13.5px] text-[#6b5079]">
+                      {artist.era === 'historical' ? 'Historical' : 'Current'} · {artist.artworks.length}{' '}
+                      {artist.artworks.length === 1 ? 'work' : 'works'}
                     </span>
-                    <p className="mt-1.5 text-[13px] leading-[1.5] text-[var(--ink)]">
-                      {tags.length > 0 ? tags.join(' + ') : 'Pure artist study'}
+                    <h4 className="font-cork-title mt-0.5 text-[23px] leading-[1.08] text-[#1f1916] group-hover:text-[#6b5079]">
+                      {artist.name}
+                    </h4>
+                    <p className="font-cork-hand mt-1 line-clamp-2 text-[14.5px] leading-[1.3] text-[#4e433c]">
+                      {artist.styleNotes}
                     </p>
                   </div>
-                  <div className="mt-3 flex items-center justify-between text-[12px]">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onSendStyleMixToCard(
-                          `Inspired by ${mix.artistName}'s "${mix.artworkTitle}"${tags.length ? `, blended with ${tags.join(', ')}` : ''}.`,
-                          tags.length > 0
-                            ? `Weave ${tags.slice(0, 3).join(' + ')} into one piece.`
-                            : `Focus on ${mix.artistName}'s lighting & shapes.`,
-                          { name: `${mix.artistName} Mix`, colors: mix.palette },
-                          tags.length > 0
-                            ? `${mix.artistName} (${mix.artworkTitle}) × ${tags.slice(0, 2).join(' + ')}`
-                            : `${mix.artistName} — ${mix.artworkTitle}`
-                        )
-                      }
-                      className="cursor-pointer border-b border-[var(--accent)]/60 font-medium text-[var(--accent)] hover:border-[var(--accent)]"
-                    >
-                      Try on prompt card
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMixes((prev) => prev.filter((m) => m.id !== mix.id))}
-                      aria-label="Delete saved recipe"
-                      className="cursor-pointer text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                </button>
+
+                <div className="mt-2.5 flex items-center justify-between border-t border-[#ded4c3] pt-2 text-[11.5px]">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedArtistId(artist.id)}
+                    className="cursor-pointer font-semibold text-[#1f1916] hover:text-[#6b5079]"
+                  >
+                    Open board →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteArtist(artist.id)}
+                    aria-label={`Unpin ${artist.name}`}
+                    className="cursor-pointer text-[#665950] hover:text-[#1f1916]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Saved Style Recipes pinned like Taped Index Scraps */}
+        {mixes.length > 0 && (
+          <section className="pt-4">
+            <div className="cork-paper mb-4 inline-block px-3 py-1 shadow-sm" style={{ transform: 'rotate(-1deg)' }}>
+              <span className="font-cork-hand text-[15px] font-medium text-[#1f1916]">
+                Saved style recipes ({mixes.length})
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              {mixes.map((mix, idx) => {
+                const tags = [
+                  ...mix.artStyles,
+                  ...mix.clothing,
+                  ...mix.cinema,
+                  ...mix.albums,
+                  ...mix.custom,
+                ];
+                return (
+                  <div
+                    key={mix.id}
+                    className="cork-ruled-paper cork-pin-card relative flex flex-col justify-between border border-[#d6ccb8] p-4 pt-5 shadow-md"
+                    style={{ transform: `rotate(${idx % 2 === 0 ? -0.9 : 1.1}deg)` }}
+                  >
+                    <MaskingTape
+                      angle={idx % 2 === 0 ? -3 : 3}
+                      className="absolute -top-2.5 left-1/2 -translate-x-1/2"
+                    />
+                    <div>
+                      <span className="font-cork-hand text-[14px] text-[#6b5079]">
+                        {mix.artistName} — “{mix.artworkTitle}”
+                      </span>
+                      <p className="font-cork-hand mt-1 text-[18px] leading-[1.3] text-[#1f1916]">
+                        {tags.length > 0 ? tags.join(' + ') : 'Pure artist study'}
+                      </p>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between text-[12px]">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSendStyleMixToCard(
+                            `Inspired by ${mix.artistName}'s "${mix.artworkTitle}"${tags.length ? `, blended with ${tags.join(', ')}` : ''}.`,
+                            tags.length > 0
+                              ? `Weave ${tags.slice(0, 3).join(' + ')} into one piece.`
+                              : `Focus on ${mix.artistName}'s lighting & shapes.`,
+                            { name: `${mix.artistName} Mix`, colors: mix.palette },
+                            tags.length > 0
+                              ? `${mix.artistName} (${mix.artworkTitle}) × ${tags.slice(0, 2).join(' + ')}`
+                              : `${mix.artistName} — ${mix.artworkTitle}`
+                          )
+                        }
+                        className="cursor-pointer border-b border-[#6b5079]/60 font-medium text-[#6b5079] hover:border-[#6b5079]"
+                      >
+                        Try on prompt card
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMixes((prev) => prev.filter((m) => m.id !== mix.id))}
+                        aria-label="Delete saved recipe"
+                        className="cursor-pointer text-[#665950] hover:text-[#1f1916]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

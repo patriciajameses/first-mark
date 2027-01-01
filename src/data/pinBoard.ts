@@ -50,7 +50,9 @@ export const STARTER_PINNED_ARTISTS: PinnedArtist[] = [
         year: 'c. 1916',
         medium: 'Oil on canvas',
         note: 'Watch how cool violet shadows make the cream blossoms glow.',
-        wikiQuery: 'Water Lilies Claude Monet',
+        imageUrl:
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg/960px-Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg',
+        wikiQuery: 'Water Lilies Monet series',
         palette: ['#9eb8a7', '#b8aad0', '#e8d9e0'],
       },
       {
@@ -68,6 +70,8 @@ export const STARTER_PINNED_ARTISTS: PinnedArtist[] = [
         year: '1872',
         medium: 'Oil on canvas',
         note: 'One warm glowing accent carries the entire misty blue harmony.',
+        imageUrl:
+          'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Monet_-_Impression%2C_Sunrise.jpg/960px-Monet_-_Impression%2C_Sunrise.jpg',
         wikiQuery: 'Impression Sunrise Monet',
         palette: ['#6889a3', '#d98f6c', '#c8c4be'],
       },
@@ -83,11 +87,12 @@ export const STARTER_PINNED_ARTISTS: PinnedArtist[] = [
     artworks: [
       {
         id: 'mucha-seasons',
-        title: 'The Four Seasons',
-        year: '1896',
-        medium: 'Color lithograph',
-        note: 'Notice how flowing hair and stems double as compositional arrows.',
-        wikiQuery: 'Alphonse Mucha The Seasons lithograph',
+        title: 'Gismonda (Sarah Bernhardt)',
+        year: '1894',
+        medium: 'Color lithograph poster',
+        note: 'Notice how flowing hair, robes, and halo lettering frame the figure.',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/Sarah_Bernhardt_Mucha_.jpg',
+        wikiQuery: 'Art Nouveau posters and graphic arts',
         palette: ['#d9b6c1', '#efe1c4', '#6d826f'],
       },
       {
