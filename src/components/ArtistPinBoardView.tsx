@@ -3,19 +3,24 @@ import {
   ArrowUpRight,
   Bookmark,
   ImagePlus,
+  Link2,
   Plus,
+  Shapes,
   Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
+  BOARD_ELEMENTS,
   MIXER_PRESETS,
   STARTER_PINNED_ARTISTS,
   type ArtistEra,
   type PinnedArtist,
   type PinnedArtwork,
   type SavedStyleMix,
+  type StyleVisualCategory,
+  type StyleVisualRef,
 } from '../data/pinBoard';
 import type { ColorPalette } from '../types';
 import { CollageProp, MaskingTape, RealNotebookSheet, WoodPushpin } from './CorkboardProps';
@@ -53,6 +58,77 @@ function compressImageFile(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
+
+function rgbToHex(r: number, g: number, b: number): string {
+  const h = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+  return `#${h(r)}${h(g)}${h(b)}`;
+}
+
+// Sample 3 distinct visual color swatches from an uploaded reference image
+function extractPaletteFromDataUrl(dataUrl: string): Promise<[string, string, string]> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onerror = () => resolve(['#9eb8a7', '#b8aad0', '#e8d9e0']);
+    img.onload = () => {
+      try {
+        const size = 24;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve(['#9eb8a7', '#b8aad0', '#e8d9e0']);
+        ctx.drawImage(img, 0, 0, size, size);
+        const data = ctx.getImageData(0, 0, size, size).data;
+        const buckets = new Map<string, { r: number; g: number; b: number; count: number; sat: number }>();
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          if (data[i + 3] < 180) continue;
+          const qr = Math.round(r / 32) * 32;
+          const qg = Math.round(g / 32) * 32;
+          const qb = Math.round(b / 32) * 32;
+          const key = `${qr},${qg},${qb}`;
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          const sat = max === 0 ? 0 : (max - min) / max;
+          const cur = buckets.get(key) ?? { r: 0, g: 0, b: 0, count: 0, sat };
+          cur.r += r; cur.g += g; cur.b += b; cur.count += 1;
+          buckets.set(key, cur);
+        }
+        const ranked = Array.from(buckets.values())
+          .map((v) => ({
+            r: v.r / v.count,
+            g: v.g / v.count,
+            b: v.b / v.count,
+            score: v.count * (0.45 + v.sat),
+          }))
+          .sort((a, b) => b.score - a.score);
+        const picked: string[] = [];
+        for (const c of ranked) {
+          if (picked.length >= 3) break;
+          const hex = rgbToHex(c.r, c.g, c.b);
+          if (!picked.includes(hex)) picked.push(hex);
+        }
+        while (picked.length < 3) picked.push('#cfc5b5');
+        resolve([picked[0], picked[1], picked[2]]);
+      } catch {
+        resolve(['#9eb8a7', '#b8aad0', '#e8d9e0']);
+      }
+    };
+    img.src = dataUrl;
+  });
+}
+
+const REF_CATEGORIES: StyleVisualCategory[] = [
+  'Art style',
+  'Clothing',
+  'Cinema',
+  'Album cover',
+  'Element',
+  'Other',
+];
+
+const VISUAL_TILTS = [-2.4, 1.9, -1.5, 2.3, -2.8, 1.4];
 
 // In-memory cache so switching between Pin Board wall and Artist Sheet never flickers or re-fetches
 const WIKI_THUMB_CACHE = new Map<string, string | null>();
@@ -225,6 +301,13 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
   const [mixAlbums, setMixAlbums] = useState<string[]>([]);
   const [mixCustom, setMixCustom] = useState<string[]>([]);
   const [customInput, setCustomInput] = useState('');
+  const [mixVisuals, setMixVisuals] = useState<StyleVisualRef[]>([]);
+  const [refCategory, setRefCategory] = useState<StyleVisualCategory>('Element');
+  const [refLabel, setRefLabel] = useState('');
+  const [refUrl, setRefUrl] = useState('');
+  const [showUrlForm, setShowUrlForm] = useState(false);
+  const [showBoardPicker, setShowBoardPicker] = useState(false);
+  const [storageWarning, setStorageWarning] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
 
   useEffect(() => {
@@ -238,8 +321,9 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_MIXES, JSON.stringify(mixes));
+      setStorageWarning(null);
     } catch {
-      // ignore
+      setStorageWarning('Browser storage is full — remove a saved recipe or use smaller image URLs.');
     }
   }, [mixes]);
 
@@ -264,8 +348,102 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
     setMixCinema([]);
     setMixAlbums([]);
     setMixCustom([]);
+    setMixVisuals([]);
+    setRefLabel('');
+    setRefUrl('');
+    setShowUrlForm(false);
+    setShowBoardPicker(false);
     setCustomInput('');
     setSavedNotice(false);
+  };
+
+  const handleUploadVisualRefs = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    for (const file of files) {
+      try {
+        const dataUrl = await compressImageFile(file);
+        const colors = await extractPaletteFromDataUrl(dataUrl);
+        setMixVisuals((prev) => [
+          ...prev,
+          {
+            id: makeId('vref'),
+            label: refLabel.trim() || file.name.replace(/\.[^.]+$/, '').slice(0, 26),
+            category: refCategory,
+            src: dataUrl,
+            kind: 'image',
+            tilt: VISUAL_TILTS[prev.length % VISUAL_TILTS.length],
+            colors,
+          },
+        ]);
+      } catch {
+        // ignore bad image
+      }
+    }
+    setRefLabel('');
+    e.target.value = '';
+  };
+
+  const handleAddVisualUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    const url = refUrl.trim();
+    if (!url) return;
+    setMixVisuals((prev) => [
+      ...prev,
+      {
+        id: makeId('vref'),
+        label: refLabel.trim() || refCategory,
+        category: refCategory,
+        src: url,
+        kind: 'image',
+        tilt: VISUAL_TILTS[prev.length % VISUAL_TILTS.length],
+      },
+    ]);
+    setRefUrl('');
+    setRefLabel('');
+    setShowUrlForm(false);
+  };
+
+  const handleToggleBoardElement = (label: string, imgSrc: string, kind: 'sticker' | 'artwork', category: StyleVisualCategory, colors?: [string, string, string]) => {
+    setMixVisuals((prev) => {
+      const exists = prev.find((v) => v.src === imgSrc);
+      if (exists) return prev.filter((v) => v.src !== imgSrc);
+      return [
+        ...prev,
+        {
+          id: makeId('vref'),
+          label,
+          category,
+          src: imgSrc,
+          kind,
+          tilt: VISUAL_TILTS[prev.length % VISUAL_TILTS.length],
+          colors,
+        },
+      ];
+    });
+  };
+
+  const handleReopenSavedMix = (mix: SavedStyleMix) => {
+    const targetArtist =
+      artists.find((a) => a.id === mix.artistId) ||
+      artists.find((a) => a.name === mix.artistName) ||
+      artists[0];
+    if (!targetArtist) return;
+    const targetWork =
+      targetArtist.artworks.find((w) => w.id === mix.artworkId) ||
+      targetArtist.artworks.find((w) => w.title === mix.artworkTitle) ||
+      targetArtist.artworks[0];
+    if (!targetWork) return;
+    setSelectedArtistId(targetArtist.id);
+    setSelectedArtworkId(targetWork.id);
+    setMixStyles(mix.artStyles ?? []);
+    setMixClothing(mix.clothing ?? []);
+    setMixCinema(mix.cinema ?? []);
+    setMixAlbums(mix.albums ?? []);
+    setMixCustom(mix.custom ?? []);
+    setMixVisuals(mix.visualRefs ?? []);
+    setShowBoardPicker(false);
+    setShowUrlForm(false);
   };
 
   const handleUploadArtistImg = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -400,14 +578,24 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
 
   const buildRecipeSentence = (artist: PinnedArtist, work: PinnedArtwork) => {
     const base = `Inspired by ${artist.name}'s "${work.title}"`;
-    if (allMixTags.length === 0) return `${base}.`;
-    return `${base}, blended with ${allMixTags.join(', ')}.`;
+    const visualLabels = mixVisuals
+      .map((v) => v.label)
+      .filter((l) => l && !allMixTags.includes(l));
+    const combined = [...allMixTags, ...visualLabels.slice(0, 4)];
+    if (combined.length === 0) return `${base}.`;
+    return `${base}, blended with ${combined.join(', ')}.`;
   };
 
   const handleSaveMix = () => {
     if (!selectedArtist || !selectedArtwork) return;
+    const firstUploadedColor = mixVisuals.find((v) => v.colors?.[0])?.colors?.[0];
+    const combinedPalette: [string, string, string] = firstUploadedColor
+      ? [selectedArtwork.palette[0], firstUploadedColor, selectedArtwork.palette[1]]
+      : selectedArtwork.palette;
     const item: SavedStyleMix = {
       id: makeId('mix'),
+      artistId: selectedArtist.id,
+      artworkId: selectedArtwork.id,
       artistName: selectedArtist.name,
       artworkTitle: selectedArtwork.title,
       artStyles: mixStyles,
@@ -415,7 +603,8 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
       cinema: mixCinema,
       albums: mixAlbums,
       custom: mixCustom,
-      palette: selectedArtwork.palette,
+      visualRefs: mixVisuals,
+      palette: combinedPalette,
       createdAt: Date.now(),
     };
     setMixes((prev) => [item, ...prev]);
@@ -497,16 +686,279 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                   />
                 ))}
               </div>
-              {/* Tucked studio charms below reference Polaroid */}
-              <div className="mt-5 hidden items-center justify-center gap-3 border-t border-[#ded4c3] pt-3 lg:flex">
-                <CollageProp src="/pinboard/user-dancing-cats.webp" tilt={-4} className="w-20" />
-                <CollageProp src="/pinboard/user-spotted-bunny.webp" tilt={5} className="w-16" />
-                <CollageProp src="/pinboard/user-sun-medallion.webp" tilt={-6} className="w-12" />
-              </div>
+              {/* Live blended swatches from any uploaded reference images */}
+              {mixVisuals.some((v) => v.colors) && (
+                <div className="mt-2.5 border-t border-[#ded4c3] pt-2">
+                  <span className="font-cork-hand cork-ink-soft block text-[14px]">
+                    mixed swatches from your refs
+                  </span>
+                  <div className="mt-1 flex gap-1">
+                    {mixVisuals
+                      .flatMap((v) => v.colors ?? [])
+                      .slice(0, 6)
+                      .map((hex, i) => (
+                        <div
+                          key={`${hex}-${i}`}
+                          className="h-3.5 flex-1 rounded-[1px] border border-[#1f1916]/15"
+                          style={{ backgroundColor: hex }}
+                          title={hex}
+                        />
+                      ))}
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Interactive Style Mixer on Real Photographed Notebook Sheet */}
-            <RealNotebookSheet tilt={0.4} className="w-full max-w-none">
+            {/* RIGHT COLUMN: Visual Experiment Moodboard + Notebook Mixer */}
+            <div className="space-y-6">
+              {/* LIVE VISUAL EXPERIMENT BOARD — see your images & board elements right beside the artwork! */}
+              <div className="space-y-3.5">
+                <div className="cork-polaroid relative p-3.5 sm:p-4" style={{ transform: 'rotate(-0.4deg)' }}>
+                  <MaskingTape angle={-2} className="absolute -top-2.5 left-8" />
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div>
+                      <h4 className="font-cork-title cork-ink text-[28px] leading-[1.02]">
+                        your visual moodboard
+                      </h4>
+                      <p className="font-cork-hand cork-ink-soft text-[16.5px] leading-[1.2]">
+                        Pin your own photos, outfits, film stills, album covers &amp; board elements right here.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-[2px] bg-[#1f1916] px-2.5 py-1.5 text-[11.5px] font-medium text-[#faf6ee] hover:bg-[#3a2f29]">
+                        <ImagePlus className="h-3.5 w-3.5" />
+                        Upload image
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          onChange={handleUploadVisualRefs}
+                          className="hidden"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowUrlForm((v) => !v);
+                          setShowBoardPicker(false);
+                        }}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-[2px] border px-2.5 py-1.5 text-[11.5px] font-medium transition-colors ${
+                          showUrlForm
+                            ? 'border-[#6b5079] bg-[#efe6f4] text-[#4c345a]'
+                            : 'border-[#1f1916]/25 bg-[#fffdf8] text-[#1f1916] hover:border-[#6b5079]'
+                        }`}
+                      >
+                        <Link2 className="h-3.5 w-3.5" />
+                        Paste URL
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowBoardPicker((v) => !v);
+                          setShowUrlForm(false);
+                        }}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-[2px] border px-2.5 py-1.5 text-[11.5px] font-medium transition-colors ${
+                          showBoardPicker
+                            ? 'border-[#6b5079] bg-[#efe6f4] text-[#4c345a]'
+                            : 'border-[#1f1916]/25 bg-[#fffdf8] text-[#1f1916] hover:border-[#6b5079]'
+                        }`}
+                      >
+                        <Shapes className="h-3.5 w-3.5" />
+                        From board ({mixVisuals.length})
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick category + optional caption bar when uploading */}
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-[#ded4c3] pt-2.5">
+                    <select
+                      aria-label="Reference category"
+                      value={refCategory}
+                      onChange={(e) => setRefCategory(e.target.value as StyleVisualCategory)}
+                      className="rounded-[2px] border border-[#b9ad99] bg-[#fffdf8] px-2 py-1 text-base text-[#1f1916] sm:text-[12px]"
+                    >
+                      {REF_CATEGORIES.map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      value={refLabel}
+                      onChange={(e) => setRefLabel(e.target.value)}
+                      placeholder="Optional note (e.g. lace collar, neon rain…)"
+                      className="min-w-[180px] flex-1 border-b border-[#b9ad99] bg-transparent px-1 py-1 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[12.5px]"
+                    />
+                  </div>
+
+                  {showUrlForm && (
+                    <form onSubmit={handleAddVisualUrl} className="mt-2.5 flex flex-wrap items-center gap-2">
+                      <input
+                        type="url"
+                        required
+                        value={refUrl}
+                        onChange={(e) => setRefUrl(e.target.value)}
+                        placeholder="https://… image link"
+                        className="min-w-[200px] flex-1 border-b border-[#b9ad99] bg-transparent px-1 py-1 text-base text-[#1f1916] placeholder:text-[#7c7067] focus-visible:border-[#6b5079] focus-visible:outline-none sm:text-[12.5px]"
+                      />
+                      <button
+                        type="submit"
+                        className="cursor-pointer rounded-[2px] bg-[#1f1916] px-3 py-1 text-[11.5px] font-medium text-[#faf6ee]"
+                      >
+                        Pin it
+                      </button>
+                    </form>
+                  )}
+
+                  {storageWarning && (
+                    <p className="mt-2 text-[11.5px] text-[#9b2c2c]">{storageWarning}</p>
+                  )}
+
+                  {/* One-click picker: ALL 18 board elements + other pinned artist artworks */}
+                  {showBoardPicker && (
+                    <div className="mt-3 space-y-3 border-t border-[#ded4c3] pt-3">
+                      <div>
+                        <span className="font-cork-hand cork-ink-soft mb-1.5 block text-[15px]">
+                          Tap board elements to pin onto your experiment:
+                        </span>
+                        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+                          {BOARD_ELEMENTS.map((el) => {
+                            const selected = mixVisuals.some((v) => v.src === el.src);
+                            return (
+                              <button
+                                key={el.id}
+                                type="button"
+                                onClick={() => handleToggleBoardElement(el.label, el.src, 'sticker', 'Element')}
+                                className={`flex cursor-pointer flex-col items-center rounded-[2px] border p-1.5 text-center transition-colors ${
+                                  selected
+                                    ? 'border-[#6b5079] bg-[#efe6f4]'
+                                    : 'border-[#ded4c3] bg-[#faf6ee] hover:border-[#6b5079]'
+                                }`}
+                                title={el.label}
+                              >
+                                <img
+                                  src={el.src}
+                                  alt={el.label}
+                                  className="h-11 w-11 object-contain"
+                                />
+                                <span className="font-cork-hand mt-0.5 line-clamp-1 text-[11.5px] leading-tight text-[#211c19]">
+                                  {el.label}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Also let user pull artworks from their other pinned artists */}
+                      {artists.some((a) => a.artworks.some((w) => w.id !== selectedArtwork.id && w.imageUrl)) && (
+                        <div>
+                          <span className="font-cork-hand cork-ink-soft mb-1.5 block text-[15px]">
+                            Or grab another pinned artwork:
+                          </span>
+                          <div className="flex flex-wrap gap-2">
+                            {artists.flatMap((a) =>
+                              a.artworks
+                                .filter((w) => w.id !== selectedArtwork.id && Boolean(w.imageUrl))
+                                .map((w) => {
+                                  const srcUrl = w.imageUrl as string;
+                                  const selected = mixVisuals.some((v) => v.src === srcUrl);
+                                  return (
+                                    <button
+                                      key={w.id}
+                                      type="button"
+                                      onClick={() =>
+                                        handleToggleBoardElement(
+                                          w.title,
+                                          srcUrl,
+                                          'artwork',
+                                          'Art style',
+                                          w.palette
+                                        )
+                                      }
+                                      className={`flex cursor-pointer items-center gap-1.5 rounded-[2px] border p-1 pr-2 text-left transition-colors ${
+                                        selected
+                                          ? 'border-[#6b5079] bg-[#efe6f4]'
+                                          : 'border-[#ded4c3] bg-[#faf6ee] hover:border-[#6b5079]'
+                                      }`}
+                                    >
+                                      <img
+                                        src={srcUrl}
+                                        alt={w.title}
+                                        className="h-9 w-9 rounded-[1px] object-cover"
+                                      />
+                                      <span className="font-cork-hand text-[13px] leading-tight text-[#211c19]">
+                                        {w.title}
+                                      </span>
+                                    </button>
+                                  );
+                                })
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Live pinned visuals right on the corkboard */}
+                {mixVisuals.length > 0 ? (
+                  <div className="flex flex-wrap items-start gap-4 px-1 pt-2">
+                    {mixVisuals.map((v, i) => (
+                      <div
+                        key={v.id}
+                        className="group relative"
+                        style={{ transform: `rotate(${v.tilt}deg)` }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setMixVisuals((prev) => prev.filter((x) => x.id !== v.id))}
+                          aria-label={`Remove ${v.label}`}
+                          className="absolute -right-2 -top-2 z-30 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-[#1f1916] text-[#faf6ee] opacity-90 shadow hover:bg-[#9b2c2c]"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                        {v.kind === 'sticker' ? (
+                          <div className="flex flex-col items-center p-1">
+                            <img
+                              src={v.src}
+                              alt={v.label}
+                              className="cork-sticker-shadow h-24 w-24 object-contain sm:h-28 sm:w-28"
+                            />
+                            <span className="cork-polaroid font-cork-hand mt-1 px-1.5 py-0.5 text-[12px] text-[#211c19]">
+                              {v.label}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="cork-polaroid relative w-[124px] p-1.5 pb-2.5 sm:w-[140px]">
+                            <WoodPushpin
+                              tone={i % 2 === 0 ? 'walnut' : 'brass'}
+                              className="absolute -top-2.5 left-1/2 z-20 h-5 w-5 -translate-x-1/2"
+                            />
+                            <img
+                              src={v.src}
+                              alt={v.label}
+                              className="aspect-square w-full rounded-[1px] object-cover"
+                            />
+                            <span className="font-cork-hand cork-ink mt-1 block truncate text-[13.5px] leading-tight">
+                              {v.label}
+                            </span>
+                            <span className="font-cork-hand cork-ink-soft block text-[11px] leading-none">
+                              {v.category}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="font-cork-hand cork-polaroid inline-block px-3 py-1.5 text-[16px] text-[#463d36]">
+                    Empty spot — upload a photo, paste a link, or tap “From board” to pin visuals next to {selectedArtist.name}.
+                  </p>
+                )}
+              </div>
+
+              {/* Interactive Style Mixer on Real Photographed Notebook Sheet */}
+              <RealNotebookSheet tilt={0.4} className="w-full max-w-none">
               <div className="space-y-5">
                 <div className="border-b border-[#d6ccb8] pb-3">
                   <h3 className="font-cork-title cork-ink text-[34px] leading-[1.02] sm:text-[38px]">
@@ -647,7 +1099,8 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                   </div>
                 </div>
               </div>
-            </RealNotebookSheet>
+              </RealNotebookSheet>
+            </div>
           </div>
         </div>
       </div>
@@ -1271,28 +1724,57 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                         {mix.artistName} — “{mix.artworkTitle}”
                       </span>
                       <p className="font-cork-hand mt-1 text-[18px] leading-[1.3] text-[#1f1916]">
-                        {tags.length > 0 ? tags.join(' + ') : 'Pure artist study'}
+                        {tags.length > 0 ? tags.join(' + ') : mix.visualRefs?.length ? 'Visual moodboard study' : 'Pure artist study'}
                       </p>
+                      {mix.visualRefs && mix.visualRefs.length > 0 && (
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                          {mix.visualRefs.slice(0, 6).map((v) => (
+                            <img
+                              key={v.id}
+                              src={v.src}
+                              alt={v.label}
+                              title={`${v.label} (${v.category})`}
+                              className={`h-10 w-10 rounded-[1px] border border-[#d6ccb8] bg-[#fffdf8] ${
+                                v.kind === 'sticker' ? 'object-contain p-0.5' : 'object-cover'
+                              }`}
+                            />
+                          ))}
+                          {mix.visualRefs.length > 6 && (
+                            <span className="font-cork-hand text-[13px] text-[#5a4e46]">
+                              +{mix.visualRefs.length - 6} more
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
-                    <div className="mt-3 flex items-center justify-between text-[12px]">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onSendStyleMixToCard(
-                            `Inspired by ${mix.artistName}'s "${mix.artworkTitle}"${tags.length ? `, blended with ${tags.join(', ')}` : ''}.`,
-                            tags.length > 0
-                              ? `Weave ${tags.slice(0, 3).join(' + ')} into one piece.`
-                              : `Focus on ${mix.artistName}'s lighting & shapes.`,
-                            { name: `${mix.artistName} Mix`, colors: mix.palette },
-                            tags.length > 0
-                              ? `${mix.artistName} (${mix.artworkTitle}) × ${tags.slice(0, 2).join(' + ')}`
-                              : `${mix.artistName} — ${mix.artworkTitle}`
-                          )
-                        }
-                        className="cursor-pointer border-b border-[#6b5079]/60 font-medium text-[#6b5079] hover:border-[#6b5079]"
-                      >
-                        Try on prompt card
-                      </button>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => handleReopenSavedMix(mix)}
+                          className="cursor-pointer border-b border-[#1f1916]/50 font-medium text-[#1f1916] hover:border-[#6b5079] hover:text-[#6b5079]"
+                        >
+                          Reopen &amp; tweak
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onSendStyleMixToCard(
+                              `Inspired by ${mix.artistName}'s "${mix.artworkTitle}"${tags.length ? `, blended with ${tags.join(', ')}` : ''}.`,
+                              tags.length > 0
+                                ? `Weave ${tags.slice(0, 3).join(' + ')} into one piece.`
+                                : `Focus on ${mix.artistName}'s lighting & shapes.`,
+                              { name: `${mix.artistName} Mix`, colors: mix.palette },
+                              tags.length > 0
+                                ? `${mix.artistName} (${mix.artworkTitle}) × ${tags.slice(0, 2).join(' + ')}`
+                                : `${mix.artistName} — ${mix.artworkTitle}`
+                            )
+                          }
+                          className="cursor-pointer border-b border-[#6b5079]/60 font-medium text-[#6b5079] hover:border-[#6b5079]"
+                        >
+                          Try on prompt card
+                        </button>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setMixes((prev) => prev.filter((m) => m.id !== mix.id))}

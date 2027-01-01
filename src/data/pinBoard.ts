@@ -22,8 +22,55 @@ export interface PinnedArtist {
   artworks: PinnedArtwork[];
 }
 
+export type StyleVisualCategory =
+  | 'Art style'
+  | 'Clothing'
+  | 'Cinema'
+  | 'Album cover'
+  | 'Element'
+  | 'Other';
+
+export interface StyleVisualRef {
+  id: string;
+  label: string;
+  category: StyleVisualCategory;
+  src: string;
+  kind: 'image' | 'sticker' | 'artwork';
+  tilt: number;
+  colors?: [string, string, string];
+}
+
+export interface BoardElementItem {
+  id: string;
+  label: string;
+  src: string;
+}
+
+export const BOARD_ELEMENTS: BoardElementItem[] = [
+  { id: 'el-lilac', label: 'Lilac sprig', src: '/pinboard/lilac-sprig.webp' },
+  { id: 'el-moon-sage', label: 'Sage moon & star', src: '/pinboard/moon-star.webp' },
+  { id: 'el-moon-gold', label: 'Gold moon & star', src: '/pinboard/user-gold-moon.webp' },
+  { id: 'el-sun', label: 'Sun medallion', src: '/pinboard/user-sun-medallion.webp' },
+  { id: 'el-horse-blue', label: 'Blue star horse', src: '/pinboard/folk-horse.webp' },
+  { id: 'el-horse-dot', label: 'Dotted folk horse', src: '/pinboard/user-dotted-horse.webp' },
+  { id: 'el-gnome', label: 'Folk gnome', src: '/pinboard/user-gnome.webp' },
+  { id: 'el-cat-star', label: 'White star cat', src: '/pinboard/user-star-cat.webp' },
+  { id: 'el-kittens', label: 'Red kittens', src: '/pinboard/user-red-kittens.webp' },
+  { id: 'el-cats-dance', label: 'Dancing cats', src: '/pinboard/user-dancing-cats.webp' },
+  { id: 'el-cat-stretch', label: 'Stretching cat', src: '/pinboard/user-stretch-cat.webp' },
+  { id: 'el-books', label: 'Classic books', src: '/pinboard/user-books.webp' },
+  { id: 'el-bunny-spot', label: 'Spotted bunny', src: '/pinboard/user-spotted-bunny.webp' },
+  { id: 'el-rabbit-leap', label: 'Leaping rabbit', src: '/pinboard/user-leaping-rabbit.webp' },
+  { id: 'el-fish', label: 'Cobalt star fish', src: '/pinboard/folk-fish.webp' },
+  { id: 'el-mushroom', label: 'Ink mushroom', src: '/pinboard/mushroom.webp' },
+  { id: 'el-red-stars', label: 'Red paper stars', src: '/pinboard/user-red-stars.webp' },
+  { id: 'el-clip', label: 'Pearl clip', src: '/pinboard/pearl-clip.webp' },
+];
+
 export interface SavedStyleMix {
   id: string;
+  artistId?: string;
+  artworkId?: string;
   artistName: string;
   artworkTitle: string;
   artStyles: string[];
@@ -31,6 +78,7 @@ export interface SavedStyleMix {
   cinema: string[];
   albums: string[];
   custom: string[];
+  visualRefs?: StyleVisualRef[];
   palette: [string, string, string];
   createdAt: number;
 }
