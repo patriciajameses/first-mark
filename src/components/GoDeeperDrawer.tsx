@@ -9,6 +9,7 @@ interface GoDeeperDrawerProps {
   activeTool: ToolMedium;
   onClose: () => void;
   onUseDrill: (drill: string) => void;
+  onOpenLibrary: () => void;
 }
 
 export function GoDeeperDrawer({
@@ -17,6 +18,7 @@ export function GoDeeperDrawer({
   activeTool,
   onClose,
   onUseDrill,
+  onOpenLibrary,
 }: GoDeeperDrawerProps) {
   if (!open) return null;
 
@@ -181,6 +183,21 @@ export function GoDeeperDrawer({
               </div>
             </div>
           </section>
+
+          {/* Subtle link to full DIY Art School Library */}
+          <div className="border-t border-[var(--border)] pt-5">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenLibrary();
+              }}
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-2.5 text-[12.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <GraduationCap className="h-4 w-4" />
+              <span>Browse full DIY Art School Library</span>
+            </button>
+          </div>
         </div>
       </aside>
     </div>

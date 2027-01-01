@@ -11,6 +11,7 @@ const SHORTCUTS = [
   { key: 'F', label: 'Just start / exit focus timer' },
   { key: 'T', label: 'Pause or resume the timer' },
   { key: 'G', label: 'Go deeper (DIY Art School drawer)' },
+  { key: 'L', label: 'Open DIY Art School Library' },
   { key: 'S', label: 'Save prompt and boost vibe/style' },
   { key: 'V', label: 'Not my vibe (skip vibe & style)' },
   { key: 'C', label: 'Copy prompt text' },

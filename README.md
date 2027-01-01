@@ -15,6 +15,12 @@ A quiet, distraction-free art prompt studio built to help artists beat art block
   - **`Save` / `Not my vibe`:** Every tap privately teaches the tool what vibes and styles you like or want hidden (`localStorage`, editable under **Taste**).
 - **My Sketchbook Log (no social pressure):** When the timer finishes (or anytime you tap **Done**), log what you practiced with quick skill tags (`hands`, `lighting`, `ink`, custom tags) and an optional private note. View your session history, minutes practiced, and top skills inside **Log**.
 - **DIY Art School (`Go deeper`):** Every prompt/style opens a quiet study drawer with a **Style breakdown** (shapes, colors, line weight + a one-click practice drill), **Artists to study** (3 real artists and what to notice in their work), and **Books & supplies** matched to your selected tool.
+- **Full DIY Art School Library (`Library`):** A calm tabbed shelf featuring:
+  - **Books:** 14 curated art books filterable by goal (`Foundations`, `Color & light`, `Composition`, `Ink & mindset`).
+  - **Exercises & videos:** 8 step-by-step exercises that load straight onto your card & timer, plus free YouTube tutorial channels (*Proko*, *Marco Bucci*, *Alphonso Dunn*, *James Gurney*, *Sinix Design*, *Drawabox*).
+  - **Artists:** Historical masters and contemporary artists with `All` / `Historical` / `Current` filters and image-search links.
+  - **Supplies & styles:** Minimal *Start with* vs *Upgrade later* supply kits for every tool, plus interactive style deep-dives across all 10 vibes.
+  - **Career & network:** Grounded portfolio, sharing, networking, and sustainability checklists saved privately in `localStorage`.
 - **Warm Paper & Studio Night themes** + keyboard shortcuts (`Space`, `←`, `S`, `V`, `F`, `T`, `C`, `?`, `Esc`).
 
 ## Local Development
