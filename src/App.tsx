@@ -911,8 +911,8 @@ export default function App() {
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
-      {/* Calm editorial masthead (2-row pocket-zine layout on mobile) */}
-      <header className="relative z-20 mx-auto w-full max-w-5xl border-b border-[var(--border)] px-5 pt-4 pb-0 sm:px-6 sm:pt-5">
+      {/* Calm editorial masthead with soft frosted veil so text reads crisply over painted corners */}
+      <header className="relative z-20 mx-auto w-full max-w-5xl border-b border-[var(--border)] bg-[var(--surface)]/55 px-5 pt-4 pb-0 backdrop-blur-[6px] sm:mt-3 sm:rounded-t-[6px] sm:px-6 sm:pt-4">
         {focusMode && route === 'prompt' ? (
           <div className="flex items-center justify-between gap-3 pb-3.5">
             <span className="text-[12px] font-medium text-[var(--ink-muted)]">
@@ -949,33 +949,24 @@ export default function App() {
                 className="group flex cursor-pointer items-center gap-2.5 text-left"
                 title="DIY Art School, home"
               >
-                {/* Restrained square hanko seal mark */}
+                {/* Delicate 4-petal botanical water-lily emblem */}
                 <svg
                   aria-hidden="true"
                   width="22"
                   height="22"
-                  viewBox="0 0 22 22"
+                  viewBox="0 0 24 24"
                   className="shrink-0"
                 >
-                  <rect
-                    x="1"
-                    y="1"
-                    width="20"
-                    height="20"
-                    rx="2"
-                    fill="none"
-                    stroke="var(--accent)"
-                    strokeWidth="1.5"
-                  />
                   <path
-                    d="M6.5 16L11 5.5L15.5 16M8.2 12.6h5.6"
+                    d="M12 3c2.2 3.2 2.2 5.8 0 9-2.2-3.2-2.2-5.8 0-9Zm0 18c-2.2-3.2-2.2-5.8 0-9 2.2 3.2 2.2 5.8 0 9ZM3 12c3.2-2.2 5.8-2.2 9 0-3.2 2.2-5.8 2.2-9 0Zm18 0c-3.2 2.2-5.8 2.2-9 0 3.2-2.2 5.8-2.2 9 0Z"
+                    fill="var(--accent-soft)"
                     stroke="var(--accent)"
-                    strokeWidth="1.4"
-                    fill="none"
-                    strokeLinecap="square"
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
                   />
+                  <circle cx="12" cy="12" r="1.5" fill="var(--cedar)" />
                 </svg>
-                <span className="font-serif-display text-[19px] font-medium tracking-[-0.01em] text-[var(--ink)]">
+                <span className="font-serif-display text-[22px] font-medium italic tracking-[-0.01em] text-[var(--ink)]">
                   DIY Art School
                 </span>
               </button>
@@ -1017,7 +1008,7 @@ export default function App() {
                       type="button"
                       aria-current={active ? 'page' : undefined}
                       onClick={() => navigate(item.id)}
-                      className={`-mb-px cursor-pointer border-b-2 pt-2.5 pb-3 text-[13px] transition-colors focus-visible:outline-offset-[-3px] sm:pt-1 sm:pb-3.5 ${
+                      className={`-mb-px cursor-pointer rounded-[3px] border-b-2 px-1.5 pt-2.5 pb-3 text-[13px] transition-colors focus-visible:outline-offset-2 sm:pt-1 sm:pb-3.5 ${
                         active
                           ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
                           : 'border-transparent text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
@@ -1035,7 +1026,7 @@ export default function App() {
                     setDrawerOpen(true);
                   }}
                   aria-label="Journal: saved prompts, sketchbook log, and preferences"
-                  className="-mb-px cursor-pointer border-b-2 border-transparent pt-2.5 pb-3 text-[13px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] focus-visible:outline-offset-[-3px] sm:pt-1 sm:pb-3.5"
+                  className="-mb-px cursor-pointer rounded-[3px] border-b-2 border-transparent px-1.5 pt-2.5 pb-3 text-[13px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] focus-visible:outline-offset-2 sm:pt-1 sm:pb-3.5"
                 >
                   <span>Journal</span>
                   {journalCount > 0 && (
@@ -1124,12 +1115,12 @@ export default function App() {
             focusMode ? 'py-4 sm:py-6' : 'py-5 sm:py-8'
           }`}
         >
-          {/* Quiet session line (no floating pill) */}
+          {/* Quiet session line on a soft frosted vellum veil */}
           {!focusMode && (
             <button
               type="button"
               onClick={() => setShowSetup(true)}
-              className="mb-5 flex cursor-pointer items-center gap-2 border-b border-[var(--border)] pb-1 text-[13px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]"
+              className="mb-5 flex cursor-pointer items-center gap-2 rounded-[4px] border border-[var(--border)] bg-[var(--surface)]/72 px-3.5 py-1.5 text-[13px] text-[var(--ink-secondary)] backdrop-blur-[6px] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]"
               title="Change intent, time, or tools"
             >
               <span>
@@ -1221,10 +1212,10 @@ export default function App() {
             {/* Prompt Headline (Shippori Mincho, balanced, zero decorative italics) */}
             <div key={promptKey} className="animate-prompt-reveal">
               <h1
-                className={`font-serif-display text-balance font-normal tracking-[-0.015em] text-[var(--ink)] ${
+                className={`font-serif-display text-balance font-normal tracking-[-0.01em] text-[var(--ink)] ${
                   focusMode
-                    ? 'text-center text-[28px] leading-[1.3] sm:text-[38px]'
-                    : 'max-w-[34ch] text-[25px] leading-[1.32] sm:text-[33px]'
+                    ? 'text-center text-[32px] leading-[1.24] sm:text-[42px]'
+                    : 'max-w-[34ch] text-[29px] leading-[1.26] sm:text-[38px]'
                 }`}
               >
                 {currentPrompt.sentence}

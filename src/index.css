@@ -21,49 +21,49 @@
   --color-cedar: var(--cedar);
 }
 
-/* Atelier Bistre — charcoal life-drawing room & raw Belgian linen sketchbook */
+/* L'Impressionnisme — dreamy garden of light, oil-on-linen & frosted vellum */
 :root {
   color-scheme: light;
-  --bg: #e6e1d7;
-  --bg-subtle: #d8d1c4;
-  --surface: #ece7de;
-  --surface-elevated: #f3efe8;
-  --ink: #241f1a;
-  --ink-secondary: #484038;
-  --ink-muted: #5a5045;
-  --border: rgba(36, 31, 26, 0.16);
-  --border-strong: rgba(36, 31, 26, 0.3);
-  --accent: #543b28;
-  --accent-soft: rgba(84, 59, 40, 0.1);
-  --accent-ink: #f3efe8;
-  --sage: #375654;
-  --sage-soft: rgba(55, 86, 84, 0.12);
-  --sage-ink: #294341;
-  --sage-border: rgba(55, 86, 84, 0.32);
-  --cedar: #7a5438;
-  --shadow-card: 0 1px 0 rgba(36, 31, 26, 0.08);
+  --bg: #edeaf0;
+  --bg-subtle: rgba(218, 224, 232, 0.62);
+  --surface: rgba(247, 244, 241, 0.72);
+  --surface-elevated: rgba(251, 249, 246, 0.8);
+  --ink: #2a2431;
+  --ink-secondary: #4a4155;
+  --ink-muted: #5d5368;
+  --border: rgba(74, 62, 86, 0.16);
+  --border-strong: rgba(74, 62, 86, 0.3);
+  --accent: #6b5079;
+  --accent-soft: rgba(148, 122, 168, 0.16);
+  --accent-ink: #fbf9f6;
+  --sage: #4d6d60;
+  --sage-soft: rgba(130, 164, 148, 0.18);
+  --sage-ink: #2f493e;
+  --sage-border: rgba(77, 109, 96, 0.36);
+  --cedar: #966270;
+  --shadow-card: 0 20px 50px -24px rgba(56, 44, 70, 0.18), 0 1px 0 rgba(255, 255, 255, 0.68) inset;
 }
 
 [data-theme='night'] {
   color-scheme: dark;
-  --bg: #181512;
-  --bg-subtle: #221e1a;
-  --surface: #241f1b;
-  --surface-elevated: #2a251f;
-  --ink: #ede7dc;
-  --ink-secondary: #ccc3b6;
-  --ink-muted: #b5aa9a;
-  --border: rgba(237, 231, 220, 0.15);
-  --border-strong: rgba(237, 231, 220, 0.28);
-  --accent: #c9a682;
-  --accent-soft: rgba(201, 166, 130, 0.16);
-  --accent-ink: #181512;
-  --sage: #85b0ac;
-  --sage-soft: rgba(133, 176, 172, 0.15);
-  --sage-ink: #a6cac6;
-  --sage-border: rgba(133, 176, 172, 0.34);
-  --cedar: #d4ad86;
-  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.4);
+  --bg: #171520;
+  --bg-subtle: rgba(38, 36, 52, 0.68);
+  --surface: rgba(28, 25, 38, 0.72);
+  --surface-elevated: rgba(31, 28, 42, 0.78);
+  --ink: #f1ecf4;
+  --ink-secondary: #d0c7da;
+  --ink-muted: #b2a7bf;
+  --border: rgba(232, 224, 240, 0.16);
+  --border-strong: rgba(232, 224, 240, 0.3);
+  --accent: #c9b3dc;
+  --accent-soft: rgba(195, 170, 218, 0.18);
+  --accent-ink: #1a1624;
+  --sage: #9dc1b2;
+  --sage-soft: rgba(157, 193, 178, 0.16);
+  --sage-ink: #c1dbd0;
+  --sage-border: rgba(157, 193, 178, 0.34);
+  --cedar: #d9b0bc;
+  --shadow-card: 0 24px 56px -22px rgba(6, 5, 10, 0.68), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
 }
 
 @layer base {
@@ -71,10 +71,10 @@
   body {
     background-color: var(--bg);
     color: var(--ink);
-    font-family: 'Alegreya Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 0.28s ease, color 0.28s ease;
+    transition: background-color 0.32s ease, color 0.32s ease;
     min-height: 100%;
   }
 
@@ -93,8 +93,13 @@
   }
 
   select option {
-    background-color: var(--surface-elevated);
-    color: var(--ink);
+    background-color: #fbf9f6;
+    color: #2a2431;
+  }
+
+  [data-theme='night'] select option {
+    background-color: #221e2e;
+    color: #f1ecf4;
   }
 
   a {
@@ -113,7 +118,7 @@
   top: -100%;
   left: 1rem;
   z-index: 100;
-  border-radius: 2px;
+  border-radius: 3px;
   background-color: var(--accent);
   color: var(--accent-ink);
   padding: 0.625rem 1.125rem;
@@ -128,73 +133,106 @@
   outline-offset: 2px;
 }
 
-/* Faint horizontal laid-kozo fiber lines (subtle, never dot-grid) */
+/* Full-bleed Impressionist oil-on-linen painted backdrop + faint woven canvas tooth */
 .paper-grain::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.45;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 11px,
-    rgba(28, 33, 30, 0.018) 11px,
-    rgba(28, 33, 30, 0.018) 12px
-  );
+  background-image: url('/bg-impressionist-day.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 0.35s ease;
 }
 
 [data-theme='night'] .paper-grain::before {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 11px,
-    rgba(231, 236, 232, 0.022) 11px,
-    rgba(231, 236, 232, 0.022) 12px
-  );
+  background-image: url('/bg-impressionist-night.jpg');
+}
+
+.paper-grain::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(74, 62, 86, 0.028) 0px,
+      rgba(74, 62, 86, 0.028) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+}
+
+[data-theme='night'] .paper-grain::after {
+  opacity: 0.28;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(201, 179, 220, 0.03) 0px,
+      rgba(201, 179, 220, 0.03) 1px,
+      transparent 1px,
+      transparent 5px
+    );
 }
 
 .font-serif-display {
-  font-family: 'Alegreya', Georgia, Cambria, serif;
+  font-family: 'Cormorant Garamond', Georgia, Cambria, serif;
 }
 
 .font-mono-meta {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Tactile book-cloth rag folio sheet */
+/* Frosted pearl vellum sheet with delicate double-hairline museum border */
 .folio-sheet {
   position: relative;
-  border-radius: 4px;
-  border: 1px solid var(--border);
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
   background-color: var(--surface-elevated);
+  backdrop-filter: blur(12px) saturate(1.06);
+  -webkit-backdrop-filter: blur(12px) saturate(1.06);
   box-shadow: var(--shadow-card);
 }
 
-/* 4 hairline print registration crop-marks (reserved for hero studio surfaces) */
-.reg-marks::before,
-.reg-marks::after {
+/* Romantic delicate outer frame corners (pearl gilt exhibition mount) */
+.reg-marks::before {
   content: '';
   position: absolute;
   pointer-events: none;
-  inset: -6px;
+  inset: -7px;
+  border-radius: 9px;
+  border: 1px solid rgba(107, 80, 121, 0.18);
   background:
-    linear-gradient(var(--border-strong), var(--border-strong)) top left / 9px 1px no-repeat,
-    linear-gradient(var(--border-strong), var(--border-strong)) top left / 1px 9px no-repeat,
-    linear-gradient(var(--border-strong), var(--border-strong)) top right / 9px 1px no-repeat,
-    linear-gradient(var(--border-strong), var(--border-strong)) top right / 1px 9px no-repeat,
-    linear-gradient(var(--border-strong), var(--border-strong)) bottom left / 9px 1px no-repeat,
-    linear-gradient(var(--border-strong), var(--border-strong)) bottom left / 1px 9px no-repeat,
-    linear-gradient(var(--border-strong), var(--border-strong)) bottom right / 9px 1px no-repeat,
-    linear-gradient(var(--border-strong), var(--border-strong)) bottom right / 1px 9px no-repeat;
+    radial-gradient(circle at 0 0, var(--cedar) 1.5px, transparent 2px) top left / 8px 8px no-repeat,
+    radial-gradient(circle at 100% 0, var(--cedar) 1.5px, transparent 2px) top right / 8px 8px no-repeat,
+    radial-gradient(circle at 0 100%, var(--sage) 1.5px, transparent 2px) bottom left / 8px 8px no-repeat,
+    radial-gradient(circle at 100% 100%, var(--sage) 1.5px, transparent 2px) bottom right / 8px 8px no-repeat;
 }
 
-.reg-marks::after {
-  display: none;
+[data-theme='night'] .reg-marks::before {
+  border-color: rgba(201, 179, 220, 0.22);
 }
 
-/* Graduated drafting-table ruler track for studio timers */
+/* Graduated studio ruler track */
 .ruler-track {
   position: relative;
   height: 10px;
@@ -219,7 +257,7 @@
   background-repeat: no-repeat, no-repeat;
 }
 
-/* Signature single motion: Plate Settle (no blur, firm print deceleration) */
+/* Signature single motion: soft Plate Settle (no blur) */
 @keyframes plate-settle {
   from {
     opacity: 0;
@@ -232,7 +270,7 @@
 }
 
 .animate-prompt-reveal {
-  animation: plate-settle 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: plate-settle 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @keyframes toast-in {
@@ -247,10 +285,10 @@
 }
 
 .animate-toast-in {
-  animation: toast-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: toast-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* Subtle horizontal scrollbar matching kozo/night theme */
+/* Subtle horizontal scrollbar matching vellum/night theme */
 .subtle-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;

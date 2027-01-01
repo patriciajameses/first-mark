@@ -70,7 +70,7 @@ export function PracticeStudioModal({
     <div
       className={
         asPage
-          ? 'relative mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 py-7 sm:px-6 sm:py-10'
+          ? 'folio-sheet relative mx-auto my-5 flex w-[calc(100%-2rem)] max-w-5xl flex-1 flex-col px-5 py-6 sm:my-7 sm:w-[calc(100%-3rem)] sm:px-8 sm:py-9'
           : 'folio-sheet relative z-10 flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden'
       }
     >
