@@ -171,7 +171,7 @@ export default function App() {
   const [drawerTab, setDrawerTab] = useState<DrawerTab>('saved');
   const [goDeeperOpen, setGoDeeperOpen] = useState(false);
   const [schoolTab, setSchoolTab] = useState<SchoolTab>('plan');
-  const [studioTool, setStudioTool] = useState<StudioToolId>('dailyart');
+  const [studioTool, setStudioTool] = useState<StudioToolId>('warmups');
   const [careerSteps, setCareerSteps] = useState<string[]>(loadCareerSteps);
   const [completedDrills, setCompletedDrills] = useState<string[]>(loadCompletedDrills);
   const [logModalOpen, setLogModalOpen] = useState(false);
@@ -862,7 +862,7 @@ export default function App() {
       }
       if (key === 'p') {
         e.preventDefault();
-        setStudioTool('dailyart');
+        setStudioTool('warmups');
         navigate('studio');
         return;
       }
@@ -1159,20 +1159,34 @@ export default function App() {
             focusMode ? 'py-4 sm:py-6' : 'py-5 sm:py-8'
           }`}
         >
-          {/* Quiet session line on a soft frosted vellum veil */}
+          {/* Quiet session line + quick jump to live Guided Warmups */}
           {!focusMode && (
-            <button
-              type="button"
-              onClick={() => setShowSetup(true)}
-              className="mb-5 flex cursor-pointer items-center gap-2 rounded-[4px] border border-[var(--border)] bg-[var(--surface)]/72 px-3.5 py-1.5 text-[13px] text-[var(--ink-secondary)] backdrop-blur-[6px] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]"
-              title="Change intent, time, or tools"
-            >
-              <span>
-                {INTENT_META[activePrefs.intent].label}, {TIME_META[activePrefs.time].label},{' '}
-                {TOOL_META[activePrefs.tool].shortLabel}
-              </span>
-              <SlidersHorizontal className="h-3 w-3 text-[var(--ink-muted)]" />
-            </button>
+            <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowSetup(true)}
+                className="flex cursor-pointer items-center gap-2 rounded-[4px] border border-[var(--border)] bg-[var(--surface)]/72 px-3.5 py-1.5 text-[13px] text-[var(--ink-secondary)] backdrop-blur-[6px] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]"
+                title="Change intent, time, or tools"
+              >
+                <span>
+                  {INTENT_META[activePrefs.intent].label}, {TIME_META[activePrefs.time].label},{' '}
+                  {TOOL_META[activePrefs.tool].shortLabel}
+                </span>
+                <SlidersHorizontal className="h-3 w-3 text-[var(--ink-muted)]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setStudioTool('warmups');
+                  navigate('studio');
+                }}
+                className="flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-3 py-1.5 text-[13px] font-medium text-[var(--accent)] backdrop-blur-[6px] transition-colors hover:border-[var(--accent)]"
+                title="Open live animated line warmups, perfection-breaking drills & paint techniques"
+              >
+                <span>Live warmups &amp; techniques</span>
+              </button>
+            </div>
           )}
 
           {/* Open Folio Sheet (with registration crop-marks in normal view) */}

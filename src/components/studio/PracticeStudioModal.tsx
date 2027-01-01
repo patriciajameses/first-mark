@@ -54,7 +54,7 @@ const TOOL_TABS: Array<{ id: StudioToolId; label: string }> = [
 
 export function PracticeStudioModal({
   open,
-  initialTool = 'dailyart',
+  initialTool = 'warmups',
   onApplyPalette,
   onSendCharacterToCard,
   onSendDailyStudyToCard,
