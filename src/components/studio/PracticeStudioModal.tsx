@@ -9,6 +9,7 @@ import { DailyArtTool } from './DailyArtTool';
 import { DrawaboxStudioTool } from './DrawaboxStudioTool';
 import { FormViewer3DTool } from './FormViewer3DTool';
 import { GuidedWarmupsTool } from './GuidedWarmupsTool';
+import { MapCrunchTool } from './MapCrunchTool';
 import { MotionSequenceTool } from './MotionSequenceTool';
 import { ScaleComposerTool } from './ScaleComposerTool';
 
@@ -16,6 +17,7 @@ export type StudioToolId =
   | 'warmups'
   | 'dailyart'
   | 'local'
+  | 'mapcrunch'
   | 'color'
   | 'viewer3d'
   | 'motion'
@@ -43,6 +45,7 @@ const TOOL_TABS: Array<{ id: StudioToolId; label: string }> = [
   { id: 'warmups', label: 'Guided Warmups' },
   { id: 'dailyart', label: 'Daily Art' },
   { id: 'local', label: 'Art Around You' },
+  { id: 'mapcrunch', label: 'Virtual Plein Air' },
   { id: 'color', label: 'Color Lab' },
   { id: 'viewer3d', label: '3D Inspector' },
   { id: 'motion', label: 'Motion & Gesture' },
@@ -148,6 +151,14 @@ export function PracticeStudioModal({
           />
         )}
         {activeTool === 'local' && <ArtAroundYouTool />}
+        {activeTool === 'mapcrunch' && (
+          <MapCrunchTool
+            onSendStudyToCard={(promptText, constraint) => {
+              onSendCharacterToCard(promptText, constraint);
+              onClose();
+            }}
+          />
+        )}
         {activeTool === 'color' && (
           <ColorLabTool
             onApplyPalette={(pal) => {
