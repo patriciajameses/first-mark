@@ -325,26 +325,27 @@
 
 .corkboard-frame {
   position: relative;
-  border: 6px solid #6b4c35;
-  border-radius: 3px;
-  background-color: #c2915c;
+  border: 7px solid #5e422e;
+  border-radius: 2px;
+  background-color: #b78552;
   background-image: url('/corkboard-texture.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   box-shadow:
-    inset 0 0 0 1px rgba(42, 24, 10, 0.35),
-    inset 0 10px 26px rgba(46, 26, 8, 0.28),
-    inset 0 -8px 20px rgba(46, 26, 8, 0.22),
-    0 10px 28px rgba(32, 22, 14, 0.22);
+    inset 0 0 0 1px rgba(34, 18, 8, 0.42),
+    inset 0 14px 32px rgba(40, 22, 6, 0.3),
+    inset 0 -10px 24px rgba(40, 22, 6, 0.25),
+    0 12px 32px rgba(28, 18, 12, 0.24);
+  overflow: hidden;
 }
 
 [data-theme='night'] .corkboard-frame {
-  border-color: #3a2a21;
+  border-color: #35261d;
   box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
-    inset 0 12px 30px rgba(0, 0, 0, 0.45),
-    0 12px 32px rgba(0, 0, 0, 0.45);
+    inset 0 0 0 1px rgba(0, 0, 0, 0.58),
+    inset 0 14px 36px rgba(0, 0, 0, 0.52),
+    0 14px 34px rgba(0, 0, 0, 0.5);
 }
 
 .corkboard-frame::before {
@@ -352,23 +353,86 @@
   pointer-events: none;
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    ellipse at 25% 12%,
-    rgba(255, 244, 222, 0.14) 0%,
-    rgba(62, 34, 12, 0.08) 65%,
-    rgba(42, 22, 6, 0.24) 100%
-  );
+  /* Warm analog daylight falloff + subtle vintage film tone like a real wall photograph */
+  background:
+    radial-gradient(
+      ellipse at 18% 8%,
+      rgba(255, 244, 220, 0.22) 0%,
+      rgba(86, 52, 24, 0.08) 58%,
+      rgba(36, 18, 6, 0.34) 100%
+    ),
+    rgba(68, 44, 24, 0.08);
   z-index: 0;
+}
+
+.corkboard-frame::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.085;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  z-index: 1;
 }
 
 [data-theme='night'] .corkboard-frame::before {
   background:
     radial-gradient(
-      ellipse at 30% 15%,
-      rgba(255, 218, 178, 0.06) 0%,
-      rgba(20, 12, 14, 0.62) 58%,
-      rgba(10, 6, 10, 0.78) 100%
+      ellipse at 28% 12%,
+      rgba(255, 218, 178, 0.07) 0%,
+      rgba(20, 12, 14, 0.58) 58%,
+      rgba(10, 6, 10, 0.76) 100%
     );
+}
+
+/* Realistic deckled torn-paper edge scrap (like Cabernet Franc clipping in reference) */
+.cork-torn-scrap {
+  background: linear-gradient(172deg, #faf7f0 0%, #f1eadc 65%, #e8dfd0 100%);
+  color: #1f1916;
+  clip-path: polygon(
+    1% 2%, 9% 0.5%, 18% 2%, 27% 0.8%, 36% 2.1%, 48% 0.5%, 60% 1.8%, 72% 0.6%, 84% 2%, 94% 0.8%, 99% 2.5%,
+    98.2% 14%, 99.6% 28%, 98.1% 42%, 99.5% 56%, 98% 72%, 99.4% 86%, 98% 97.5%,
+    89% 99.2%, 78% 97.6%, 66% 99.3%, 54% 97.8%, 42% 99.1%, 30% 97.6%, 18% 99.2%, 8% 97.8%, 1% 99%,
+    1.9% 84%, 0.4% 68%, 1.8% 52%, 0.5% 36%, 1.7% 20%
+  );
+}
+
+.cork-torn-wrap {
+  filter: drop-shadow(1px 2px 2px rgba(34, 18, 6, 0.28))
+    drop-shadow(5px 10px 16px rgba(30, 15, 4, 0.28));
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cork-torn-wrap:hover,
+.cork-torn-wrap:focus-within {
+  transform: rotate(0deg) translateY(-5px) scale(1.02) !important;
+  z-index: 30;
+  filter: drop-shadow(2px 4px 4px rgba(34, 18, 6, 0.3))
+    drop-shadow(8px 18px 26px rgba(26, 12, 2, 0.38));
+}
+
+.cork-sticker-shadow {
+  filter: drop-shadow(1px 3px 3px rgba(30, 16, 4, 0.28))
+    drop-shadow(4px 9px 12px rgba(26, 14, 4, 0.24));
+}
+
+.cork-polaroid {
+  background: linear-gradient(170deg, #fcfaf5 0%, #f3eee3 68%, #ebe3d3 100%);
+  color: #1f1916;
+  box-shadow:
+    0 1px 2px rgba(36, 20, 6, 0.3),
+    4px 10px 20px rgba(28, 14, 4, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.cork-pantone {
+  background: #f8f5ee;
+  color: #1e1916;
+  box-shadow:
+    0 1px 2px rgba(36, 20, 6, 0.3),
+    4px 10px 18px rgba(28, 14, 4, 0.3);
 }
 
 .cork-paper {

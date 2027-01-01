@@ -18,10 +18,11 @@ import {
   type SavedStyleMix,
 } from '../data/pinBoard';
 import type { ColorPalette } from '../types';
-import { MaskingTape, RedPushpin, SpiralTornSheet } from './CorkboardProps';
+import { CollageProp, MaskingTape, RealNotebookSheet, WoodPushpin } from './CorkboardProps';
 
 // Subtle natural angles so cards look hand-pinned onto the corkboard without hurting readability
-const CARD_TILTS = [-1.8, 1.35, -1.1, 1.75, 0.9, -1.4];
+const CARD_TILTS = [-2.6, 2.1, -1.7, 2.5, -1.2, 1.9];
+const CARD_OFFSETS = ['lg:mt-6', 'lg:-mt-2 lg:-ml-3', 'lg:mt-9 lg:-ml-2', 'lg:mt-1 lg:-ml-3', 'lg:mt-4', 'lg:-mt-1'];
 
 const STORAGE_ARTISTS = 'diy-art-school:pinboard-artists:v1';
 const STORAGE_MIXES = 'diy-art-school:pinboard-mixes:v1';
@@ -412,44 +413,57 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
   if (selectedArtist && selectedArtwork) {
     const recipe = buildRecipeSentence(selectedArtist, selectedArtwork);
     return (
-      <div className="corkboard-frame p-4 sm:p-7">
+      <div className="corkboard-frame p-4 sm:p-8">
+        {/* Realistic collage ephemera peeking around the edges */}
+        <CollageProp
+          src="/pinboard/lilac-sprig.webp"
+          tilt={-18}
+          className="absolute -bottom-8 -left-6 z-[2] hidden w-36 opacity-95 sm:block"
+        />
+        <CollageProp
+          src="/pinboard/moon-star.webp"
+          tilt={-8}
+          className="absolute -right-4 top-6 z-[2] hidden w-28 opacity-95 lg:block"
+        />
+
         <div className="relative z-10 space-y-6">
           <button
             type="button"
             onClick={() => setSelectedArtworkId(null)}
-            className="cork-paper inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium text-[#1f1916] transition-transform hover:-translate-y-0.5"
-            style={{ transform: 'rotate(-0.8deg)' }}
+            className="cork-polaroid inline-flex cursor-pointer items-center gap-1.5 rounded-[1px] px-3 py-1.5 text-[12.5px] font-medium text-[#1f1916] transition-transform hover:-translate-y-0.5"
+            style={{ transform: 'rotate(-1.2deg)' }}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to {selectedArtist.name}’s works
           </button>
 
-          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[minmax(240px,300px)_1fr]">
-            {/* Pinned Reference Artwork Clipping */}
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(240px,300px)_1fr]">
+            {/* Pinned Reference Artwork Polaroid */}
             <div
-              className="cork-paper cork-pin-card relative mx-auto w-full max-w-[310px] p-3 pb-4"
-              style={{ transform: 'rotate(-1.8deg)' }}
+              className="cork-polaroid cork-pin-card relative mx-auto w-full max-w-[300px] p-3 pb-5"
+              style={{ transform: 'rotate(-2.2deg)' }}
             >
-              <div className="pointer-events-none absolute -top-5 left-1/2 z-20 w-9 -translate-x-1/2">
-                <RedPushpin tilt={-6} className="w-9" />
-              </div>
+              <WoodPushpin
+                tone="walnut"
+                className="absolute -top-3 left-1/2 z-20 h-7 w-7 -translate-x-1/2"
+              />
               <ArtworkPlate
                 artwork={selectedArtwork}
                 className="aspect-[4/5] w-full rounded-[1px] border-[#d8cebd]"
               />
               <div className="pt-3">
-                <p className="font-cork-hand text-[14px] text-[#6b5079]">{selectedArtist.name}</p>
-                <h3 className="font-cork-title text-[25px] leading-[1.08] text-[#1f1916]">
+                <p className="font-mono-meta text-[11px] text-[#6b5079]">{selectedArtist.name}</p>
+                <h3 className="font-serif-display text-[22px] leading-[1.15] text-[#1f1916]">
                   {selectedArtwork.title}
                 </h3>
                 {selectedArtwork.medium && (
-                  <p className="mt-0.5 text-[12px] text-[#5a4e46]">
+                  <p className="mt-0.5 text-[11.5px] text-[#5a4e46]">
                     {selectedArtwork.medium}
                     {selectedArtwork.year ? `, ${selectedArtwork.year}` : ''}
                   </p>
                 )}
                 {selectedArtwork.note && (
-                  <p className="font-cork-hand mt-2 text-[15px] leading-[1.35] text-[#403731]">
+                  <p className="font-cork-hand mt-2 text-[15px] leading-[1.32] text-[#403731]">
                     “{selectedArtwork.note}”
                   </p>
                 )}
@@ -466,12 +480,12 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
               </div>
             </div>
 
-            {/* Interactive Style Mixer on Spiral-Torn Notebook Sheet */}
-            <SpiralTornSheet tilt={0.5} className="w-full max-w-none">
-              <div className="space-y-5 pt-1">
-                <div className="border-b border-[#d9cebc] pb-3">
-                  <h3 className="font-cork-title text-[30px] leading-[1.05] text-[#1f1916]">
-                    BUILD A SIMILAR STYLE
+            {/* Interactive Style Mixer on Real Photographed Notebook Sheet */}
+            <RealNotebookSheet tilt={0.4} className="w-full max-w-none">
+              <div className="space-y-5">
+                <div className="border-b border-[#d6ccb8] pb-3">
+                  <h3 className="font-mono-meta text-[20px] font-medium tracking-tight text-[#1c1714] sm:text-[22px]">
+                    build a similar style
                   </h3>
                   <p className="font-cork-hand mt-1 text-[16px] text-[#4e433c]">
                     Blend {selectedArtist.name}’s piece with art styles, clothing, cinema, album covers, or anything else you love.
@@ -501,7 +515,7 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                             className={`cursor-pointer rounded-[2px] border px-2.5 py-1 text-[12px] transition-colors ${
                               active
                                 ? 'border-[#6b5079] bg-[#efe6f4] font-semibold text-[#4c345a]'
-                                : 'border-[#d5cab8] bg-[#fffdf8] text-[#403731] hover:border-[#6b5079]'
+                                : 'border-[#d5cab8] bg-[#fffdf8]/85 text-[#403731] hover:border-[#6b5079]'
                             }`}
                           >
                             {item}
@@ -556,8 +570,8 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                   )}
                 </div>
 
-                {/* Live Combined Style Recipe (Taped Ruled Index Scrap) */}
-                <div className="cork-ruled-paper relative mt-3 border border-[#d6ccb8] p-4 pt-5 shadow-sm">
+                {/* Live Combined Style Recipe */}
+                <div className="cork-polaroid relative mt-3 border border-[#d6ccb8] p-4 pt-5">
                   <MaskingTape angle={-2} className="absolute -top-2.5 left-1/2 -translate-x-1/2" />
                   <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[#6b5079]">
                     <Sparkles className="h-3.5 w-3.5" />
@@ -608,7 +622,7 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                   </div>
                 </div>
               </div>
-            </SpiralTornSheet>
+            </RealNotebookSheet>
           </div>
         </div>
       </div>
@@ -618,14 +632,25 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
   // ── LEVEL 2: ARTIST DETAIL & ALL ARTWORKS ─────────────────────────────────
   if (selectedArtist) {
     return (
-      <div className="corkboard-frame p-4 sm:p-7">
-        <div className="relative z-10 space-y-6">
+      <div className="corkboard-frame p-4 sm:p-8">
+        <CollageProp
+          src="/pinboard/lilac-sprig.webp"
+          tilt={-14}
+          className="absolute -left-5 top-8 z-[2] hidden w-36 opacity-95 md:block"
+        />
+        <CollageProp
+          src="/pinboard/folk-fish.webp"
+          tilt={9}
+          className="absolute -right-2 bottom-4 z-[2] hidden w-24 opacity-95 md:block"
+        />
+
+        <div className="relative z-10 space-y-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setSelectedArtistId(null)}
-              className="cork-paper inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium text-[#1f1916] transition-transform hover:-translate-y-0.5"
-              style={{ transform: 'rotate(-0.8deg)' }}
+              className="cork-polaroid inline-flex cursor-pointer items-center gap-1.5 rounded-[1px] px-3 py-1.5 text-[12.5px] font-medium text-[#1f1916] transition-transform hover:-translate-y-0.5"
+              style={{ transform: 'rotate(-1deg)' }}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               All pinned artists
@@ -641,13 +666,13 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
             </button>
           </div>
 
-          <SpiralTornSheet tilt={-0.6} className="max-w-2xl">
+          <RealNotebookSheet tilt={-0.8} className="max-w-xl">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <div>
-                <span className="font-cork-hand text-[14px] text-[#6b5079]">
-                  {selectedArtist.era === 'historical' ? 'Historical master' : 'Current artist'} · {selectedArtist.discipline}
+                <span className="font-mono-meta text-[11px] text-[#6b5079]">
+                  {selectedArtist.era === 'historical' ? 'historical master' : 'current artist'} · {selectedArtist.discipline}
                 </span>
-                <h3 className="font-cork-title mt-0.5 text-[32px] leading-[1.05] text-[#1f1916]">
+                <h3 className="font-serif-display mt-0.5 text-[30px] leading-[1.1] text-[#1f1916]">
                   {selectedArtist.name}
                 </h3>
               </div>
@@ -662,26 +687,22 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                 </a>
               )}
             </div>
-            <p className="font-cork-hand mt-2 max-w-[65ch] text-[16.5px] leading-[1.35] text-[#403731]">
+            <p className="font-cork-hand mt-2 max-w-[65ch] text-[16px] leading-[1.35] text-[#403731]">
               {selectedArtist.styleNotes}
             </p>
-            <p className="mt-2.5 text-[12px] text-[#665950]">
-              Click any pinned artwork below to open the <strong className="font-semibold text-[#1f1916]">Style mixer</strong> and blend it with clothing, cinema, album covers &amp; more.
+            <p className="mt-2 text-[12px] text-[#665950]">
+              Click any pinned piece below to open the <strong className="font-semibold text-[#1f1916]">Style mixer</strong>.
             </p>
-          </SpiralTornSheet>
+          </RealNotebookSheet>
 
           {showAddArt && (
             <form
               onSubmit={handleCreateArtwork}
-              className="cork-paper relative mx-auto max-w-2xl space-y-3 p-5 pt-7"
+              className="cork-polaroid relative mx-auto max-w-2xl space-y-3 p-5 pt-7"
             >
-              <div className="pointer-events-none absolute -top-5 left-6 w-8">
-                <RedPushpin tilt={-10} className="w-8" />
-              </div>
-              <div className="pointer-events-none absolute -top-5 right-6 w-8">
-                <RedPushpin tilt={9} className="w-8" />
-              </div>
-              <h4 className="font-cork-title text-[24px] text-[#1f1916]">
+              <WoodPushpin tone="walnut" className="absolute -top-3 left-6 h-6 w-6" />
+              <WoodPushpin tone="oak" className="absolute -top-3 right-6 h-6 w-6" />
+              <h4 className="font-serif-display text-[22px] text-[#1f1916]">
                 Pin an artwork by {selectedArtist.name}
               </h4>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -747,68 +768,64 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
             </form>
           )}
 
-          <div className="grid grid-cols-1 gap-7 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-8 pt-2 sm:grid-cols-2 lg:grid-cols-3">
             {selectedArtist.artworks.map((work, idx) => {
               const tilt = CARD_TILTS[idx % CARD_TILTS.length];
-              const useTape = idx % 2 === 1;
+              const isTorn = idx % 3 === 1;
               return (
-                <article
+                <div
                   key={work.id}
-                  className="cork-paper cork-pin-card group relative flex flex-col p-3 pb-3.5"
+                  className={isTorn ? 'cork-torn-wrap relative' : 'cork-pin-card relative'}
                   style={{ transform: `rotate(${tilt}deg)` }}
                 >
-                  {useTape ? (
-                    <MaskingTape
-                      angle={idx % 3 === 0 ? -5 : 4}
-                      className="absolute -top-2.5 left-1/2 z-20 -translate-x-1/2"
-                    />
-                  ) : (
-                    <div className="pointer-events-none absolute -top-5 left-1/2 z-20 w-8 -translate-x-1/2">
-                      <RedPushpin tilt={idx % 4 === 0 ? -8 : 7} className="w-8" />
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      resetMixer();
-                      setSelectedArtworkId(work.id);
-                    }}
-                    className="flex cursor-pointer flex-col text-left"
-                  >
-                    <ArtworkPlate
-                      artwork={work}
-                      className="aspect-[4/3] w-full rounded-[1px] border-[#d8cebd]"
-                    />
-                    <div className="pt-2.5">
-                      <p className="font-cork-title text-[22px] leading-[1.1] text-[#1f1916] group-hover:text-[#6b5079]">
-                        {work.title}
-                      </p>
-                      <p className="font-cork-hand text-[14px] text-[#5a4e46]">
-                        {work.year || work.medium || 'Click to build a similar style'}
-                      </p>
-                    </div>
-                  </button>
-                  <div className="mt-2 flex items-center justify-between border-t border-[#ded4c3] pt-2 text-[11.5px]">
+                  <WoodPushpin
+                    tone={idx % 3 === 0 ? 'walnut' : idx % 3 === 1 ? 'oak' : 'brass'}
+                    className="absolute -top-3 left-1/2 z-20 h-6 w-6 -translate-x-1/2"
+                  />
+                  <article className={isTorn ? 'cork-torn-scrap group p-4 pb-5' : 'cork-polaroid group p-3 pb-4'}>
                     <button
                       type="button"
                       onClick={() => {
                         resetMixer();
                         setSelectedArtworkId(work.id);
                       }}
-                      className="cursor-pointer border-b border-[#6b5079]/50 font-medium text-[#6b5079] hover:border-[#6b5079]"
+                      className="flex w-full cursor-pointer flex-col text-left"
                     >
-                      Build similar style
+                      <ArtworkPlate
+                        artwork={work}
+                        className="aspect-[4/3] w-full rounded-[1px] border-[#d8cebd]"
+                      />
+                      <div className="pt-2.5">
+                        <p className="font-serif-display text-[20px] leading-[1.15] text-[#1f1916] group-hover:text-[#6b5079]">
+                          {work.title}
+                        </p>
+                        <p className="font-cork-hand text-[14.5px] text-[#5a4e46]">
+                          {work.year || work.medium || 'Click to build a similar style'}
+                        </p>
+                      </div>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteArtwork(selectedArtist.id, work.id)}
-                      aria-label={`Remove ${work.title}`}
-                      className="cursor-pointer p-1 text-[#665950] hover:text-[#1f1916]"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </article>
+                    <div className="mt-2 flex items-center justify-between border-t border-[#ded4c3] pt-2 text-[11.5px]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          resetMixer();
+                          setSelectedArtworkId(work.id);
+                        }}
+                        className="cursor-pointer border-b border-[#6b5079]/50 font-medium text-[#6b5079] hover:border-[#6b5079]"
+                      >
+                        Build similar style
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteArtwork(selectedArtist.id, work.id)}
+                        aria-label={`Remove ${work.title}`}
+                        className="cursor-pointer p-1 text-[#665950] hover:text-[#1f1916]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </article>
+                </div>
               );
             })}
           </div>
@@ -817,21 +834,48 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
     );
   }
 
-  // ── LEVEL 1: PIN BOARD WALL (TACTILE STUDIO CORKBOARD) ────────────────────
+  // ── LEVEL 1: REALISTIC OVERLAPPING STUDIO CORKBOARD COLLAGE ───────────────
   return (
-    <div className="corkboard-frame px-4 pb-8 pt-4 sm:px-8 sm:pb-10 sm:pt-5">
-      <div className="relative z-10 space-y-8">
-        {/* Centerpiece Spiral-Torn Notebook Sheet + Black Binder Clip + Red Pushpin */}
-        <SpiralTornSheet tilt={-0.6} className="max-w-xl text-center">
-          <h3 className="font-cork-title text-[36px] leading-[1.02] text-[#1a1512] sm:text-[44px]">
-            ARTIST PIN BOARD
+    <div className="corkboard-frame px-4 pb-12 pt-5 sm:px-7 sm:pb-16 sm:pt-7">
+      {/* Ambient real-life flat-lay ephemera scattered cleanly around the corkboard edges */}
+      <CollageProp
+        src="/pinboard/lilac-sprig.webp"
+        tilt={-22}
+        className="absolute -left-6 top-16 z-[2] hidden w-36 sm:block lg:left-2 lg:top-10 lg:w-44"
+      />
+      <CollageProp
+        src="/pinboard/moon-star.webp"
+        tilt={-10}
+        className="absolute left-3 top-[285px] z-[2] hidden w-28 lg:block"
+      />
+      <CollageProp
+        src="/pinboard/folk-horse.webp"
+        tilt={6}
+        className="absolute -right-5 top-12 z-[2] hidden w-36 sm:block lg:right-4 lg:top-10 lg:w-44"
+      />
+      <CollageProp
+        src="/pinboard/mushroom.webp"
+        tilt={-12}
+        className="absolute -bottom-5 left-2 z-[2] hidden w-28 lg:block"
+      />
+      <CollageProp
+        src="/pinboard/folk-fish.webp"
+        tilt={8}
+        className="absolute -right-3 bottom-6 z-[2] hidden w-24 sm:block lg:right-3 lg:bottom-8 lg:w-28"
+      />
+
+      <div className="relative z-10 space-y-9">
+        {/* Hero Centerpiece: REAL Photographed Spiral-Bound Ruled Notebook Page + Pearl Bulldog Clip */}
+        <RealNotebookSheet tilt={-1.1} className="max-w-[440px] text-center">
+          <h3 className="font-mono-meta text-[24px] font-medium tracking-tight text-[#1a1512] sm:text-[26px]">
+            artist pin board
           </h3>
-          <p className="font-cork-hand mx-auto mt-1 max-w-[46ch] text-[17px] leading-[1.3] text-[#403731] sm:text-[18px]">
-            Pin historical masters &amp; Instagram artists — click any artwork to blend it with clothing, cinema &amp; album covers.
+          <p className="font-cork-hand mx-auto mt-1.5 max-w-[38ch] text-[16.5px] leading-[1.32] text-[#403731]">
+            Pin historical masters &amp; IG artists. Click any work to blend it with clothing, cinema &amp; album covers.
           </p>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 border-t border-[#ded4c3] pt-3.5">
-            <div className="flex items-center gap-3.5">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-[#d7ccb9] pt-3">
+            <div className="flex items-center gap-3">
               {(
                 [
                   { id: 'all', label: `All (${artists.length})` },
@@ -843,9 +887,9 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                   key={f.id}
                   type="button"
                   onClick={() => setEraFilter(f.id)}
-                  className={`cursor-pointer border-b-2 pb-0.5 text-[12.5px] transition-colors ${
+                  className={`cursor-pointer border-b pb-0.5 text-[12px] transition-colors ${
                     eraFilter === f.id
-                      ? 'border-[#c42126] font-semibold text-[#1a1512]'
+                      ? 'border-[#1a1512] font-semibold text-[#1a1512]'
                       : 'border-transparent text-[#5a4e46] hover:text-[#1a1512]'
                   }`}
                 >
@@ -857,28 +901,24 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
             <button
               type="button"
               onClick={() => setShowAddArtist((v) => !v)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] bg-[#1f1916] px-3.5 py-1.5 text-[12px] font-medium text-[#faf6ee] hover:bg-[#3a2f29]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-[2px] bg-[#1f1916] px-3 py-1 text-[11.5px] font-medium text-[#faf6ee] hover:bg-[#3a2f29]"
             >
               <Plus className="h-3.5 w-3.5" />
               Pin artist
             </button>
           </div>
-        </SpiralTornSheet>
+        </RealNotebookSheet>
 
         {showAddArtist && (
           <form
             onSubmit={handleCreateArtist}
-            className="cork-paper relative mx-auto max-w-2xl space-y-3 p-5 pt-7"
-            style={{ transform: 'rotate(0.4deg)' }}
+            className="cork-polaroid relative mx-auto max-w-2xl space-y-3 p-5 pt-7"
+            style={{ transform: 'rotate(0.5deg)' }}
           >
-            <div className="pointer-events-none absolute -top-5 left-6 w-8">
-              <RedPushpin tilt={-9} className="w-8" />
-            </div>
-            <div className="pointer-events-none absolute -top-5 right-6 w-8">
-              <RedPushpin tilt={8} className="w-8" />
-            </div>
-            <h4 className="font-cork-title text-[25px] text-[#1f1916]">
-              Pin a favorite artist to your board
+            <WoodPushpin tone="walnut" className="absolute -top-3 left-6 h-6 w-6" />
+            <WoodPushpin tone="oak" className="absolute -top-3 right-6 h-6 w-6" />
+            <h4 className="font-serif-display text-[22px] text-[#1f1916]">
+              Pin a favorite artist to your wall
             </h4>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <input
@@ -960,29 +1000,16 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
           </form>
         )}
 
-        {/* Tilted Pinned Artist Photo Cards with Glossy 3D Red Pushpins & Masking Tape */}
-        <div className="grid grid-cols-1 gap-8 pt-2 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Dense, Overlapping, Mixed-Material Artist Collage (Pantone Swatch + Torn Scrap + Postcard + Polaroid) */}
+        <div className="mx-auto grid max-w-[980px] grid-cols-1 items-start gap-8 px-1 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4 lg:px-6">
           {filteredArtists.map((artist, idx) => {
             const cover = artist.artworks[0];
             const tilt = CARD_TILTS[idx % CARD_TILTS.length];
-            const useTape = idx % 2 === 1;
-            return (
-              <article
-                key={artist.id}
-                className="cork-paper cork-pin-card group relative flex flex-col p-3 pb-3.5"
-                style={{ transform: `rotate(${tilt}deg)` }}
-              >
-                {useTape ? (
-                  <MaskingTape
-                    angle={idx % 3 === 0 ? -5 : 4.5}
-                    className="absolute -top-2.5 left-1/2 z-20 -translate-x-1/2"
-                  />
-                ) : (
-                  <div className="pointer-events-none absolute -top-5 left-1/2 z-20 w-8 -translate-x-1/2">
-                    <RedPushpin tilt={idx % 4 === 0 ? -8 : 6} className="w-8" />
-                  </div>
-                )}
+            const offset = CARD_OFFSETS[idx % CARD_OFFSETS.length];
+            const variant = idx % 4; // 0: Pantone Swatch, 1: Torn Clipping, 2: Postcard + Tape, 3: Polaroid
 
+            const innerContent = (
+              <>
                 <button
                   type="button"
                   onClick={() => setSelectedArtistId(artist.id)}
@@ -991,24 +1018,68 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                   {cover && (
                     <ArtworkPlate
                       artwork={cover}
-                      className="aspect-[4/3] w-full rounded-[1px] border-[#d8cebd]"
+                      className={`w-full rounded-[1px] ${
+                        variant === 0
+                          ? 'aspect-[4/4] border-[#1f1916]/10'
+                          : variant === 3
+                            ? 'aspect-square border-[#d8cebd]'
+                            : 'aspect-[4/3.6] border-[#d8cebd]'
+                      }`}
                     />
                   )}
-                  <div className="flex-1 pt-3">
-                    <span className="font-cork-hand text-[13.5px] text-[#6b5079]">
-                      {artist.era === 'historical' ? 'Historical' : 'Current'} · {artist.artworks.length}{' '}
-                      {artist.artworks.length === 1 ? 'work' : 'works'}
-                    </span>
-                    <h4 className="font-cork-title mt-0.5 text-[23px] leading-[1.08] text-[#1f1916] group-hover:text-[#6b5079]">
-                      {artist.name}
-                    </h4>
-                    <p className="font-cork-hand mt-1 line-clamp-2 text-[14.5px] leading-[1.3] text-[#4e433c]">
-                      {artist.styleNotes}
-                    </p>
-                  </div>
+
+                  {variant === 0 ? (
+                    /* Pantone-style swatch footer */
+                    <div className="mt-2 bg-[#f8f5ee] px-2.5 py-2">
+                      <span className="font-mono-meta block text-[11px] font-medium text-[#2d2622]">
+                        PALETTE · {artist.artworks.length} {artist.artworks.length === 1 ? 'work' : 'works'}
+                      </span>
+                      <h4 className="mt-0.5 text-[17px] font-semibold leading-[1.15] text-[#1a1512] group-hover:text-[#6b5079]">
+                        {artist.name}
+                      </h4>
+                      <div className="mt-1.5 flex gap-1">
+                        {artist.palette.map((hex) => (
+                          <span
+                            key={hex}
+                            className="h-2.5 flex-1 rounded-[1px] border border-[#1f1916]/10"
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ) : variant === 3 ? (
+                    /* Instant Polaroid chin with handwriting */
+                    <div className="px-1 pt-3 text-center">
+                      <h4 className="font-cork-hand text-[22px] leading-[1.08] text-[#1f1916] group-hover:text-[#6b5079]">
+                        {artist.name}
+                      </h4>
+                      <span className="font-cork-hand block text-[13.5px] text-[#5a4e46]">
+                        {artist.era === 'historical' ? 'Historical' : 'Current / IG'} · {artist.artworks.length}{' '}
+                        {artist.artworks.length === 1 ? 'work' : 'works'}
+                      </span>
+                    </div>
+                  ) : (
+                    /* Torn clipping / museum postcard typography */
+                    <div className="pt-2.5">
+                      <span className="font-mono-meta text-[11px] text-[#6b5079]">
+                        {artist.era === 'historical' ? 'Historical' : 'Current'} · {artist.artworks.length}{' '}
+                        {artist.artworks.length === 1 ? 'work' : 'works'}
+                      </span>
+                      <h4 className="font-serif-display mt-0.5 text-[21px] leading-[1.12] text-[#1f1916] group-hover:text-[#6b5079]">
+                        {artist.name}
+                      </h4>
+                      <p className="font-cork-hand mt-1 line-clamp-2 text-[14.5px] leading-[1.28] text-[#4e433c]">
+                        {artist.styleNotes}
+                      </p>
+                    </div>
+                  )}
                 </button>
 
-                <div className="mt-2.5 flex items-center justify-between border-t border-[#ded4c3] pt-2 text-[11.5px]">
+                <div
+                  className={`mt-2.5 flex items-center justify-between pt-2 text-[11.5px] ${
+                    variant === 0 ? 'border-t border-[#1f1916]/15 px-1' : 'border-t border-[#ded4c3]'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => setSelectedArtistId(artist.id)}
@@ -1020,22 +1091,60 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                     type="button"
                     onClick={() => handleDeleteArtist(artist.id)}
                     aria-label={`Unpin ${artist.name}`}
-                    className="cursor-pointer text-[#665950] hover:text-[#1f1916]"
+                    className="cursor-pointer text-[#5a4e46] hover:text-[#1f1916]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
-              </article>
+              </>
+            );
+
+            return (
+              <div
+                key={artist.id}
+                className={`relative ${offset} ${variant === 1 ? 'cork-torn-wrap' : 'cork-pin-card'}`}
+                style={{ transform: `rotate(${tilt}deg)` }}
+              >
+                {variant === 2 ? (
+                  <MaskingTape
+                    angle={-4}
+                    className="absolute -top-2.5 left-1/2 z-20 -translate-x-1/2"
+                  />
+                ) : (
+                  <WoodPushpin
+                    tone={variant === 0 ? 'walnut' : variant === 1 ? 'oak' : 'brass'}
+                    className="absolute -top-3 left-1/2 z-20 h-6 w-6 -translate-x-1/2"
+                  />
+                )}
+
+                <article
+                  className={`group flex flex-col ${
+                    variant === 0
+                      ? 'cork-pantone p-2.5 pb-3'
+                      : variant === 1
+                        ? 'cork-torn-scrap p-4 pb-5'
+                        : variant === 3
+                          ? 'cork-polaroid p-3 pb-4'
+                          : 'cork-polaroid p-2.5 pb-3.5'
+                  }`}
+                  style={variant === 0 ? { backgroundColor: `${artist.palette[0]}99` } : undefined}
+                >
+                  {innerContent}
+                </article>
+              </div>
             );
           })}
         </div>
 
         {/* Saved Style Recipes pinned like Taped Index Scraps */}
         {mixes.length > 0 && (
-          <section className="pt-4">
-            <div className="cork-paper mb-4 inline-block px-3 py-1 shadow-sm" style={{ transform: 'rotate(-1deg)' }}>
-              <span className="font-cork-hand text-[15px] font-medium text-[#1f1916]">
-                Saved style recipes ({mixes.length})
+          <section className="mx-auto max-w-[920px] pt-4">
+            <div
+              className="cork-polaroid mb-4 inline-block px-3 py-1"
+              style={{ transform: 'rotate(-1.2deg)' }}
+            >
+              <span className="font-mono-meta text-[12px] font-medium text-[#1f1916]">
+                saved style recipes ({mixes.length})
               </span>
             </div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -1051,14 +1160,14 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                   <div
                     key={mix.id}
                     className="cork-ruled-paper cork-pin-card relative flex flex-col justify-between border border-[#d6ccb8] p-4 pt-5 shadow-md"
-                    style={{ transform: `rotate(${idx % 2 === 0 ? -0.9 : 1.1}deg)` }}
+                    style={{ transform: `rotate(${idx % 2 === 0 ? -1.1 : 1.3}deg)` }}
                   >
                     <MaskingTape
                       angle={idx % 2 === 0 ? -3 : 3}
                       className="absolute -top-2.5 left-1/2 -translate-x-1/2"
                     />
                     <div>
-                      <span className="font-cork-hand text-[14px] text-[#6b5079]">
+                      <span className="font-mono-meta text-[11.5px] text-[#6b5079]">
                         {mix.artistName} — “{mix.artworkTitle}”
                       </span>
                       <p className="font-cork-hand mt-1 text-[18px] leading-[1.3] text-[#1f1916]">
