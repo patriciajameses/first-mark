@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ColorPalette } from '../../types';
+import { AnimalRefTool } from './AnimalRefTool';
 import { ArtAroundYouTool } from './ArtAroundYouTool';
 import { BrushPadTool } from './BrushPadTool';
 import { CharacterLabTool } from './CharacterLabTool';
@@ -18,6 +19,7 @@ export type StudioToolId =
   | 'dailyart'
   | 'local'
   | 'mapcrunch'
+  | 'animals'
   | 'color'
   | 'viewer3d'
   | 'motion'
@@ -46,6 +48,7 @@ const TOOL_TABS: Array<{ id: StudioToolId; label: string }> = [
   { id: 'dailyart', label: 'Daily Art' },
   { id: 'local', label: 'Art Around You' },
   { id: 'mapcrunch', label: 'Virtual Plein Air' },
+  { id: 'animals', label: 'Animal Lab' },
   { id: 'color', label: 'Color Lab' },
   { id: 'viewer3d', label: '3D Inspector' },
   { id: 'motion', label: 'Motion & Gesture' },
@@ -153,6 +156,14 @@ export function PracticeStudioModal({
         {activeTool === 'local' && <ArtAroundYouTool />}
         {activeTool === 'mapcrunch' && (
           <MapCrunchTool
+            onSendStudyToCard={(promptText, constraint) => {
+              onSendCharacterToCard(promptText, constraint);
+              onClose();
+            }}
+          />
+        )}
+        {activeTool === 'animals' && (
+          <AnimalRefTool
             onSendStudyToCard={(promptText, constraint) => {
               onSendCharacterToCard(promptText, constraint);
               onClose();
