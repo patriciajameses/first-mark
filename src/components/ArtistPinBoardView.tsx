@@ -150,21 +150,35 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
       if (r) {
         const parsed = JSON.parse(r) as PinnedArtist[];
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // Backfill verified direct artwork URLs onto untouched starter cards without overwriting user edits
+          // Backfill verified direct artwork URLs & tightened starter notes without overwriting user edits
+          const starterMap = new Map<string, PinnedArtist>();
           const starterWorkMap = new Map<string, PinnedArtwork>();
+          const oldDefaultNotes: Record<string, string> = {
+            monet: 'Broken dappled brushstrokes, shimmering light over water, soft lost edges, lilac shadows instead of black.',
+            mucha: 'Flowing whiplash ink lines, botanical halo frames, soft jewel pastels, decorative rhythm.',
+            hokusai: 'Sweeping curving silhouettes, bold flat shapes, Prussian blue harmonies, dramatic scale contrast.',
+            gurney: 'Compact outdoor gouache studies, crisp sunlit vs cool shadow temperature shifts, charming everyday scenes.',
+          };
           for (const sa of STARTER_PINNED_ARTISTS) {
+            starterMap.set(sa.id, sa);
             for (const sw of sa.artworks) starterWorkMap.set(sw.id, sw);
           }
-          return parsed.map((a) => ({
-            ...a,
-            artworks: a.artworks.map((w) => {
-              const sw = starterWorkMap.get(w.id);
-              if (sw && sw.imageUrl && !w.imageUrl) {
-                return { ...w, title: w.id === 'mucha-seasons' ? sw.title : w.title, imageUrl: sw.imageUrl };
-              }
-              return w;
-            }),
-          }));
+          return parsed.map((a) => {
+            const sa = starterMap.get(a.id);
+            const refreshNote = sa && oldDefaultNotes[a.id] === a.styleNotes;
+            return {
+              ...a,
+              discipline: sa && refreshNote ? sa.discipline : a.discipline,
+              styleNotes: sa && refreshNote ? sa.styleNotes : a.styleNotes,
+              artworks: a.artworks.map((w) => {
+                const sw = starterWorkMap.get(w.id);
+                if (sw && sw.imageUrl && !w.imageUrl) {
+                  return { ...w, title: w.id === 'mucha-seasons' ? sw.title : w.title, imageUrl: sw.imageUrl };
+                }
+                return w;
+              }),
+            };
+          });
         }
       }
     } catch {
@@ -452,18 +466,18 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                 className="aspect-[4/5] w-full rounded-[1px] border-[#d8cebd]"
               />
               <div className="pt-3">
-                <p className="font-mono-meta text-[11px] text-[#6b5079]">{selectedArtist.name}</p>
-                <h3 className="font-serif-display text-[22px] leading-[1.15] text-[#1f1916]">
+                <p className="font-cork-hand cork-ink-soft text-[16px] leading-none">{selectedArtist.name}</p>
+                <h3 className="font-cork-title cork-ink mt-0.5 text-[28px] leading-[1.05]">
                   {selectedArtwork.title}
                 </h3>
                 {selectedArtwork.medium && (
-                  <p className="mt-0.5 text-[11.5px] text-[#5a4e46]">
+                  <p className="font-cork-hand cork-ink-soft mt-0.5 text-[15px]">
                     {selectedArtwork.medium}
                     {selectedArtwork.year ? `, ${selectedArtwork.year}` : ''}
                   </p>
                 )}
                 {selectedArtwork.note && (
-                  <p className="font-cork-hand mt-2 text-[15px] leading-[1.32] text-[#403731]">
+                  <p className="font-cork-hand cork-ink-soft mt-2 text-[17px] leading-[1.28]">
                     “{selectedArtwork.note}”
                   </p>
                 )}
@@ -484,11 +498,11 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
             <RealNotebookSheet tilt={0.4} className="w-full max-w-none">
               <div className="space-y-5">
                 <div className="border-b border-[#d6ccb8] pb-3">
-                  <h3 className="font-mono-meta text-[20px] font-medium tracking-tight text-[#1c1714] sm:text-[22px]">
+                  <h3 className="font-cork-title cork-ink text-[34px] leading-[1.02] sm:text-[38px]">
                     build a similar style
                   </h3>
-                  <p className="font-cork-hand mt-1 text-[16px] text-[#4e433c]">
-                    Blend {selectedArtist.name}’s piece with art styles, clothing, cinema, album covers, or anything else you love.
+                  <p className="font-cork-hand cork-ink-soft mt-1 text-[19px] leading-[1.25]">
+                    Mix {selectedArtist.name} with clothing, cinema, album covers, or anything you love.
                   </p>
                 </div>
 
@@ -667,31 +681,43 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
           </div>
 
           <RealNotebookSheet tilt={-0.8} className="max-w-xl">
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
+            {/* Subtle ochre hand-drawn star accent behind the marker title */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 60 60"
+              className="pointer-events-none absolute -top-2 right-4 h-16 w-16 opacity-65 sm:right-6"
+            >
+              <path
+                d="M30 4 L37 22 L56 23 L41 35 L46 54 L30 43 L14 54 L19 35 L4 23 L23 22 Z"
+                fill="#d6a945"
+                opacity="0.55"
+              />
+            </svg>
+            <div className="relative flex flex-wrap items-baseline justify-between gap-3">
               <div>
-                <span className="font-mono-meta text-[11px] text-[#6b5079]">
-                  {selectedArtist.era === 'historical' ? 'historical master' : 'current artist'} · {selectedArtist.discipline}
-                </span>
-                <h3 className="font-serif-display mt-0.5 text-[30px] leading-[1.1] text-[#1f1916]">
+                <h3 className="font-cork-title cork-ink text-[44px] leading-[0.98] sm:text-[52px]">
                   {selectedArtist.name}
                 </h3>
+                <span className="font-cork-hand cork-ink-soft mt-1 block text-[19px]">
+                  {selectedArtist.discipline}
+                </span>
               </div>
               {selectedArtist.handle && (
                 <a
                   href={selectedArtist.handle}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 border-b border-[#1f1916]/40 pb-0.5 text-[12.5px] font-medium text-[#1f1916] hover:border-[#6b5079] hover:text-[#6b5079]"
+                  className="font-cork-hand inline-flex items-center gap-1 border-b border-[#1f1916]/40 pb-0.5 text-[18px] font-semibold text-[#211c19] hover:border-[#6b5079] hover:text-[#6b5079]"
                 >
                   Visit profile <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               )}
             </div>
-            <p className="font-cork-hand mt-2 max-w-[65ch] text-[16px] leading-[1.35] text-[#403731]">
+            <p className="font-cork-hand cork-ink-soft mt-2.5 max-w-[56ch] text-[22px] leading-[1.28]">
               {selectedArtist.styleNotes}
             </p>
-            <p className="mt-2 text-[12px] text-[#665950]">
-              Click any pinned piece below to open the <strong className="font-semibold text-[#1f1916]">Style mixer</strong>.
+            <p className="font-cork-hand mt-3 text-[18px] font-semibold text-[#5a3f68]">
+              Pick a piece to remix →
             </p>
           </RealNotebookSheet>
 
@@ -796,11 +822,11 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                         className="aspect-[4/3] w-full rounded-[1px] border-[#d8cebd]"
                       />
                       <div className="pt-2.5">
-                        <p className="font-serif-display text-[20px] leading-[1.15] text-[#1f1916] group-hover:text-[#6b5079]">
+                        <p className="font-cork-title cork-ink text-[26px] leading-[1.06] group-hover:text-[#5c3f6b]">
                           {work.title}
                         </p>
-                        <p className="font-cork-hand text-[14.5px] text-[#5a4e46]">
-                          {work.year || work.medium || 'Click to build a similar style'}
+                        <p className="font-cork-hand cork-ink-soft text-[17px]">
+                          {work.year || work.medium || 'Pick to remix'}
                         </p>
                       </div>
                     </button>
@@ -867,11 +893,33 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
       <div className="relative z-10 space-y-9">
         {/* Hero Centerpiece: REAL Photographed Spiral-Bound Ruled Notebook Page + Pearl Bulldog Clip */}
         <RealNotebookSheet tilt={-1.1} className="max-w-[440px] text-center">
-          <h3 className="font-mono-meta text-[24px] font-medium tracking-tight text-[#1a1512] sm:text-[26px]">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 60 60"
+            className="pointer-events-none absolute left-4 top-5 h-12 w-12 opacity-60"
+          >
+            <path
+              d="M30 4 L37 22 L56 23 L41 35 L46 54 L30 43 L14 54 L19 35 L4 23 L23 22 Z"
+              fill="#d6a945"
+              opacity="0.6"
+            />
+          </svg>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 60 60"
+            className="pointer-events-none absolute bottom-10 right-3 h-10 w-10 opacity-55"
+          >
+            <path
+              d="M30 4 L37 22 L56 23 L41 35 L46 54 L30 43 L14 54 L19 35 L4 23 L23 22 Z"
+              fill="#d6a945"
+              opacity="0.6"
+            />
+          </svg>
+          <h3 className="font-cork-title cork-ink relative text-[42px] leading-[0.98] sm:text-[48px]">
             artist pin board
           </h3>
-          <p className="font-cork-hand mx-auto mt-1.5 max-w-[38ch] text-[16.5px] leading-[1.32] text-[#403731]">
-            Pin historical masters &amp; IG artists. Click any work to blend it with clothing, cinema &amp; album covers.
+          <p className="font-cork-hand cork-ink-soft relative mx-auto mt-1.5 max-w-[34ch] text-[20px] leading-[1.24]">
+            Pin the artists you love, then remix their work into your own style.
           </p>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-[#d7ccb9] pt-3">
@@ -1034,7 +1082,7 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                       <span className="font-mono-meta block text-[11px] font-medium text-[#2d2622]">
                         PALETTE · {artist.artworks.length} {artist.artworks.length === 1 ? 'work' : 'works'}
                       </span>
-                      <h4 className="mt-0.5 text-[17px] font-semibold leading-[1.15] text-[#1a1512] group-hover:text-[#6b5079]">
+                      <h4 className="font-cork-title cork-ink mt-0.5 text-[24px] leading-[1.06] group-hover:text-[#5c3f6b]">
                         {artist.name}
                       </h4>
                       <div className="mt-1.5 flex gap-1">
@@ -1050,25 +1098,23 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                   ) : variant === 3 ? (
                     /* Instant Polaroid chin with handwriting */
                     <div className="px-1 pt-3 text-center">
-                      <h4 className="font-cork-hand text-[22px] leading-[1.08] text-[#1f1916] group-hover:text-[#6b5079]">
+                      <h4 className="font-cork-title cork-ink text-[27px] leading-[1.04] group-hover:text-[#5c3f6b]">
                         {artist.name}
                       </h4>
-                      <span className="font-cork-hand block text-[13.5px] text-[#5a4e46]">
-                        {artist.era === 'historical' ? 'Historical' : 'Current / IG'} · {artist.artworks.length}{' '}
-                        {artist.artworks.length === 1 ? 'work' : 'works'}
+                      <span className="font-cork-hand cork-ink-soft block text-[16px]">
+                        {artist.discipline}
                       </span>
                     </div>
                   ) : (
                     /* Torn clipping / museum postcard typography */
                     <div className="pt-2.5">
-                      <span className="font-mono-meta text-[11px] text-[#6b5079]">
-                        {artist.era === 'historical' ? 'Historical' : 'Current'} · {artist.artworks.length}{' '}
-                        {artist.artworks.length === 1 ? 'work' : 'works'}
+                      <span className="font-cork-hand cork-ink-soft text-[15.5px]">
+                        {artist.discipline}
                       </span>
-                      <h4 className="font-serif-display mt-0.5 text-[21px] leading-[1.12] text-[#1f1916] group-hover:text-[#6b5079]">
+                      <h4 className="font-cork-title cork-ink mt-0.5 text-[27px] leading-[1.05] group-hover:text-[#5c3f6b]">
                         {artist.name}
                       </h4>
-                      <p className="font-cork-hand mt-1 line-clamp-2 text-[14.5px] leading-[1.28] text-[#4e433c]">
+                      <p className="font-cork-hand cork-ink-soft mt-1 line-clamp-2 text-[17px] leading-[1.24]">
                         {artist.styleNotes}
                       </p>
                     </div>

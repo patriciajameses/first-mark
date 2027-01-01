@@ -40,8 +40,8 @@ export const STARTER_PINNED_ARTISTS: PinnedArtist[] = [
     id: 'monet',
     name: 'Claude Monet',
     era: 'historical',
-    discipline: 'Impressionist oil painting',
-    styleNotes: 'Broken dappled brushstrokes, shimmering light over water, soft lost edges, lilac shadows instead of black.',
+    discipline: 'Impressionist oils',
+    styleNotes: 'Dappled light, soft edges, violet shadows.',
     palette: ['#a9c1d4', '#b8aad0', '#9eb8a7'],
     artworks: [
       {
@@ -81,8 +81,8 @@ export const STARTER_PINNED_ARTISTS: PinnedArtist[] = [
     id: 'mucha',
     name: 'Alphonse Mucha',
     era: 'historical',
-    discipline: 'Art Nouveau illustration & posters',
-    styleNotes: 'Flowing whiplash ink lines, botanical halo frames, soft jewel pastels, decorative rhythm.',
+    discipline: 'Art Nouveau posters',
+    styleNotes: 'Flowing ink lines, floral halos, soft pastels.',
     palette: ['#d9b6c1', '#c7a96f', '#6b5079'],
     artworks: [
       {
@@ -110,8 +110,8 @@ export const STARTER_PINNED_ARTISTS: PinnedArtist[] = [
     id: 'hokusai',
     name: 'Katsushika Hokusai',
     era: 'historical',
-    discipline: 'Ukiyo-e woodblock printmaking',
-    styleNotes: 'Sweeping curving silhouettes, bold flat shapes, Prussian blue harmonies, dramatic scale contrast.',
+    discipline: 'Ukiyo-e woodblock',
+    styleNotes: 'Sweeping curves, Prussian blue, bold scale.',
     palette: ['#23446b', '#ede5d2', '#b9a483'],
     artworks: [
       {
@@ -139,8 +139,8 @@ export const STARTER_PINNED_ARTISTS: PinnedArtist[] = [
     name: 'James Gurney',
     era: 'current',
     handle: 'https://www.instagram.com/jamesgurneyart/',
-    discipline: 'Gouache plein-air & imaginative realism',
-    styleNotes: 'Compact outdoor gouache studies, crisp sunlit vs cool shadow temperature shifts, charming everyday scenes.',
+    discipline: 'Plein-air gouache',
+    styleNotes: 'Quick outdoor gouache, warm light & cool shade.',
     palette: ['#6d8a78', '#e6c596', '#4c5970'],
     artworks: [
       {
