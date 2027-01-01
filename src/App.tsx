@@ -45,6 +45,7 @@ import { SchoolModal, type SchoolTab } from './components/SchoolModal';
 import { SketchbookLogModal } from './components/SketchbookLogModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import type { StructuredExercise } from './data/schoolLibrary';
+import type { FundamentalDrill } from './data/fundamentals';
 import { playGentleChime } from './utils/chime';
 
 const STORAGE_PREFS = 'first-mark:prefs:v2';
@@ -54,6 +55,7 @@ const STORAGE_TASTE = 'first-mark:taste:v2';
 const STORAGE_THEME = 'first-mark:theme:v1';
 const STORAGE_SOUND = 'first-mark:sound:v1';
 const STORAGE_CAREER = 'first-mark:career:v1';
+const STORAGE_DRILLS = 'first-mark:drills:v1';
 
 const EMPTY_LOCKS: LockState = {
   subject: false,
@@ -137,6 +139,15 @@ function loadCareerSteps(): string[] {
   }
 }
 
+function loadCompletedDrills(): string[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_DRILLS);
+    return raw ? (JSON.parse(raw) as string[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(loadTheme);
   const [prefs, setPrefs] = useState<UserPreferences | null>(loadPrefs);
@@ -150,8 +161,9 @@ export default function App() {
   const [drawerTab, setDrawerTab] = useState<DrawerTab>('saved');
   const [goDeeperOpen, setGoDeeperOpen] = useState(false);
   const [schoolOpen, setSchoolOpen] = useState(false);
-  const [schoolTab, setSchoolTab] = useState<SchoolTab>('books');
+  const [schoolTab, setSchoolTab] = useState<SchoolTab>('fundamentals');
   const [careerSteps, setCareerSteps] = useState<string[]>(loadCareerSteps);
+  const [completedDrills, setCompletedDrills] = useState<string[]>(loadCompletedDrills);
   const [logModalOpen, setLogModalOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(loadSound);
@@ -253,6 +265,14 @@ export default function App() {
       // ignore
     }
   }, [careerSteps]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_DRILLS, JSON.stringify(completedDrills));
+    } catch {
+      // ignore
+    }
+  }, [completedDrills]);
 
   // Timer countdown — opens Sketchbook Log modal softly on completion
   useEffect(() => {
@@ -597,6 +617,37 @@ export default function App() {
     );
   }, []);
 
+  const handleToggleDrillComplete = useCallback((id: string) => {
+    setCompletedDrills((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }, []);
+
+  const handlePracticeFundamentalDrill = useCallback(
+    (drill: FundamentalDrill) => {
+      setHistory((prev) => [...prev.slice(-19), currentPrompt]);
+      setCurrentPrompt((prev) => ({
+        ...prev,
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        intent: 'practice',
+        vibe: drill.vibe,
+        subject: drill.promptText,
+        constraint: drill.constraint,
+        sentence: drill.promptText,
+      }));
+      setShowSetup(false);
+      setPromptKey((k) => k + 1);
+      setLocks(EMPTY_LOCKS);
+      const secs = drill.minutes * 60;
+      setTimerTotalSeconds(secs);
+      setTimerRemaining(secs);
+      setTimerRunning(false);
+      setTimerFinished(false);
+      showToast(`Loaded "${drill.title}" (${drill.minutes}m)`);
+    },
+    [currentPrompt, showToast]
+  );
+
   const handleStartExercise = useCallback(
     (exercise: StructuredExercise) => {
       setHistory((prev) => [...prev.slice(-19), currentPrompt]);
@@ -701,7 +752,7 @@ export default function App() {
         setGoDeeperOpen(true);
       } else if (e.key.toLowerCase() === 'l' && !focusMode) {
         e.preventDefault();
-        setSchoolTab('books');
+        setSchoolTab('fundamentals');
         setSchoolOpen(true);
       } else if (e.key.toLowerCase() === 'c') {
         e.preventDefault();
@@ -786,11 +837,11 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setSchoolTab('books');
+                  setSchoolTab('fundamentals');
                   setSchoolOpen(true);
                 }}
-                aria-label="DIY Art School Library"
-                title="Books, exercises, videos, artists, supplies & career (L)"
+                aria-label="DIY Art School Library & Fundamentals"
+                title="Fundamentals, books, exercises, videos, artists, supplies & career (L)"
                 className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
               >
                 <GraduationCap className="h-3.5 w-3.5" />
@@ -1230,7 +1281,7 @@ export default function App() {
         onClose={() => setGoDeeperOpen(false)}
         onUseDrill={handleUseDrillFromGuide}
         onOpenLibrary={() => {
-          setSchoolTab('books');
+          setSchoolTab('fundamentals');
           setSchoolOpen(true);
         }}
       />
@@ -1241,7 +1292,10 @@ export default function App() {
         initialTab={schoolTab}
         activeTool={activePrefs.tool}
         completedCareerSteps={careerSteps}
+        completedDrills={completedDrills}
         onToggleCareerStep={handleToggleCareerStep}
+        onToggleDrillComplete={handleToggleDrillComplete}
+        onPracticeFundamentalDrill={handlePracticeFundamentalDrill}
         onStartExercise={handleStartExercise}
         onUseStyleDrill={handleUseStyleDrillFromLibrary}
         onClose={() => setSchoolOpen(false)}

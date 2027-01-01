@@ -15,6 +15,8 @@ import { useEffect, useState } from 'react';
 import type { ToolMedium, VibeTag } from '../types';
 import { ALL_VIBES, TOOL_META } from '../data/prompts';
 import { ART_SCHOOL_GUIDES } from '../data/artSchool';
+import type { FundamentalDrill } from '../data/fundamentals';
+import { FundamentalsView } from './FundamentalsView';
 import {
   BOOK_SHELF,
   CAREER_SECTIONS,
@@ -25,20 +27,30 @@ import {
   type StructuredExercise,
 } from '../data/schoolLibrary';
 
-export type SchoolTab = 'books' | 'exercises' | 'artists' | 'supplies' | 'career';
+export type SchoolTab =
+  | 'fundamentals'
+  | 'books'
+  | 'exercises'
+  | 'artists'
+  | 'supplies'
+  | 'career';
 
 interface SchoolModalProps {
   open: boolean;
   initialTab?: SchoolTab;
   activeTool: ToolMedium;
   completedCareerSteps: string[];
+  completedDrills: string[];
   onToggleCareerStep: (id: string) => void;
+  onToggleDrillComplete: (id: string) => void;
+  onPracticeFundamentalDrill: (drill: FundamentalDrill) => void;
   onStartExercise: (exercise: StructuredExercise) => void;
   onUseStyleDrill: (drill: string, vibe: VibeTag) => void;
   onClose: () => void;
 }
 
 const TABS: Array<{ id: SchoolTab; label: string }> = [
+  { id: 'fundamentals', label: 'Fundamentals' },
   { id: 'books', label: 'Books' },
   { id: 'exercises', label: 'Exercises & videos' },
   { id: 'artists', label: 'Artists' },
@@ -48,10 +60,13 @@ const TABS: Array<{ id: SchoolTab; label: string }> = [
 
 export function SchoolModal({
   open,
-  initialTab = 'books',
+  initialTab = 'fundamentals',
   activeTool,
   completedCareerSteps,
+  completedDrills,
   onToggleCareerStep,
+  onToggleDrillComplete,
+  onPracticeFundamentalDrill,
   onStartExercise,
   onUseStyleDrill,
   onClose,
@@ -100,7 +115,7 @@ export function SchoolModal({
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="relative z-10 flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
+      <div className="relative z-10 flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-6 py-5 sm:px-8">
           <div>
@@ -144,6 +159,18 @@ export function SchoolModal({
 
         {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+          {/* TAB 0: ART FUNDAMENTALS CURRICULUM */}
+          {tab === 'fundamentals' && (
+            <FundamentalsView
+              completedDrills={completedDrills}
+              onToggleDrillComplete={onToggleDrillComplete}
+              onPracticeDrill={(drill) => {
+                onPracticeFundamentalDrill(drill);
+                onClose();
+              }}
+            />
+          )}
+
           {/* TAB 1: BOOKS */}
           {tab === 'books' && (
             <div className="space-y-5">
