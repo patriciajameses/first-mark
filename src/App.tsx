@@ -40,14 +40,16 @@ import { FocusTimer } from './components/FocusTimer';
 import { SavedDrawer, type DrawerTab } from './components/SavedDrawer';
 import { GoDeeperDrawer } from './components/GoDeeperDrawer';
 import { SchoolModal, type SchoolTab } from './components/SchoolModal';
+import { MediumsView } from './components/MediumsView';
 import { PracticeStudioModal, type StudioToolId } from './components/studio/PracticeStudioModal';
 import { SketchbookLogModal } from './components/SketchbookLogModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import type { StructuredExercise } from './data/schoolLibrary';
 import type { FundamentalDrill } from './data/fundamentals';
+import type { MediumGuide } from './data/mediums';
 import { playGentleChime } from './utils/chime';
 
-type AppRoute = 'prompt' | 'learn' | 'studio';
+type AppRoute = 'prompt' | 'learn' | 'mediums' | 'studio';
 
 const STORAGE_PREFS = 'first-mark:prefs:v2';
 const STORAGE_SAVED = 'first-mark:saved:v2';
@@ -67,7 +69,7 @@ const EMPTY_LOCKS: LockState = {
 
 function parseRouteFromHash(): AppRoute {
   const hash = window.location.hash.replace(/^#/, '').toLowerCase();
-  if (hash === 'learn' || hash === 'studio' || hash === 'prompt') return hash;
+  if (hash === 'learn' || hash === 'mediums' || hash === 'studio' || hash === 'prompt') return hash;
   return 'prompt';
 }
 
@@ -197,7 +199,7 @@ export default function App() {
       setRoute(parsed);
       if (parsed !== 'prompt') setFocusMode(false);
       const raw = window.location.hash.replace(/^#/, '').toLowerCase();
-      if (raw && raw !== 'prompt' && raw !== 'learn' && raw !== 'studio') {
+      if (raw && raw !== 'prompt' && raw !== 'learn' && raw !== 'mediums' && raw !== 'studio') {
         window.history.replaceState(null, '', '#prompt');
       }
     };
@@ -784,6 +786,37 @@ export default function App() {
     [currentPrompt, navigate, showToast]
   );
 
+  const handlePracticeMediumExercise = useCallback(
+    (guide: MediumGuide) => {
+      setHistory((prev) => [...prev.slice(-19), currentPrompt]);
+      setCurrentPrompt((prev) => ({
+        ...prev,
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        intent: 'practice',
+        tool: guide.promptTool,
+        subject: guide.starterExercise.instructions,
+        style: `${guide.name} study`,
+        constraint: guide.starterExercise.constraint,
+        palette: {
+          name: `${guide.name} Study`,
+          colors: guide.platePalette,
+        },
+        sentence: guide.starterExercise.title,
+      }));
+      const secs = guide.starterExercise.minutes * 60;
+      setTimerTotalSeconds(secs);
+      setTimerRemaining(secs);
+      setTimerRunning(false);
+      setTimerFinished(false);
+      setShowSetup(false);
+      setPromptKey((k) => k + 1);
+      setLocks(EMPTY_LOCKS);
+      navigate('prompt');
+      showToast(`Loaded ${guide.name} starter exercise`);
+    },
+    [currentPrompt, navigate, showToast]
+  );
+
   const handleResetTaste = useCallback(() => {
     setTaste(createInitialTasteProfile());
     showToast('Taste profile reset');
@@ -993,11 +1026,12 @@ export default function App() {
               aria-label="Primary navigation"
               className="flex items-center justify-between border-t border-[var(--border)] sm:justify-end sm:gap-5 sm:border-t-0"
             >
-              <div className="flex items-center gap-5 sm:gap-6">
+              <div className="flex items-center gap-3 sm:gap-5">
                 {(
                   [
                     { id: 'prompt', label: 'Prompt' },
                     { id: 'learn', label: 'Learn' },
+                    { id: 'mediums', label: 'Mediums' },
                     { id: 'studio', label: 'Studio' },
                   ] as const
                 ).map((item) => {
@@ -1086,6 +1120,16 @@ export default function App() {
             onUseStyleDrill={handleUseStyleDrillFromLibrary}
             onOpenStudio={() => navigate('studio')}
             onClose={() => navigate('prompt')}
+          />
+        </main>
+      ) : route === 'mediums' ? (
+        <main id="main-content" className="relative z-10 flex flex-1 flex-col">
+          <MediumsView
+            onPracticeExercise={handlePracticeMediumExercise}
+            onOpenWarmups={() => {
+              setStudioTool('warmups');
+              navigate('studio');
+            }}
           />
         </main>
       ) : route === 'studio' ? (
