@@ -1,15 +1,19 @@
 import { Wrench, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ColorPalette } from '../../types';
+import { ArtAroundYouTool } from './ArtAroundYouTool';
 import { BrushPadTool } from './BrushPadTool';
 import { CharacterLabTool } from './CharacterLabTool';
 import { ColorLabTool } from './ColorLabTool';
+import { DailyArtTool } from './DailyArtTool';
 import { DrawaboxStudioTool } from './DrawaboxStudioTool';
 import { FormViewer3DTool } from './FormViewer3DTool';
 import { MotionSequenceTool } from './MotionSequenceTool';
 import { ScaleComposerTool } from './ScaleComposerTool';
 
 export type StudioToolId =
+  | 'dailyart'
+  | 'local'
   | 'color'
   | 'viewer3d'
   | 'motion'
@@ -23,24 +27,33 @@ interface PracticeStudioModalProps {
   initialTool?: StudioToolId;
   onApplyPalette: (palette: ColorPalette) => void;
   onSendCharacterToCard: (promptText: string, constraint: string) => void;
+  onSendDailyStudyToCard: (
+    promptText: string,
+    constraint: string,
+    palette: ColorPalette,
+    title: string
+  ) => void;
   onClose: () => void;
 }
 
-const TOOL_TABS: Array<{ id: StudioToolId; label: string; source: string }> = [
-  { id: 'color', label: 'Color Lab', source: 'Adobe Color' },
-  { id: 'viewer3d', label: '3D Inspector', source: 'Sketchfab' },
-  { id: 'motion', label: 'Motion & Gesture', source: 'Bodies in Motion' },
-  { id: 'scale', label: 'Scene Scale', source: 'Vishopper' },
-  { id: 'character', label: 'Character Lab', source: 'CDR' },
-  { id: 'drawabox', label: '250-Box Studio', source: 'Drawabox' },
-  { id: 'brush', label: 'Brush Pad', source: 'Ctrl+Paint' },
+const TOOL_TABS: Array<{ id: StudioToolId; label: string }> = [
+  { id: 'dailyart', label: 'Daily Art' },
+  { id: 'local', label: 'Art Around You' },
+  { id: 'color', label: 'Color Lab' },
+  { id: 'viewer3d', label: '3D Inspector' },
+  { id: 'motion', label: 'Motion & Gesture' },
+  { id: 'scale', label: 'Scene Scale' },
+  { id: 'character', label: 'Character Lab' },
+  { id: 'drawabox', label: '250-Box Studio' },
+  { id: 'brush', label: 'Brush Pad' },
 ];
 
 export function PracticeStudioModal({
   open,
-  initialTool = 'color',
+  initialTool = 'dailyart',
   onApplyPalette,
   onSendCharacterToCard,
+  onSendDailyStudyToCard,
   onClose,
 }: PracticeStudioModalProps) {
   const [activeTool, setActiveTool] = useState<StudioToolId>(initialTool);
@@ -68,7 +81,7 @@ export function PracticeStudioModal({
           <div>
             <span className="font-mono-meta inline-flex items-center gap-1.5 text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
               <Wrench className="h-3.5 w-3.5" />
-              DIY Art School · Practice Tools
+              DIY Art School · Practice &amp; Explore
             </span>
             <h2 className="font-serif-display mt-1 text-2xl text-[var(--ink)] sm:text-[28px]">
               Interactive Practice Studio
@@ -105,7 +118,16 @@ export function PracticeStudioModal({
         </div>
 
         {/* Active Tool Workspace */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+        <div className="subtle-scroll flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+          {activeTool === 'dailyart' && (
+            <DailyArtTool
+              onSendStudyToCard={(promptText, constraint, palette, title) => {
+                onSendDailyStudyToCard(promptText, constraint, palette, title);
+                onClose();
+              }}
+            />
+          )}
+          {activeTool === 'local' && <ArtAroundYouTool />}
           {activeTool === 'color' && (
             <ColorLabTool
               onApplyPalette={(pal) => {

@@ -7,6 +7,7 @@ import {
   Copy,
   GraduationCap,
   HelpCircle,
+  MapPin,
   Moon,
   PenTool,
   RefreshCw,
@@ -728,6 +729,27 @@ export default function App() {
     [currentPrompt, showToast]
   );
 
+  const handleSendDailyStudyToCard = useCallback(
+    (promptText: string, constraint: string, palette: ColorPalette, title: string) => {
+      setHistory((prev) => [...prev.slice(-19), currentPrompt]);
+      setCurrentPrompt((prev) => ({
+        ...prev,
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        intent: 'piece',
+        vibe: 'Atmospheric',
+        subject: promptText,
+        constraint,
+        palette,
+        sentence: promptText,
+      }));
+      setShowSetup(false);
+      setPromptKey((k) => k + 1);
+      setLocks(EMPTY_LOCKS);
+      showToast(`Loaded "${title}" master study`);
+    },
+    [currentPrompt, showToast]
+  );
+
   const handleResetTaste = useCallback(() => {
     setTaste(createInitialTasteProfile());
     showToast('Taste profile reset');
@@ -795,6 +817,10 @@ export default function App() {
       } else if (e.key.toLowerCase() === 'p' && !focusMode) {
         e.preventDefault();
         setStudioTool('color');
+        setStudioOpen(true);
+      } else if (e.key.toLowerCase() === 'm' && !focusMode) {
+        e.preventDefault();
+        setStudioTool('local');
         setStudioOpen(true);
       } else if (e.key.toLowerCase() === 'c') {
         e.preventDefault();
@@ -880,10 +906,25 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
+                  setStudioTool('local');
+                  setStudioOpen(true);
+                }}
+                aria-label="Art Around You — museums, galleries, workshops and local markets"
+                title="Art Around You (M)"
+                className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Near me</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setStudioTool('dailyart');
                   setStudioOpen(true);
                 }}
                 aria-label="Interactive Practice Tools Studio"
-                title="Practice Tools Studio (P) — Color Lab, 3D Inspector, Motion, Scale, Character, 250-Box & Brush Pad"
+                title="Practice Tools & Daily Art (P)"
                 className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
               >
                 <Wrench className="h-3.5 w-3.5" />
@@ -1357,12 +1398,13 @@ export default function App() {
         onClose={() => setSchoolOpen(false)}
       />
 
-      {/* Interactive Practice Studio — native tools inspired by Adobe Color, Sketchfab, Bodies in Motion, Vishopper, CDR, Drawabox & Ctrl+Paint */}
+      {/* Interactive Practice Studio — native tools inspired by DailyArt, OpenStreetMap, Adobe Color, Sketchfab, Bodies in Motion, Vishopper, CDR, Drawabox & Ctrl+Paint */}
       <PracticeStudioModal
         open={studioOpen}
         initialTool={studioTool}
         onApplyPalette={handleApplyStudioPalette}
         onSendCharacterToCard={handleSendCharacterToCard}
+        onSendDailyStudyToCard={handleSendDailyStudyToCard}
         onClose={() => setStudioOpen(false)}
       />
 
