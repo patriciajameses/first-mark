@@ -59,6 +59,10 @@ export function SavedDrawer({
 
   const logStats = useMemo(() => {
     const totalMinutes = logEntries.reduce((sum, entry) => sum + entry.minutes, 0);
+    const studyMinutes = logEntries
+      .filter((e) => (e.sessionKind ?? (e.intent === 'practice' ? 'study' : 'play')) === 'study')
+      .reduce((sum, e) => sum + e.minutes, 0);
+    const playMinutes = Math.max(0, totalMinutes - studyMinutes);
     const skillCounts: Record<string, number> = {};
     for (const entry of logEntries) {
       for (const skill of entry.skills) {
@@ -68,111 +72,121 @@ export function SavedDrawer({
     const topSkills = Object.entries(skillCounts)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 8);
-    return { totalMinutes, topSkills };
+    return { totalMinutes, studyMinutes, playMinutes, topSkills };
   }, [logEntries]);
 
   if (!open) return null;
 
   const doneCount = items.filter((i) => i.done).length;
+  const playPct =
+    logStats.totalMinutes > 0
+      ? Math.round((logStats.playMinutes / logStats.totalMinutes) * 100)
+      : 50;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
-        className="absolute inset-0 bg-black/25 backdrop-blur-[2px] transition-opacity"
+        className="absolute inset-0 bg-black/30 backdrop-blur-[1px] transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
       <aside
         role="dialog"
-        aria-label="Saved prompts, sketchbook log, and taste profile"
-        className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[var(--border)] bg-[var(--surface)] shadow-2xl overscroll-contain"
+        aria-label="Journal: saved prompts, sketchbook log, and preferences"
+        className="relative z-10 flex h-full w-full max-w-md flex-col overscroll-contain border-l border-[var(--border-strong)] bg-[var(--surface-elevated)]"
       >
-        <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
-          <div className="flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] p-1">
+        <div className="flex items-end justify-between border-b border-[var(--border)] px-6 pt-4">
+          <div className="flex items-center gap-5">
             <button
               type="button"
               onClick={() => setTab('saved')}
-              className={`cursor-pointer rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
+              className={`-mb-px cursor-pointer border-b-2 pb-3 text-[13px] transition-colors ${
                 tab === 'saved'
-                  ? 'bg-[var(--surface-elevated)] text-[var(--ink)] shadow-sm'
-                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                  ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                  : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)]'
               }`}
             >
-              Saved{items.length > 0 ? ` (${items.length})` : ''}
+              Saved
+              {items.length > 0 && (
+                <sup className="font-mono-meta ml-0.5 text-[11px] tabular-nums text-[var(--accent)]">
+                  {items.length}
+                </sup>
+              )}
             </button>
             <button
               type="button"
               onClick={() => setTab('log')}
-              className={`cursor-pointer rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
+              className={`-mb-px cursor-pointer border-b-2 pb-3 text-[13px] transition-colors ${
                 tab === 'log'
-                  ? 'bg-[var(--surface-elevated)] text-[var(--ink)] shadow-sm'
-                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                  ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                  : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)]'
               }`}
             >
-              Log{logEntries.length > 0 ? ` (${logEntries.length})` : ''}
+              Log
+              {logEntries.length > 0 && (
+                <sup className="font-mono-meta ml-0.5 text-[11px] tabular-nums text-[var(--accent)]">
+                  {logEntries.length}
+                </sup>
+              )}
             </button>
             <button
               type="button"
               onClick={() => setTab('taste')}
-              className={`cursor-pointer rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
+              className={`-mb-px cursor-pointer border-b-2 pb-3 text-[13px] transition-colors ${
                 tab === 'taste'
-                  ? 'bg-[var(--surface-elevated)] text-[var(--ink)] shadow-sm'
-                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                  ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                  : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)]'
               }`}
             >
-              Your taste
+              Preferences
             </button>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close drawer"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+            aria-label="Close journal"
+            className="mb-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5">
-          {tab === 'saved' && (
-            items.length === 0 ? (
+          {tab === 'saved' &&
+            (items.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
-                <p className="font-serif-display text-lg text-[var(--ink-secondary)]">
-                  Your shelf is quiet.
+                <p className="font-serif-display text-[20px] text-[var(--ink)]">
+                  No saved prompts yet.
                 </p>
-                <p className="mt-2 max-w-[260px] text-xs leading-relaxed text-[var(--ink-muted)]">
-                  Tap Save on any prompt that sparks curiosity — we’ll also learn your favorite vibes and styles from what you keep.
+                <p className="mt-2 max-w-[30ch] text-pretty text-[13px] leading-[1.55] text-[var(--ink-muted)]">
+                  Save a prompt from the studio to keep it here and see more like it.
                 </p>
               </div>
             ) : (
               <>
-                <p className="mb-4 text-xs text-[var(--ink-muted)]">
-                  {items.length} saved · {doneCount} made
+                <p className="mb-3 text-[12px] tabular-nums text-[var(--ink-muted)]">
+                  {items.length} saved, {doneCount} made
                 </p>
-                <ul className="space-y-4">
+                <ul className="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
                   {items.map((item) => (
                     <li
                       key={item.prompt.id}
-                      className={`rounded-2xl border p-4 transition-colors ${
-                        item.done
-                          ? 'border-[var(--border)] bg-[var(--bg)]/50 opacity-75'
-                          : 'border-[var(--border)] bg-[var(--surface-elevated)]'
-                      }`}
+                      className={`py-4 transition-opacity ${item.done ? 'opacity-65' : ''}`}
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-                          {INTENT_META[item.prompt.intent].cardLabel} ·{' '}
-                          {TIME_META[item.prompt.time].shortLabel} · {item.prompt.vibe}
+                        <span className="text-[12px] text-[var(--ink-muted)]">
+                          {INTENT_META[item.prompt.intent].cardLabel}, {TIME_META[item.prompt.time].shortLabel},{' '}
+                          {item.prompt.vibe}
                         </span>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => onToggleDone(item.prompt.id)}
                             title={item.done ? 'Mark as unfinished' : 'Mark as made'}
-                            className={`flex h-7 cursor-pointer items-center gap-1 rounded-full px-2 text-[11px] transition-colors ${
+                            className={`flex cursor-pointer items-center gap-1 border-b pb-0.5 text-[12px] transition-colors ${
                               item.done
-                                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                                : 'text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]'
+                                ? 'border-[var(--accent)] text-[var(--accent)]'
+                                : 'border-transparent text-[var(--ink-muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
                             }`}
                           >
                             <Check className="h-3 w-3" />
@@ -181,8 +195,8 @@ export function SavedDrawer({
                           <button
                             type="button"
                             onClick={() => onRemove(item.prompt.id)}
-                            title="Remove saved prompt"
-                            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)]"
+                            aria-label="Remove saved prompt"
+                            className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-[2px] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -190,7 +204,7 @@ export function SavedDrawer({
                       </div>
 
                       <p
-                        className={`font-serif-display mt-2 text-[17px] leading-snug text-[var(--ink)] ${
+                        className={`font-serif-display mt-1.5 text-[17px] leading-[1.35] text-[var(--ink)] ${
                           item.done ? 'line-through decoration-[var(--ink-muted)]/60' : ''
                         }`}
                       >
@@ -198,11 +212,11 @@ export function SavedDrawer({
                       </p>
 
                       <div className="mt-3 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1">
                           {item.prompt.palette.colors.map((hex) => (
                             <span
                               key={hex}
-                              className="h-3.5 w-3.5 rounded-full border border-[var(--border-strong)]"
+                              className="h-3.5 w-5 rounded-[1px] border border-[var(--border-strong)]"
                               style={{ backgroundColor: hex }}
                               title={hex}
                             />
@@ -214,7 +228,7 @@ export function SavedDrawer({
                             onLoadPrompt(item.prompt);
                             onClose();
                           }}
-                          className="flex cursor-pointer items-center gap-1 text-xs text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]"
+                          className="flex cursor-pointer items-center gap-1 border-b border-transparent pb-0.5 text-[12px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                         >
                           <span>Open</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -225,54 +239,79 @@ export function SavedDrawer({
                         type="text"
                         value={item.note}
                         onChange={(e) => onUpdateNote(item.prompt.id, e.target.value)}
-                        placeholder="Add a tiny note or sketchbook page…"
-                        className="mt-3 w-full rounded-lg border border-transparent bg-[var(--bg)]/70 px-3 py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 sm:text-xs"
+                        placeholder="Add a note or sketchbook page…"
+                        className="mt-3 w-full border-b border-[var(--border)] bg-transparent px-0.5 py-1 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[12px]"
                       />
                     </li>
                   ))}
                 </ul>
               </>
-            )
-          )}
+            ))}
 
           {tab === 'log' && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif-display text-xl text-[var(--ink)]">
-                  My Sketchbook Log
+                <h2 className="font-serif-display text-[22px] text-[var(--ink)]">
+                  Sketchbook log
                 </h2>
-                <p className="mt-1 text-[13px] leading-relaxed text-[var(--ink-secondary)]">
-                  No likes or follower counts — just private proof that you’re practicing and growing.
+                <p className="mt-1 text-[13px] leading-[1.5] text-[var(--ink-secondary)]">
+                  Private log stored in this browser.
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 text-center">
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] py-3">
-                  <span className="font-mono-meta block text-lg tabular-nums text-[var(--ink)]">
+              <div className="grid grid-cols-2 divide-x divide-[var(--border)] border border-[var(--border)] text-center">
+                <div className="py-3">
+                  <span className="font-mono-meta block text-[18px] font-medium tabular-nums text-[var(--ink)]">
                     {logEntries.length}
                   </span>
-                  <span className="text-[11px] text-[var(--ink-muted)]">
+                  <span className="text-[12px] text-[var(--ink-muted)]">
                     {logEntries.length === 1 ? 'Session' : 'Sessions'}
                   </span>
                 </div>
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] py-3">
-                  <span className="font-mono-meta block text-lg tabular-nums text-[var(--ink)]">
+                <div className="py-3">
+                  <span className="font-mono-meta block text-[18px] font-medium tabular-nums text-[var(--ink)]">
                     {logStats.totalMinutes}m
                   </span>
-                  <span className="text-[11px] text-[var(--ink-muted)]">Practiced</span>
+                  <span className="text-[12px] text-[var(--ink-muted)]">Logged</span>
                 </div>
               </div>
 
+              {/* 50% Rule Balance Strip (from Drawabox research) */}
+              {logStats.totalMinutes > 0 && (
+                <div className="border-t border-b border-[var(--border)] py-3.5">
+                  <div className="flex items-center justify-between text-[12px] text-[var(--ink-secondary)]">
+                    <span className="font-medium text-[var(--ink)]">50% rule balance</span>
+                    <span className="font-mono-meta tabular-nums text-[var(--ink-muted)]">
+                      {100 - playPct}% study / {playPct}% play
+                    </span>
+                  </div>
+                  <div className="mt-2 flex h-2 w-full overflow-hidden rounded-[1px] bg-[var(--bg-subtle)]">
+                    <div
+                      className="bg-[var(--ink)] transition-[width]"
+                      style={{ width: `${100 - playPct}%` }}
+                    />
+                    <div
+                      className="bg-[var(--accent)] transition-[width]"
+                      style={{ width: `${playPct}%` }}
+                    />
+                  </div>
+                  <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[var(--ink-muted)]">
+                    <span>Study {logStats.studyMinutes}m</span>
+                    <span>Play {logStats.playMinutes}m</span>
+                  </div>
+                </div>
+              )}
+
               {logStats.topSkills.length > 0 && (
                 <div>
-                  <span className="font-mono-meta block text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
-                    Skills you’ve practiced
+                  <span className="block text-[12px] font-medium text-[var(--ink-muted)]">
+                    Topics practiced
                   </span>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  <div className="mt-2 flex flex-wrap gap-1.5">
                     {logStats.topSkills.map(([skill, count]) => (
                       <span
                         key={skill}
-                        className="rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-1 text-[11.5px] text-[var(--ink)]"
+                        className="rounded-[2px] border border-[var(--border)] px-2.5 py-0.5 text-[12px] text-[var(--ink)]"
                       >
                         {skill}{' '}
                         <span className="font-mono-meta text-[11px] tabular-nums text-[var(--accent)]">
@@ -285,61 +324,63 @@ export function SavedDrawer({
               )}
 
               {logEntries.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[var(--border-strong)] px-5 py-8 text-center">
-                  <p className="font-serif-display text-base text-[var(--ink-secondary)]">
+                <div className="border border-dashed border-[var(--border-strong)] px-5 py-8 text-center">
+                  <p className="font-serif-display text-[17px] text-[var(--ink)]">
                     No sessions logged yet.
                   </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)]">
-                    When your timer ends — or whenever you tap <strong className="font-medium text-[var(--ink)]">Done</strong> — record what you practiced here.
+                  <p className="mt-1.5 text-[12px] leading-[1.5] text-[var(--ink-muted)]">
+                    Log a sketch when the timer finishes, or tap Done early.
                   </p>
                 </div>
               ) : (
-                <ul className="space-y-3">
-                  {logEntries.map((entry) => (
-                    <li
-                      key={entry.id}
-                      className="rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-                          {formatLogDate(entry.completedAt)} · {entry.minutes}m ·{' '}
-                          {INTENT_META[entry.intent].cardLabel}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => onRemoveLogEntry(entry.id)}
-                          aria-label="Delete log entry"
-                          title="Delete entry"
-                          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)]"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      </div>
-
-                      <p className="font-serif-display mt-1.5 text-[16px] leading-snug text-[var(--ink)]">
-                        {entry.sentence}
-                      </p>
-
-                      {entry.skills.length > 0 && (
-                        <div className="mt-2.5 flex flex-wrap gap-1.5">
-                          {entry.skills.map((skill) => (
-                            <span
-                              key={skill}
-                              className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent)]"
-                            >
-                              {skill}
+                <ul className="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
+                  {logEntries.map((entry) => {
+                    const kind =
+                      entry.sessionKind ?? (entry.intent === 'practice' ? 'study' : 'play');
+                    return (
+                      <li key={entry.id} className="py-3.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-[12px] text-[var(--ink-muted)] tabular-nums">
+                            {formatLogDate(entry.completedAt)}, {entry.minutes}m,{' '}
+                            <span className={kind === 'play' ? 'text-[var(--accent)]' : 'text-[var(--ink-secondary)]'}>
+                              {kind === 'play' ? 'Play' : 'Study'}
                             </span>
-                          ))}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onRemoveLogEntry(entry.id)}
+                            aria-label="Delete log entry"
+                            className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-[2px] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
                         </div>
-                      )}
 
-                      {entry.note && (
-                        <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                          “{entry.note}”
+                        <p className="font-serif-display mt-1 text-[16px] leading-[1.35] text-[var(--ink)]">
+                          {entry.sentence}
                         </p>
-                      )}
-                    </li>
-                  ))}
+
+                        {entry.skills.length > 0 && (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {entry.skills.map((skill) => (
+                              <span
+                                key={skill}
+                                className="rounded-[2px] bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent)]"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {entry.note && (
+                          <p className="mt-2 text-[12px] leading-[1.5] text-[var(--ink-secondary)]">
+                            “{entry.note}”
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
@@ -348,51 +389,51 @@ export function SavedDrawer({
           {tab === 'taste' && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif-display text-xl text-[var(--ink)]">
-                  Your taste profile
+                <h2 className="font-serif-display text-[22px] text-[var(--ink)]">
+                  Prompt preferences
                 </h2>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-secondary)]">
-                  Every tap on Save or Not my vibe teaches this tool privately in your browser.
+                <p className="mt-1 text-[13px] leading-[1.5] text-[var(--ink-secondary)]">
+                  Saved privately in this browser from what you keep or skip.
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 text-center">
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] py-3">
-                  <span className="font-mono-meta block text-lg tabular-nums text-[var(--ink)]">
+              <div className="grid grid-cols-3 divide-x divide-[var(--border)] border border-[var(--border)] text-center">
+                <div className="py-3">
+                  <span className="font-mono-meta block text-[18px] font-medium tabular-nums text-[var(--ink)]">
                     {taste.likedCount}
                   </span>
-                  <span className="text-[11px] text-[var(--ink-muted)]">Saved</span>
+                  <span className="text-[12px] text-[var(--ink-muted)]">Saved</span>
                 </div>
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] py-3">
-                  <span className="font-mono-meta block text-lg tabular-nums text-[var(--ink)]">
+                <div className="py-3">
+                  <span className="font-mono-meta block text-[18px] font-medium tabular-nums text-[var(--ink)]">
                     {logEntries.length}
                   </span>
-                  <span className="text-[11px] text-[var(--ink-muted)]">Logged</span>
+                  <span className="text-[12px] text-[var(--ink-muted)]">Logged</span>
                 </div>
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] py-3">
-                  <span className="font-mono-meta block text-lg tabular-nums text-[var(--ink)]">
+                <div className="py-3">
+                  <span className="font-mono-meta block text-[18px] font-medium tabular-nums text-[var(--ink)]">
                     {taste.skippedVibes.length + taste.skippedStyles.length}
                   </span>
-                  <span className="text-[11px] text-[var(--ink-muted)]">Hidden</span>
+                  <span className="text-[12px] text-[var(--ink-muted)]">Hidden</span>
                 </div>
               </div>
 
               <div>
-                <span className="font-mono-meta block text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
-                  Vibes · tap to boost or hide
+                <span className="block text-[12px] font-medium text-[var(--ink-muted)]">
+                  Styles to favor or hide
                 </span>
-                <ul className="mt-3 space-y-2">
+                <ul className="mt-2 divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
                   {ALL_VIBES.map((vibe) => {
                     const score = taste.likedVibes[vibe] ?? 0;
                     const isSkipped = taste.skippedVibes.includes(vibe);
                     return (
                       <li
                         key={vibe}
-                        className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] px-3.5 py-2.5"
+                        className="flex items-center justify-between py-2.5"
                       >
                         <div className="flex items-center gap-2">
                           <span
-                            className={`text-[13.5px] ${
+                            className={`text-[13px] ${
                               isSkipped
                                 ? 'text-[var(--ink-muted)] line-through'
                                 : 'text-[var(--ink)]'
@@ -401,7 +442,7 @@ export function SavedDrawer({
                             {vibe}
                           </span>
                           {score > 0 && !isSkipped && (
-                            <span className="font-mono-meta rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--accent)]">
+                            <span className="font-mono-meta rounded-[2px] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] tabular-nums text-[var(--accent)]">
                               +{score}
                             </span>
                           )}
@@ -411,7 +452,7 @@ export function SavedDrawer({
                             type="button"
                             onClick={() => onToggleVibeLike(vibe)}
                             title={score > 0 ? `Remove boost for ${vibe}` : `Show more ${vibe}`}
-                            className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors ${
+                            className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-[3px] transition-colors ${
                               score > 0 && !isSkipped
                                 ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                                 : 'text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]'
@@ -426,7 +467,7 @@ export function SavedDrawer({
                             type="button"
                             onClick={() => onToggleVibeSkip(vibe)}
                             title={isSkipped ? `Show ${vibe} again` : `Hide ${vibe} prompts`}
-                            className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors ${
+                            className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-[3px] transition-colors ${
                               isSkipped
                                 ? 'bg-[var(--ink)] text-[var(--bg)]'
                                 : 'text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]'
@@ -443,16 +484,16 @@ export function SavedDrawer({
 
               {taste.skippedStyles.length > 0 && (
                 <div>
-                  <span className="font-mono-meta block text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
-                    Hidden style directions · tap to restore
+                  <span className="block text-[12px] font-medium text-[var(--ink-muted)]">
+                    Hidden style directions (click to restore)
                   </span>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  <div className="mt-2 flex flex-wrap gap-1.5">
                     {taste.skippedStyles.map((style) => (
                       <button
                         key={style}
                         type="button"
                         onClick={() => onRestoreSkippedStyle(style)}
-                        className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1 text-[11px] text-[var(--ink-secondary)] line-through hover:border-[var(--accent)] hover:text-[var(--accent)] hover:no-underline"
+                        className="cursor-pointer rounded-[2px] border border-[var(--border)] px-2.5 py-1 text-[12px] text-[var(--ink-secondary)] line-through hover:border-[var(--accent)] hover:text-[var(--accent)] hover:no-underline"
                       >
                         {style}
                       </button>
@@ -469,10 +510,10 @@ export function SavedDrawer({
                 <button
                   type="button"
                   onClick={onResetTaste}
-                  className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] px-4 py-2.5 text-xs text-[var(--ink-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                  className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[3px] border border-[var(--border-strong)] px-4 py-2 text-[12px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Reset taste profile</span>
+                  <span>Reset preferences</span>
                 </button>
               )}
             </div>

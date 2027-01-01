@@ -305,7 +305,7 @@ export function ColorLabTool({ onApplyPalette }: ColorLabToolProps) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4">
           <div className="flex items-center justify-between">
-            <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+            <span className="text-[12px] font-medium text-[var(--ink-muted)]">
               Base color wheel sliders
             </span>
             <button
@@ -390,13 +390,13 @@ export function ColorLabTool({ onApplyPalette }: ColorLabToolProps) {
         {/* Contrast Checker + Color Blindness Simulator */}
         <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-              WCAG Contrast Checker
+            <span className="text-[12px] font-medium text-[var(--ink-muted)]">
+              WCAG contrast check
             </span>
             <span className="font-mono-meta text-[13px] font-medium tabular-nums text-[var(--ink)]">
               {ratio.toFixed(2)}:1 ·{' '}
-              <span className={aaPass ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--accent)]'}>
-                {aaaPass ? 'AAA' : aaPass ? 'AA Pass' : 'Low'}
+              <span className={aaPass ? 'text-sage-ink font-medium' : 'text-[var(--cedar)] font-medium'}>
+                {aaaPass ? 'AAA' : aaPass ? 'AA' : 'Low'}
               </span>
             </span>
           </div>
@@ -441,7 +441,7 @@ export function ColorLabTool({ onApplyPalette }: ColorLabToolProps) {
           </div>
 
           <div className="border-t border-[var(--border)] pt-3">
-            <span className="font-mono-meta mb-2 flex items-center gap-1.5 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+            <span className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-muted)]">
               <Eye className="h-3 w-3" />
               Color vision &amp; value preview
             </span>

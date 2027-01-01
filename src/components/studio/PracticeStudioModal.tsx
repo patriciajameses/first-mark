@@ -1,4 +1,4 @@
-import { Wrench, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ColorPalette } from '../../types';
 import { ArtAroundYouTool } from './ArtAroundYouTool';
@@ -70,107 +70,103 @@ export function PracticeStudioModal({
     <div
       className={
         asPage
-          ? 'relative mx-auto flex w-full max-w-5xl flex-1 flex-col px-6 py-7 sm:py-10'
-          : 'relative z-10 flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-2xl'
+          ? 'relative mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 py-7 sm:px-6 sm:py-10'
+          : 'folio-sheet relative z-10 flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden'
       }
     >
-        {/* Header */}
-        <div
-          className={`flex items-start justify-between gap-4 border-b border-[var(--border)] ${
-            asPage ? 'pb-5' : 'px-6 py-5 sm:px-8'
-          }`}
-        >
-          <div>
-            <span className="font-mono-meta inline-flex items-center gap-1.5 text-[11px] tracking-[0.14em] text-[var(--accent)] uppercase">
-              <Wrench className="h-3.5 w-3.5" />
-              DIY Art School · Studio
-            </span>
-            {asPage ? (
-              <h1 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)] sm:text-[32px]">
-                Interactive Practice Studio
-              </h1>
-            ) : (
-              <h2 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)] sm:text-[28px]">
-                Interactive Practice Studio
-              </h2>
-            )}
-          </div>
-          {!asPage && (
+      {/* Header */}
+      <div
+        className={`flex items-start justify-between gap-4 ${
+          asPage ? 'pb-4' : 'px-6 py-5 sm:px-8'
+        }`}
+      >
+        <div>
+          {asPage ? (
+            <h1 className="font-serif-display text-balance text-[28px] leading-[1.2] text-[var(--ink)] sm:text-[34px]">
+              Practice studio
+            </h1>
+          ) : (
+            <h2 className="font-serif-display text-balance text-[24px] leading-[1.2] text-[var(--ink)] sm:text-[28px]">
+              Practice studio
+            </h2>
+          )}
+        </div>
+        {!asPage && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close practice studio"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[3px] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      {/* Underlined studio shelf navigation (no pill capsule) */}
+      <div
+        className={`no-scrollbar overflow-x-auto border-b border-[var(--border)] ${
+          asPage ? 'pb-0' : 'px-6 sm:px-8'
+        }`}
+      >
+      <div className="inline-flex items-center gap-x-4 sm:flex sm:flex-wrap sm:gap-x-5 sm:gap-y-1">
+          {TOOL_TABS.map((t) => (
             <button
+              key={t.id}
               type="button"
-              onClick={onClose}
-              aria-label="Close practice studio"
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+              onClick={() => setActiveTool(t.id)}
+              className={`-mb-px shrink-0 cursor-pointer whitespace-nowrap border-b-2 pb-3 text-[12.5px] transition-colors focus-visible:outline-offset-[-2px] sm:pb-2.5 ${
+                activeTool === t.id
+                  ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                  : 'border-transparent text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
+              }`}
             >
-              <X className="h-4 w-4" />
+              {t.label}
             </button>
-          )}
-        </div>
-
-        {/* Tool Tabs */}
-        <div
-          className={`subtle-scroll overflow-x-auto border-b border-[var(--border)] ${
-            asPage ? 'py-3.5' : 'px-6 py-3 sm:px-8'
-          }`}
-        >
-          <div className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] p-1">
-            {TOOL_TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setActiveTool(t.id)}
-                className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
-                  activeTool === t.id
-                    ? 'bg-[var(--surface-elevated)] text-[var(--ink)] shadow-sm'
-                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Active Tool Workspace */}
-        <div
-          className={
-            asPage
-              ? 'flex-1 py-7'
-              : 'subtle-scroll flex-1 overflow-y-auto overscroll-contain px-6 py-6 sm:px-8'
-          }
-        >
-          {activeTool === 'dailyart' && (
-            <DailyArtTool
-              onSendStudyToCard={(promptText, constraint, palette, title) => {
-                onSendDailyStudyToCard(promptText, constraint, palette, title);
-                onClose();
-              }}
-            />
-          )}
-          {activeTool === 'local' && <ArtAroundYouTool />}
-          {activeTool === 'color' && (
-            <ColorLabTool
-              onApplyPalette={(pal) => {
-                onApplyPalette(pal);
-                onClose();
-              }}
-            />
-          )}
-          {activeTool === 'viewer3d' && <FormViewer3DTool />}
-          {activeTool === 'motion' && <MotionSequenceTool />}
-          {activeTool === 'scale' && <ScaleComposerTool />}
-          {activeTool === 'character' && (
-            <CharacterLabTool
-              onSendToCard={(promptText, constraint) => {
-                onSendCharacterToCard(promptText, constraint);
-                onClose();
-              }}
-            />
-          )}
-          {activeTool === 'drawabox' && <DrawaboxStudioTool />}
-          {activeTool === 'brush' && <BrushPadTool />}
+          ))}
         </div>
       </div>
+
+      {/* Active Tool Workspace */}
+      <div
+        className={
+          asPage
+            ? 'flex-1 py-7'
+            : 'subtle-scroll flex-1 overflow-y-auto overscroll-contain px-6 py-6 sm:px-8'
+        }
+      >
+        {activeTool === 'dailyart' && (
+          <DailyArtTool
+            onSendStudyToCard={(promptText, constraint, palette, title) => {
+              onSendDailyStudyToCard(promptText, constraint, palette, title);
+              onClose();
+            }}
+          />
+        )}
+        {activeTool === 'local' && <ArtAroundYouTool />}
+        {activeTool === 'color' && (
+          <ColorLabTool
+            onApplyPalette={(pal) => {
+              onApplyPalette(pal);
+              onClose();
+            }}
+          />
+        )}
+        {activeTool === 'viewer3d' && <FormViewer3DTool />}
+        {activeTool === 'motion' && <MotionSequenceTool />}
+        {activeTool === 'scale' && <ScaleComposerTool />}
+        {activeTool === 'character' && (
+          <CharacterLabTool
+            onSendToCard={(promptText, constraint) => {
+              onSendCharacterToCard(promptText, constraint);
+              onClose();
+            }}
+          />
+        )}
+        {activeTool === 'drawabox' && <DrawaboxStudioTool />}
+        {activeTool === 'brush' && <BrushPadTool />}
+      </div>
+    </div>
   );
 
   if (asPage) return inner;
@@ -179,10 +175,10 @@ export function PracticeStudioModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
       role="dialog"
-      aria-label="DIY Art School Practice Tools Studio"
+      aria-label="DIY Art School Practice Studio"
     >
       <div
-        className="absolute inset-0 bg-black/30 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-black/30 backdrop-blur-[1px]"
         onClick={onClose}
         aria-hidden="true"
       />

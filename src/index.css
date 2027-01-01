@@ -18,48 +18,52 @@
   --color-sage-soft: var(--sage-soft);
   --color-sage-ink: var(--sage-ink);
   --color-sage-border: var(--sage-border);
+  --color-cedar: var(--cedar);
 }
 
+/* Sumi & Kozo — Japanese stationery & woodblock studio palette */
 :root {
   color-scheme: light;
-  --bg: #f7f4ee;
-  --bg-subtle: #eee9e0;
-  --surface: #fbf9f5;
-  --surface-elevated: #ffffff;
-  --ink: #1f1d1a;
-  --ink-secondary: #5e5951;
-  --ink-muted: #8b8479;
-  --border: rgba(31, 29, 26, 0.1);
-  --border-strong: rgba(31, 29, 26, 0.2);
-  --accent: #c86d51;
-  --accent-soft: rgba(200, 109, 81, 0.12);
-  --accent-ink: #fbf9f5;
-  --sage: #4b7c68;
-  --sage-soft: rgba(90, 139, 120, 0.14);
-  --sage-ink: #3d6d5b;
-  --sage-border: rgba(90, 139, 120, 0.35);
-  --shadow-card: 0 24px 60px -30px rgba(31, 29, 26, 0.14), 0 2px 10px -4px rgba(31, 29, 26, 0.05);
+  --bg: #eaece7;
+  --bg-subtle: #dde0d9;
+  --surface: #f1f3ee;
+  --surface-elevated: #f5f6f2;
+  --ink: #1c211e;
+  --ink-secondary: #3f4742;
+  --ink-muted: #4e5550;
+  --border: rgba(28, 33, 30, 0.14);
+  --border-strong: rgba(28, 33, 30, 0.28);
+  --accent: #1e4d3e;
+  --accent-soft: rgba(30, 77, 62, 0.09);
+  --accent-ink: #f5f6f2;
+  --sage: #1e4d3e;
+  --sage-soft: rgba(30, 77, 62, 0.09);
+  --sage-ink: #173c30;
+  --sage-border: rgba(30, 77, 62, 0.3);
+  --cedar: #6e5d4f;
+  --shadow-card: 0 1px 0 rgba(28, 33, 30, 0.07);
 }
 
 [data-theme='night'] {
   color-scheme: dark;
-  --bg: #171614;
-  --bg-subtle: #201e1b;
-  --surface: #1e1c19;
-  --surface-elevated: #252320;
-  --ink: #efeae1;
-  --ink-secondary: #c0b8ac;
-  --ink-muted: #9b9387;
-  --border: rgba(239, 234, 225, 0.12);
-  --border-strong: rgba(239, 234, 225, 0.24);
-  --accent: #df8a6d;
-  --accent-soft: rgba(223, 138, 109, 0.17);
-  --accent-ink: #171614;
-  --sage: #5a8b78;
-  --sage-soft: rgba(150, 204, 181, 0.14);
-  --sage-ink: #96ccb5;
-  --sage-border: rgba(150, 204, 181, 0.35);
-  --shadow-card: 0 28px 70px -28px rgba(0, 0, 0, 0.6), 0 2px 12px -4px rgba(0, 0, 0, 0.3);
+  --bg: #121714;
+  --bg-subtle: #1a211d;
+  --surface: #1b221e;
+  --surface-elevated: #212a24;
+  --ink: #e7ece8;
+  --ink-secondary: #c2cbc4;
+  --ink-muted: #a3afa7;
+  --border: rgba(231, 236, 232, 0.14);
+  --border-strong: rgba(231, 236, 232, 0.28);
+  --accent: #7cb89e;
+  --accent-soft: rgba(124, 184, 158, 0.14);
+  --accent-ink: #121714;
+  --sage: #7cb89e;
+  --sage-soft: rgba(124, 184, 158, 0.14);
+  --sage-ink: #9fd0ba;
+  --sage-border: rgba(124, 184, 158, 0.32);
+  --cedar: #c4b19c;
+  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 
 @layer base {
@@ -67,10 +71,10 @@
   body {
     background-color: var(--bg);
     color: var(--ink);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Zen Kaku Gothic New', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 0.35s ease, color 0.35s ease;
+    transition: background-color 0.28s ease, color 0.28s ease;
     min-height: 100%;
   }
 
@@ -93,6 +97,11 @@
     color: var(--ink);
   }
 
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: from-font;
+  }
+
   ::selection {
     background-color: var(--accent-soft);
     color: var(--ink);
@@ -104,64 +113,132 @@
   top: -100%;
   left: 1rem;
   z-index: 100;
-  border-radius: 999px;
-  background-color: var(--ink);
-  color: var(--surface-elevated);
+  border-radius: 2px;
+  background-color: var(--accent);
+  color: var(--accent-ink);
   padding: 0.625rem 1.125rem;
   font-size: 0.8125rem;
   font-weight: 500;
-  box-shadow: var(--shadow-card);
   text-decoration: none;
 }
 
 .skip-link:focus-visible {
   top: 1rem;
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
-/* Subtle paper grain overlay — feels tactile like sketchbook paper */
+/* Faint horizontal laid-kozo fiber lines (subtle, never dot-grid) */
 .paper-grain::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.035;
-  background-image: radial-gradient(var(--ink) 0.5px, transparent 0.5px);
-  background-size: 4px 4px;
+  opacity: 0.45;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 11px,
+    rgba(28, 33, 30, 0.018) 11px,
+    rgba(28, 33, 30, 0.018) 12px
+  );
+}
+
+[data-theme='night'] .paper-grain::before {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 11px,
+    rgba(231, 236, 232, 0.022) 11px,
+    rgba(231, 236, 232, 0.022) 12px
+  );
 }
 
 .font-serif-display {
-  font-family: 'Fraunces', Georgia, Cambria, serif;
-  font-optical-sizing: auto;
+  font-family: 'Shippori Mincho', Georgia, Cambria, serif;
 }
 
 .font-mono-meta {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-@keyframes prompt-reveal {
+/* Tactile cut-paper folio sheet */
+.folio-sheet {
+  position: relative;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-elevated);
+  box-shadow: var(--shadow-card);
+}
+
+/* 4 hairline print registration crop-marks (reserved for hero studio surfaces) */
+.reg-marks::before,
+.reg-marks::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: -6px;
+  background:
+    linear-gradient(var(--border-strong), var(--border-strong)) top left / 9px 1px no-repeat,
+    linear-gradient(var(--border-strong), var(--border-strong)) top left / 1px 9px no-repeat,
+    linear-gradient(var(--border-strong), var(--border-strong)) top right / 9px 1px no-repeat,
+    linear-gradient(var(--border-strong), var(--border-strong)) top right / 1px 9px no-repeat,
+    linear-gradient(var(--border-strong), var(--border-strong)) bottom left / 9px 1px no-repeat,
+    linear-gradient(var(--border-strong), var(--border-strong)) bottom left / 1px 9px no-repeat,
+    linear-gradient(var(--border-strong), var(--border-strong)) bottom right / 9px 1px no-repeat,
+    linear-gradient(var(--border-strong), var(--border-strong)) bottom right / 1px 9px no-repeat;
+}
+
+.reg-marks::after {
+  display: none;
+}
+
+/* Graduated drafting-table ruler track for studio timers */
+.ruler-track {
+  position: relative;
+  height: 10px;
+  border-bottom: 1px solid var(--border-strong);
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--border-strong) 0px,
+      var(--border-strong) 1px,
+      transparent 1px,
+      transparent 20%
+    ),
+    repeating-linear-gradient(
+      to right,
+      var(--border) 0px,
+      var(--border) 1px,
+      transparent 1px,
+      transparent 4%
+    );
+  background-size: 100% 10px, 100% 5px;
+  background-position: bottom left, bottom left;
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* Signature single motion: Plate Settle (no blur, firm print deceleration) */
+@keyframes plate-settle {
   from {
     opacity: 0;
-    transform: translateY(10px);
-    filter: blur(2px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
 .animate-prompt-reveal {
-  animation: prompt-reveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: plate-settle 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translate(-50%, 10px);
+    transform: translate(-50%, 6px);
   }
   to {
     opacity: 1;
@@ -170,24 +247,31 @@
 }
 
 .animate-toast-in {
-  animation: toast-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: toast-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* Subtle horizontal scrollbar matching paper/night theme */
+/* Subtle horizontal scrollbar matching kozo/night theme */
 .subtle-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
 .subtle-scroll::-webkit-scrollbar {
-  height: 5px;
-  width: 5px;
+  height: 4px;
+  width: 4px;
 }
 .subtle-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 .subtle-scroll::-webkit-scrollbar-thumb {
   background-color: var(--border-strong);
-  border-radius: 999px;
+  border-radius: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

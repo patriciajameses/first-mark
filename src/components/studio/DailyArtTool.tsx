@@ -61,6 +61,7 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
   }, [notes]);
 
   const art: DailyArtwork = DAILY_ARTWORKS[index % DAILY_ARTWORKS.length];
+  const plateNum = String((index % DAILY_ARTWORKS.length) + 1).padStart(2, '0');
 
   // Fetch genuine public-domain artwork thumbnail via Wikipedia API (origin=* enables clean CORS)
   useEffect(() => {
@@ -134,40 +135,40 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Top toggle strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] p-1">
+    <div className="space-y-6">
+      {/* Underlined top switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+        <div className="flex items-center gap-5">
           <button
             type="button"
             onClick={() => setView('today')}
-            className={`cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium ${
+            className={`cursor-pointer border-b pb-0.5 text-[13px] transition-colors ${
               view === 'today'
-                ? 'bg-[var(--surface-elevated)] text-[var(--ink)] shadow-sm'
-                : 'text-[var(--ink-secondary)]'
+                ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)]'
             }`}
           >
-            {isToday ? 'Today’s masterpiece' : 'Featured work'}
+            {isToday ? 'Today’s plate' : 'Featured plate'}
           </button>
           <button
             type="button"
             onClick={() => setView('archive')}
-            className={`cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium ${
+            className={`cursor-pointer border-b pb-0.5 text-[13px] tabular-nums transition-colors ${
               view === 'archive'
-                ? 'bg-[var(--surface-elevated)] text-[var(--ink)] shadow-sm'
-                : 'text-[var(--ink-secondary)]'
+                ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)]'
             }`}
           >
             Archive ({DAILY_ARTWORKS.length})
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-3 text-[12px]">
           {!isToday && view === 'today' && (
             <button
               type="button"
               onClick={() => setIndex(todayIdx)}
-              className="cursor-pointer rounded-full border border-[var(--border)] px-3 py-1 text-[11.5px] text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+              className="cursor-pointer border-b border-transparent pb-0.5 text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
             >
               Back to today
             </button>
@@ -175,22 +176,22 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
           <button
             type="button"
             onClick={handleShuffle}
-            className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-1 text-[11.5px] font-medium text-[var(--ink)] hover:border-[var(--accent)]"
+            className="flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-1.5 font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             <RefreshCw className="h-3 w-3" />
-            Shuffle work
+            Shuffle plate
           </button>
         </div>
       </div>
 
       {view === 'today' ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(280px,380px)_1fr]">
-          {/* Artwork framed intact on a calm gallery mat + tap-to-zoom lightbox */}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(280px,400px)_1fr]">
+          {/* Museum plate mat with registration marks */}
           <div className="space-y-3">
-            <div className="group relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)] p-4 sm:p-5">
+            <div className="reg-marks group relative flex min-h-[260px] items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-4 sm:p-6">
               {(apiLoading || (imageUrl && !imgLoaded)) && (
-                <div className="absolute inset-4 flex animate-pulse flex-col items-center justify-center rounded-lg bg-[var(--border)]/50 text-center sm:inset-5">
-                  <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+                <div className="absolute inset-5 flex animate-pulse flex-col items-center justify-center bg-[var(--border)]/40 text-center">
+                  <span className="text-[12px] text-[var(--ink-muted)]">
                     Loading plate…
                   </span>
                 </div>
@@ -200,8 +201,8 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
                   ref={zoomTriggerRef}
                   type="button"
                   onClick={() => setLightboxOpen(true)}
-                  aria-label={`Zoom into ${art.title}`}
-                  className={`relative flex w-full cursor-zoom-in items-center justify-center rounded-[4px] transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-subtle)] ${
+                  aria-label={`Inspect ${art.title} fullscreen`}
+                  className={`relative flex w-full cursor-zoom-in items-center justify-center transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-subtle)] ${
                     imgLoaded ? 'opacity-100' : 'opacity-0'
                   }`}
                 >
@@ -213,99 +214,127 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
                       setImageUrl(null);
                       setImgLoaded(false);
                     }}
-                    className="max-h-[420px] w-auto max-w-full rounded-[3px] border border-[var(--border)] object-contain shadow-[0_12px_32px_-12px_rgba(0,0,0,0.32)]"
+                    className="max-h-[420px] w-auto max-w-full rounded-[2px] border border-[var(--border)] object-contain shadow-[0_8px_24px_-12px_rgba(0,0,0,0.3)]"
                   />
-                  <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white opacity-90 backdrop-blur-sm transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
-                    <Maximize2 className="h-3 w-3" />
-                    Zoom
-                  </span>
                 </button>
               ) : !apiLoading ? (
                 <div
-                  className="flex aspect-[4/3] w-full flex-col justify-between rounded-lg p-5 text-white"
+                  className="flex aspect-[4/3] w-full flex-col justify-between p-5 text-white"
                   style={{
                     background: `linear-gradient(155deg, ${art.palette.colors[0]} 0%, ${art.palette.colors[2]} 70%, ${art.palette.colors[1]} 135%)`,
                   }}
                 >
-                  <span className="font-mono-meta text-[11px] tracking-[0.14em] uppercase opacity-80">
-                    {art.movement}
-                  </span>
+                  <span className="text-[12px] opacity-85">{art.movement}</span>
                   <div>
-                    <p className="font-serif-display text-2xl leading-tight">{art.title}</p>
-                    <p className="mt-1 text-xs opacity-85">
+                    <p className="font-serif-display text-[24px] leading-[1.2]">{art.title}</p>
+                    <p className="mt-1 text-[12px] opacity-85">
                       {art.artist}, {art.year}
                     </p>
-                    <div className="mt-4 flex gap-1.5">
-                      {art.palette.colors.map((hex) => (
-                        <span
-                          key={hex}
-                          className="h-4 w-4 rounded-full border border-white/40"
-                          style={{ backgroundColor: hex }}
-                        />
-                      ))}
-                    </div>
                   </div>
                 </div>
               ) : null}
             </div>
 
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setFavs((prev) =>
-                    prev.includes(art.id) ? prev.filter((id) => id !== art.id) : [...prev, art.id]
-                  )
-                }
-                className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border py-1.5 text-[11.5px] font-medium ${
-                  isFav
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'border-[var(--border)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-                }`}
-              >
-                <Heart className="h-3.5 w-3.5" fill={isFav ? 'currentColor' : 'none'} />
-                <span>{isFav ? 'Favorited' : 'Favorite'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setSeen((prev) =>
-                    prev.includes(art.id) ? prev.filter((id) => id !== art.id) : [...prev, art.id]
-                  )
-                }
-                className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border py-1.5 text-[11.5px] font-medium ${
-                  isSeen
-                    ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]'
-                    : 'border-[var(--border)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-                }`}
-              >
-                <Eye className="h-3.5 w-3.5" />
-                <span>{isSeen ? 'Seen IRL' : 'Mark seen'}</span>
-              </button>
+            {/* Quiet plate caption & actions */}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+              <span className="font-mono-meta tabular-nums text-[var(--ink-muted)]">
+                pl. {plateNum}
+                {imageUrl && (
+                  <>
+                    {' '}
+                    <button
+                      type="button"
+                      onClick={() => setLightboxOpen(true)}
+                      className="ml-2 inline-flex cursor-pointer items-center gap-1 font-sans text-[12px] text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] hover:text-[var(--accent)]"
+                    >
+                      <Maximize2 className="h-3 w-3" />
+                      Inspect
+                    </button>
+                  </>
+                )}
+              </span>
+
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFavs((prev) =>
+                      prev.includes(art.id) ? prev.filter((id) => id !== art.id) : [...prev, art.id]
+                    )
+                  }
+                  className={`flex cursor-pointer items-center gap-1 border-b pb-0.5 font-medium transition-colors ${
+                    isFav
+                      ? 'border-[var(--accent)] text-[var(--accent)]'
+                      : 'border-transparent text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  <Heart className="h-3.5 w-3.5" fill={isFav ? 'currentColor' : 'none'} />
+                  <span>{isFav ? 'Saved' : 'Save'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSeen((prev) =>
+                      prev.includes(art.id) ? prev.filter((id) => id !== art.id) : [...prev, art.id]
+                    )
+                  }
+                  className={`flex cursor-pointer items-center gap-1 border-b pb-0.5 font-medium transition-colors ${
+                    isSeen
+                      ? 'border-[var(--ink)] text-[var(--ink)]'
+                      : 'border-transparent text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  <span>{isSeen ? 'Seen IRL' : 'Mark seen'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Extracted pigment strip for this plate */}
+            <div className="flex items-center gap-1.5 border-t border-[var(--border)] pt-3">
+              {art.palette.colors.map((hex) => (
+                <div key={hex} className="flex-1">
+                  <div
+                    className="h-4 w-full rounded-[1px] border border-[var(--border)]"
+                    style={{ backgroundColor: hex }}
+                  />
+                  <span className="font-mono-meta mt-1 block text-[11px] tabular-nums text-[var(--ink-muted)]">
+                    {hex.toLowerCase()}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Story, Artist Study Takeaway, Quiz, Note & Study Prompt */}
-          <div className="space-y-4">
-            <div>
-              <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[var(--accent)] uppercase">
-                {art.movement} · {art.year}
-              </span>
-              <h3 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)]">
-                {art.title}
-              </h3>
-              <p className="text-[13px] text-[var(--ink-secondary)]">
-                {art.artist} · {art.medium} · <span className="text-[var(--ink-muted)]">{art.museum}</span>
+          {/* Museum Tombstone Label, Story, Study Cue, Quiz & Field Note */}
+          <div className="space-y-6">
+            <div className="border-b border-[var(--border)] pb-4">
+              <p className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                {art.artist}
               </p>
+              <h3 className="font-serif-display mt-0.5 text-balance text-[26px] leading-[1.2] text-[var(--ink)] sm:text-[30px]">
+                {art.title}
+                <span className="ml-2 font-mono-meta text-[15px] font-normal tabular-nums text-[var(--ink-muted)]">
+                  {art.year}
+                </span>
+              </h3>
+              <dl className="mt-2 space-y-0.5 text-[12px] text-[var(--ink-muted)]">
+                <div>{art.medium}</div>
+                <div>{art.movement}</div>
+                <div>{art.museum}</div>
+              </dl>
             </div>
 
-            <p className="text-pretty text-[13.5px] leading-relaxed text-[var(--ink)]">{art.story}</p>
+            <p className="max-w-[65ch] text-pretty text-[15px] leading-[1.6] text-[var(--ink)]">
+              {art.story}
+            </p>
 
-            <div className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-4">
-              <span className="font-mono-meta block text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase">
-                What to study as an artist
+            {/* Single left-ruled Study Note */}
+            <div className="border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] p-4">
+              <span className="block text-[12px] font-medium text-[var(--accent)]">
+                Look closer (what to study)
               </span>
-              <p className="mt-1 text-[13px] leading-relaxed text-[var(--ink)]">
+              <p className="mt-1 text-pretty text-[13px] leading-[1.55] text-[var(--ink)]">
                 {art.whatToStudy}
               </p>
               <button
@@ -313,38 +342,38 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
                 onClick={() =>
                   onSendStudyToCard(art.studyPrompt, art.studyConstraint, art.palette, art.title)
                 }
-                className="mt-3 cursor-pointer rounded-full bg-[var(--ink)] px-3.5 py-1.5 text-[11.5px] font-medium text-[var(--bg)] hover:opacity-90"
+                className="mt-3 cursor-pointer rounded-[3px] bg-[var(--accent)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--accent-ink)] hover:opacity-90"
               >
-                Do a master study on my card
+                Load master study on card
               </button>
             </div>
 
-            {/* Bite-sized DailyArt Quiz */}
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4">
-              <span className="font-mono-meta block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-                Quick art history quiz
+            {/* Open pamphlet quiz (uses theme sage tokens, zero hardcoded emerald!) */}
+            <div className="border-t border-[var(--border)] pt-4">
+              <span className="block text-[12px] font-medium text-[var(--ink-muted)]">
+                Quick check
               </span>
-              <p className="mt-1 text-[13px] font-medium text-[var(--ink)]">
+              <p className="mt-1 text-[14px] font-medium text-[var(--ink)]">
                 {art.quiz.question}
               </p>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 {art.quiz.options.map((opt, idx) => {
                   const chosen = selectedQuiz === idx;
                   const correct = idx === art.quiz.correctIndex;
                   const style =
                     selectedQuiz === null
-                      ? 'border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
+                      ? 'border-[var(--border-strong)] text-[var(--ink-secondary)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
                       : correct
-                        ? 'border-emerald-600/60 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        ? 'border-sage bg-sage-soft font-medium text-sage-ink'
                         : chosen
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                          ? 'border-[var(--cedar)] bg-[var(--bg-subtle)] text-[var(--ink)]'
                           : 'border-[var(--border)] opacity-55';
                   return (
                     <button
                       key={opt}
                       type="button"
                       onClick={() => setSelectedQuiz(idx)}
-                      className={`cursor-pointer rounded-full border px-3 py-1 text-[11.5px] transition-colors ${style}`}
+                      className={`cursor-pointer rounded-[2px] border px-3 py-1.5 text-[12px] transition-colors ${style}`}
                     >
                       {selectedQuiz !== null && correct && (
                         <Check className="mr-1 inline h-3 w-3" />
@@ -355,28 +384,39 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
                 })}
               </div>
               {selectedQuiz !== null && (
-                <p className="mt-2 text-[12px] text-[var(--ink-secondary)]">{art.quiz.fact}</p>
+                <p className="mt-2.5 text-[13px] leading-[1.5] text-[var(--ink-secondary)]">
+                  {art.quiz.fact}
+                </p>
               )}
             </div>
 
-            {/* Personal note */}
-            <input
-              type="text"
-              value={notes[art.id] ?? ''}
-              onChange={(e) => setNotes((prev) => ({ ...prev, [art.id]: e.target.value }))}
-              placeholder="Write a personal note or gallery visit plan…"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] px-3.5 py-2 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 sm:text-[12.5px]"
-            />
+            {/* Bottom-ruled field note */}
+            <div className="pt-1">
+              <label
+                htmlFor="daily-art-note"
+                className="block text-[12px] font-medium text-[var(--ink-muted)]"
+              >
+                Field note
+              </label>
+              <input
+                id="daily-art-note"
+                type="text"
+                value={notes[art.id] ?? ''}
+                onChange={(e) => setNotes((prev) => ({ ...prev, [art.id]: e.target.value }))}
+                placeholder="Write a personal note or gallery visit plan…"
+                className="mt-1 w-full border-b border-[var(--border-strong)] bg-transparent px-0.5 py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
+              />
+            </div>
           </div>
         </div>
       ) : (
-        /* Archive view */
+        /* Archive pigment-plate ledger */
         <div className="space-y-4">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-4 border-b border-[var(--border)] pb-2.5">
             {(
               [
                 { id: 'all', label: `All (${DAILY_ARTWORKS.length})` },
-                { id: 'favs', label: `Favorites (${favs.length})` },
+                { id: 'favs', label: `Saved (${favs.length})` },
                 { id: 'seen', label: `Seen IRL (${seen.length})` },
               ] as const
             ).map((f) => (
@@ -384,10 +424,10 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
                 key={f.id}
                 type="button"
                 onClick={() => setArchiveFilter(f.id)}
-                className={`cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium ${
+                className={`cursor-pointer border-b pb-0.5 text-[12px] tabular-nums transition-colors ${
                   archiveFilter === f.id
-                    ? 'bg-[var(--ink)] text-[var(--bg)]'
-                    : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)]'
+                    ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                    : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 {f.label}
@@ -396,13 +436,14 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
           </div>
 
           {filteredArchive.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[var(--border-strong)] p-6 text-center text-[13px] text-[var(--ink-muted)]">
-              Nothing saved here yet — tap Favorite or Mark seen on any masterpiece.
+            <p className="border border-dashed border-[var(--border-strong)] p-6 text-center text-[13px] text-[var(--ink-muted)]">
+              Nothing saved here yet. Mark a plate as Saved or Seen IRL.
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
               {filteredArchive.map((item) => {
                 const origIdx = DAILY_ARTWORKS.findIndex((a) => a.id === item.id);
+                const pNo = String(origIdx + 1).padStart(2, '0');
                 return (
                   <button
                     key={item.id}
@@ -411,22 +452,25 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
                       setIndex(origIdx);
                       setView('today');
                     }}
-                    className="flex cursor-pointer flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] text-left transition-colors hover:border-[var(--accent)]"
+                    className="group flex cursor-pointer flex-col border-b border-[var(--border)] pb-4 text-left transition-colors hover:border-[var(--accent)]"
                   >
-                    <div
-                      className="h-16 w-full"
-                      style={{
-                        background: `linear-gradient(120deg, ${item.palette.colors[0]}, ${item.palette.colors[2]}, ${item.palette.colors[1]})`,
-                      }}
-                    />
-                    <div className="p-3.5">
-                      <span className="font-mono-meta text-[11px] tracking-[0.1em] text-[var(--ink-muted)] uppercase">
-                        {item.movement} · {item.year}
+                    <div className="flex h-12 w-full overflow-hidden border border-[var(--border)]">
+                      {item.palette.colors.map((hex) => (
+                        <div
+                          key={hex}
+                          className="h-full flex-1"
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                    </div>
+                    <div className="pt-2.5">
+                      <span className="font-mono-meta text-[11px] tabular-nums text-[var(--ink-muted)]">
+                        pl. {pNo}, {item.year}
                       </span>
-                      <p className="font-serif-display mt-0.5 text-[16px] text-[var(--ink)]">
+                      <p className="font-serif-display mt-0.5 text-[17px] leading-[1.3] text-[var(--ink)] group-hover:text-[var(--accent)]">
                         {item.title}
                       </p>
-                      <p className="text-[11.5px] text-[var(--ink-secondary)]">{item.artist}</p>
+                      <p className="text-[12px] text-[var(--ink-secondary)]">{item.artist}</p>
                     </div>
                   </button>
                 );
@@ -439,23 +483,23 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
       <ToolCredit
         name="DailyArt"
         url="https://www.getdailyart.com/"
-        description="Inspired by DailyArt’s Masterpiece of the Day, bite-sized art history stories, favorites & seen-in-real-life tracking, archive browser, and quick quizzes. Public-domain artwork previews courtesy of Wikimedia / Wikipedia where available."
+        description="Inspired by DailyArt’s daily artwork stories, archive browsing, favorites, seen-in-real-life tracking, and quick quizzes. Public-domain artwork previews courtesy of Wikimedia / Wikipedia."
       />
 
-      {/* Fullscreen gallery lightbox for close brushwork & value inspection */}
+      {/* Fullscreen gallery lightbox */}
       {lightboxOpen && imageUrl && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`Fullscreen view of ${art.title}`}
           onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-[70] flex flex-col items-center justify-center overflow-auto overscroll-contain bg-[#100f0e]/92 p-4 sm:p-8"
+          className="fixed inset-0 z-[70] flex flex-col items-center justify-center overflow-auto overscroll-contain bg-[#101311]/94 p-4 sm:p-8"
         >
           <button
             type="button"
             onClick={() => setLightboxOpen(false)}
             aria-label="Close fullscreen view"
-            className="absolute top-5 right-5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+            className="absolute top-5 right-5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-[3px] border border-white/25 bg-white/5 text-white hover:bg-white/15"
           >
             <X className="h-5 w-5" />
           </button>
@@ -463,10 +507,10 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
             src={imageUrl}
             alt={`${art.title} by ${art.artist}`}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[82vh] max-w-[92vw] rounded-[3px] object-contain shadow-2xl"
+            className="max-h-[82vh] max-w-[92vw] rounded-[2px] object-contain shadow-2xl"
           />
           <p className="mt-4 text-center text-[13px] text-white/80">
-            <span className="font-serif-display text-base text-white">{art.title}</span> — {art.artist} ({art.year})
+            <span className="font-serif-display text-[17px] text-white">{art.title}</span>, {art.artist} ({art.year})
           </p>
         </div>
       )}

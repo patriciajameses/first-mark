@@ -19,13 +19,13 @@ export const INTENT_META: Record<
     label: 'Practice a skill',
     cardLabel: 'Practice drill',
     subtitle: 'Warmups, quick studies, and low-pressure drills',
-    hint: 'Goal: finish the timer, not a masterpiece.',
+    hint: 'Stop when the timer ends.',
   },
   piece: {
     label: 'Make a piece',
     cardLabel: 'Project prompt',
     subtitle: 'A cohesive drawing or painting idea with mood and story',
-    hint: 'Goal: finish the timer, not a masterpiece.',
+    hint: 'Stop when the timer ends.',
   },
 };
 
@@ -54,19 +54,19 @@ export const TIME_META: Record<
     label: '10 mins',
     shortLabel: '10m',
     minutes: 10,
-    subtitle: 'Low energy · quick start',
+    subtitle: 'Quick warmup',
   },
   '30m': {
     label: '30 mins',
     shortLabel: '30m',
     minutes: 30,
-    subtitle: 'Steady focus · one solid study',
+    subtitle: 'One focused study',
   },
   '60m': {
     label: '1+ hour',
     shortLabel: '60m',
     minutes: 60,
-    subtitle: 'Deep session · room to finish',
+    subtitle: 'Room for a finished piece',
   },
 };
 
@@ -384,7 +384,7 @@ export function composeSentence(subject: string, style: string, intent: Intent):
   const cleanStyle = style.trim().replace(/\.$/, '');
   const lowerStyle = cleanStyle.charAt(0).toLowerCase() + cleanStyle.slice(1);
   if (intent === 'practice') {
-    return `${cleanSubject} — ${lowerStyle}.`;
+    return `${cleanSubject}, ${lowerStyle}.`;
   }
   return `${cleanSubject}, in ${lowerStyle}.`;
 }

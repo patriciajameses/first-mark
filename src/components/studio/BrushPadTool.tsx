@@ -182,7 +182,7 @@ export function BrushPadTool() {
       </div>
 
       {/* Live Canvas */}
-      <div className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[#F7F4EE]">
+      <div className="overflow-hidden rounded-[3px] border border-[var(--border-strong)] bg-[#F5F6F2]">
         <canvas
           ref={canvasRef}
           width={760}

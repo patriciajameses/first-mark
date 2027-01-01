@@ -1,5 +1,5 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Brush, Compass, Feather, Layers, Monitor, Palette, Sparkles, Timer } from 'lucide-react';
 import type { Intent, TimeEnergy, ToolMedium, UserPreferences } from '../types';
 import { INTENT_META, TIME_META, TOOL_META } from '../data/prompts';
 
@@ -8,6 +8,8 @@ interface OnboardingFlowProps {
   onComplete: (prefs: UserPreferences) => void;
   onCancel?: () => void;
 }
+
+const ROMAN = ['I', 'II', 'III'] as const;
 
 export function OnboardingFlow({
   initial,
@@ -33,71 +35,68 @@ export function OnboardingFlow({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col items-center px-6 py-10 sm:py-16">
-      {/* Progress dots */}
-      <div className="mb-8 flex items-center gap-2">
-        {[0, 1, 2].map((idx) => (
+    <div className="mx-auto flex w-full max-w-2xl flex-col px-6 py-10 sm:py-16">
+      {/* Quiet typographic step header (I / II / III) */}
+      <div className="mb-6 flex items-center gap-4 border-b border-[var(--border)] pb-3">
+        {ROMAN.map((num, idx) => (
           <button
-            key={idx}
+            key={num}
             type="button"
+            disabled={idx > step}
             onClick={() => idx <= step && setStep(idx as 0 | 1 | 2)}
             aria-label={`Step ${idx + 1} of 3`}
-            className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
+            className={`font-serif-display text-[14px] transition-colors ${
               idx === step
-                ? 'w-7 bg-[var(--accent)]'
+                ? 'border-b border-[var(--accent)] pb-0.5 font-medium text-[var(--ink)]'
                 : idx < step
-                  ? 'w-3 cursor-pointer bg-[var(--ink-secondary)]'
-                  : 'w-3 bg-[var(--border-strong)]'
+                  ? 'cursor-pointer text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                  : 'text-[var(--ink-muted)]/60'
             }`}
-          />
+          >
+            {num}
+          </button>
         ))}
+        <span className="ml-auto font-mono-meta text-[12px] tabular-nums text-[var(--ink-muted)]">
+          {step + 1} / 3
+        </span>
       </div>
 
-      <div key={step} className="animate-prompt-reveal w-full text-center">
-        <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
-          Step {step + 1} of 3
-        </span>
-
+      <div key={step} className="animate-prompt-reveal folio-sheet reg-marks w-full p-6 sm:p-10">
         {step === 0 && (
           <>
-            <h1 className="font-serif-display mt-3 text-balance text-[30px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] sm:text-[38px]">
-              Why are you here?
+            <h1 className="font-serif-display text-balance text-[28px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] sm:text-[36px]">
+              What are you sitting down to do?
             </h1>
-            <p className="mt-2.5 text-pretty text-[14px] text-[var(--ink-secondary)]">
-              Just pick the mood — we’ll give you one clear card to start.
+            <p className="mt-2 max-w-[54ch] text-pretty text-[14px] leading-[1.55] text-[var(--ink-secondary)]">
+              Pick one. You can change this anytime.
             </p>
 
-            <div className="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              {(['practice', 'piece'] as Intent[]).map((key) => {
+            <div className="mt-7 divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
+              {(['practice', 'piece'] as Intent[]).map((key, idx) => {
                 const selected = intent === key;
                 return (
                   <button
                     key={key}
                     type="button"
                     onClick={() => handleSelectIntent(key)}
-                    className={`group flex cursor-pointer flex-col items-start rounded-2xl border p-6 text-left transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] ${
-                      selected
-                        ? 'border-[var(--border-strong)] bg-[var(--surface-elevated)]'
-                        : 'border-[var(--border)] bg-[var(--surface)]'
+                    className={`group flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-colors hover:bg-[var(--accent-soft)]/70 sm:px-3 ${
+                      selected ? 'bg-[var(--accent-soft)]/50' : ''
                     }`}
-                    style={{ boxShadow: 'var(--shadow-card)' }}
                   >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-                      {key === 'practice' ? (
-                        <Compass className="h-5 w-5" />
-                      ) : (
-                        <Sparkles className="h-5 w-5" />
-                      )}
-                    </span>
-                    <span className="font-serif-display mt-4 text-[21px] text-[var(--ink)]">
-                      {INTENT_META[key].label}
-                    </span>
-                    <span className="mt-1.5 text-[13px] leading-snug text-[var(--ink-secondary)]">
-                      {INTENT_META[key].subtitle}
-                    </span>
-                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[var(--ink-muted)] transition-colors group-hover:text-[var(--accent)]">
-                      Choose <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
+                    <div className="flex items-baseline gap-4">
+                      <span className="font-mono-meta text-[12px] tabular-nums text-[var(--ink-muted)]">
+                        0{idx + 1}
+                      </span>
+                      <div>
+                        <span className="font-serif-display block text-[21px] leading-[1.25] text-[var(--ink)]">
+                          {INTENT_META[key].label}
+                        </span>
+                        <span className="mt-1 block text-[13px] leading-[1.45] text-[var(--ink-secondary)]">
+                          {INTENT_META[key].subtitle}
+                        </span>
+                      </div>
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ink-muted)] transition-colors group-hover:text-[var(--accent)]" />
                   </button>
                 );
               })}
@@ -107,42 +106,35 @@ export function OnboardingFlow({
 
         {step === 1 && (
           <>
-            <h1 className="font-serif-display mt-3 text-balance text-[30px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] sm:text-[38px]">
-              How much energy or time?
+            <h1 className="font-serif-display text-balance text-[28px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] sm:text-[36px]">
+              How much time do you have?
             </h1>
-            <p className="mt-2.5 text-pretty text-[14px] text-[var(--ink-secondary)]">
-              We’ll pair your prompt with a matching “just start” timer.
+            <p className="mt-2 max-w-[54ch] text-pretty text-[14px] leading-[1.55] text-[var(--ink-secondary)]">
+              Sets the default timer for each session.
             </p>
 
-            <div className="mt-8 grid grid-cols-1 gap-3">
-              {(['10m', '30m', '60m'] as TimeEnergy[]).map((key) => (
+            <div className="mt-7 divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
+              {(['10m', '30m', '60m'] as TimeEnergy[]).map((key, idx) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => handleSelectTime(key)}
-                  className="group flex cursor-pointer items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] px-6 py-4 text-left transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
-                  style={{ boxShadow: 'var(--shadow-card)' }}
+                  className="group flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors hover:bg-[var(--accent-soft)]/70 sm:px-3"
                 >
-                  <div className="flex items-center gap-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-                      {key === '10m' ? (
-                        <Feather className="h-4.5 w-4.5" />
-                      ) : key === '30m' ? (
-                        <Timer className="h-4.5 w-4.5" />
-                      ) : (
-                        <Layers className="h-4.5 w-4.5" />
-                      )}
+                  <div className="flex items-baseline gap-4">
+                    <span className="font-mono-meta text-[12px] tabular-nums text-[var(--ink-muted)]">
+                      0{idx + 1}
                     </span>
                     <div>
-                      <span className="font-serif-display block text-[20px] leading-tight text-[var(--ink)]">
+                      <span className="font-serif-display block text-[20px] leading-[1.25] text-[var(--ink)]">
                         {TIME_META[key].label}
                       </span>
-                      <span className="text-[12.5px] text-[var(--ink-secondary)]">
+                      <span className="mt-0.5 block text-[13px] text-[var(--ink-secondary)]">
                         {TIME_META[key].subtitle}
                       </span>
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-[var(--ink-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent)]" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ink-muted)] transition-colors group-hover:text-[var(--accent)]" />
                 </button>
               ))}
             </div>
@@ -151,57 +143,46 @@ export function OnboardingFlow({
 
         {step === 2 && (
           <>
-            <h1 className="font-serif-display mt-3 text-balance text-[30px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] sm:text-[38px]">
-              What’s within reach?
+            <h1 className="font-serif-display text-balance text-[28px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] sm:text-[36px]">
+              What are you working with?
             </h1>
-            <p className="mt-2.5 text-pretty text-[14px] text-[var(--ink-secondary)]">
-              Constraints will match the actual tools on your desk.
+            <p className="mt-2 max-w-[54ch] text-pretty text-[14px] leading-[1.55] text-[var(--ink-secondary)]">
+              Prompts only ask for tools you have out.
             </p>
 
-            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="mt-7 grid grid-cols-1 divide-y divide-[var(--border)] border-t border-b border-[var(--border)] sm:grid-cols-2 sm:divide-x">
               {(['pencil', 'digital', 'paint', 'nearby'] as ToolMedium[]).map(
-                (key) => {
-                  const Icon =
-                    key === 'pencil'
-                      ? Brush
-                      : key === 'digital'
-                        ? Monitor
-                        : key === 'paint'
-                          ? Palette
-                          : Feather;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => handleSelectTool(key)}
-                      className="group flex cursor-pointer flex-col items-start rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5 text-left transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
-                      style={{ boxShadow: 'var(--shadow-card)' }}
-                    >
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <span className="font-serif-display mt-3.5 text-[18px] leading-snug text-[var(--ink)]">
-                        {TOOL_META[key].label}
-                      </span>
-                      <span className="mt-1 text-[12px] leading-snug text-[var(--ink-secondary)]">
-                        {TOOL_META[key].subtitle}
-                      </span>
-                    </button>
-                  );
-                }
+                (key, idx) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleSelectTool(key)}
+                    className="group flex cursor-pointer flex-col items-start py-5 text-left transition-colors hover:bg-[var(--accent-soft)]/70 sm:px-4"
+                  >
+                    <span className="font-mono-meta text-[12px] tabular-nums text-[var(--ink-muted)]">
+                      0{idx + 1}
+                    </span>
+                    <span className="font-serif-display mt-1.5 text-[19px] leading-[1.25] text-[var(--ink)]">
+                      {TOOL_META[key].label}
+                    </span>
+                    <span className="mt-1 text-[13px] leading-[1.45] text-[var(--ink-secondary)]">
+                      {TOOL_META[key].subtitle}
+                    </span>
+                  </button>
+                )
               )}
             </div>
           </>
         )}
       </div>
 
-      {/* Subtle back / cancel footer */}
-      <div className="mt-8 flex items-center gap-4">
+      {/* Quiet back / return links */}
+      <div className="mt-6 flex items-center gap-5 text-[13px]">
         {step > 0 && (
           <button
             type="button"
             onClick={() => setStep((s) => (s - 1) as 0 | 1)}
-            className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+            className="inline-flex cursor-pointer items-center gap-1.5 border-b border-transparent pb-0.5 text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back</span>
@@ -211,7 +192,7 @@ export function OnboardingFlow({
           <button
             type="button"
             onClick={onCancel}
-            className="cursor-pointer rounded-full px-3 py-1.5 text-xs text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+            className="cursor-pointer border-b border-transparent pb-0.5 text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
           >
             Return to prompt
           </button>

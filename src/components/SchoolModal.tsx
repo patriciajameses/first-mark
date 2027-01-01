@@ -3,7 +3,6 @@ import {
   BookOpen,
   Briefcase,
   Check,
-  GraduationCap,
   Palette,
   PlayCircle,
   Sparkles,
@@ -116,28 +115,24 @@ export function SchoolModal({
     <div
       className={
         asPage
-          ? 'relative mx-auto flex w-full max-w-5xl flex-1 flex-col px-6 py-7 sm:py-10'
-          : 'relative z-10 flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-2xl'
+          ? 'relative mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 py-7 sm:px-6 sm:py-10'
+          : 'folio-sheet relative z-10 flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden'
       }
     >
         {/* Header */}
         <div
-          className={`flex items-start justify-between gap-4 border-b border-[var(--border)] ${
-            asPage ? 'pb-5' : 'px-6 py-5 sm:px-8'
+          className={`flex items-start justify-between gap-4 ${
+            asPage ? 'pb-4' : 'px-6 py-5 sm:px-8'
           }`}
         >
           <div>
-            <span className="font-mono-meta inline-flex items-center gap-1.5 text-[11px] tracking-[0.14em] text-[var(--accent)] uppercase">
-              <GraduationCap className="h-3.5 w-3.5" />
-              DIY Art School · Learn
-            </span>
             {asPage ? (
-              <h1 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)] sm:text-[32px]">
-                Learn at your own pace
+              <h1 className="font-serif-display text-balance text-[28px] leading-[1.2] text-[var(--ink)] sm:text-[34px]">
+                Curriculum &amp; library
               </h1>
             ) : (
-              <h2 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)] sm:text-[28px]">
-                Learn at your own pace
+              <h2 className="font-serif-display text-balance text-[24px] leading-[1.2] text-[var(--ink)] sm:text-[28px]">
+                Curriculum &amp; library
               </h2>
             )}
           </div>
@@ -146,29 +141,29 @@ export function SchoolModal({
               type="button"
               onClick={onClose}
               aria-label="Close library"
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[3px] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
             >
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
-        {/* Calm horizontal tab bar */}
+        {/* Underlined editorial tab strip */}
         <div
-          className={`subtle-scroll overflow-x-auto border-b border-[var(--border)] ${
-            asPage ? 'py-3.5' : 'px-6 py-3 sm:px-8'
+          className={`no-scrollbar overflow-x-auto border-b border-[var(--border)] ${
+            asPage ? 'pb-0' : 'px-6 sm:px-8'
           }`}
         >
-          <div className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] p-1">
+          <div className="inline-flex items-center gap-3.5 sm:gap-5">
             {TABS.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${
+                className={`-mb-px shrink-0 cursor-pointer whitespace-nowrap border-b-2 pb-3 text-[12.5px] transition-colors focus-visible:outline-offset-[-2px] sm:text-[13px] ${
                   tab === t.id
-                    ? 'bg-[var(--surface-elevated)] text-[var(--ink)] shadow-sm'
-                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                    ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                    : 'border-transparent text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
                 }`}
               >
                 {t.label}
@@ -211,21 +206,21 @@ export function SchoolModal({
 
           {/* TAB 1: BOOKS */}
           {tab === 'books' && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
                 <p className="text-[13px] text-[var(--ink-secondary)]">
-                  Proven classics and approachable modern guides — zero fluff.
+                  Classics and practical modern manuals.
                 </p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-4">
                   {bookCategories.map((cat) => (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => setBookFilter(cat)}
-                      className={`cursor-pointer rounded-full px-3 py-1 text-[11.5px] transition-colors ${
+                      className={`cursor-pointer border-b pb-0.5 text-[12px] transition-colors ${
                         bookFilter === cat
-                          ? 'bg-[var(--ink)] text-[var(--bg)]'
-                          : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                          ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                          : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
                       }`}
                     >
                       {cat}
@@ -234,27 +229,27 @@ export function SchoolModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-x-8 divide-y divide-[var(--border)] sm:grid-cols-2">
                 {filteredBooks.map((book) => (
                   <article
                     key={book.title}
-                    className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5"
+                    className="flex flex-col justify-between py-5"
                   >
                     <div>
-                      <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase">
+                      <span className="text-[12px] font-medium text-[var(--accent)]">
                         {book.category}
                       </span>
-                      <h3 className="font-serif-display mt-1.5 text-[19px] leading-snug text-[var(--ink)]">
+                      <h3 className="font-serif-display mt-1 text-[20px] leading-[1.3] text-[var(--ink)]">
                         {book.title}
                       </h3>
-                      <p className="text-[12.5px] text-[var(--ink-muted)]">
-                        by {book.author}
+                      <p className="text-[13px] text-[var(--ink-muted)]">
+                        {book.author}
                       </p>
-                      <p className="mt-2.5 text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+                      <p className="mt-2 max-w-[54ch] text-pretty text-[13px] leading-[1.55] text-[var(--ink-secondary)]">
                         {book.why}
                       </p>
                     </div>
-                    <p className="mt-3 border-t border-[var(--border)] pt-2.5 text-[11.5px] text-[var(--ink-muted)]">
+                    <p className="mt-2.5 text-[12px] text-[var(--ink-muted)]">
                       Best for: <span className="text-[var(--ink)]">{book.bestFor}</span>
                     </p>
                   </article>
@@ -278,25 +273,25 @@ export function SchoolModal({
                   Pick one to load straight onto your active prompt card with the matching timer.
                 </p>
 
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="mt-4 grid grid-cols-1 gap-x-8 divide-y divide-[var(--border)] border-t border-b border-[var(--border)] sm:grid-cols-2">
                   {STRUCTURED_EXERCISES.map((ex) => (
                     <article
                       key={ex.id}
-                      className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5"
+                      className="flex flex-col justify-between py-5"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-                            {ex.level} · {ex.minutes}m
+                        <div className="flex items-center justify-between gap-2 text-[12px]">
+                          <span className="text-[var(--ink-muted)] tabular-nums">
+                            {ex.level}, {ex.minutes}m
                           </span>
-                          <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] text-[var(--ink-secondary)]">
+                          <span className="text-[var(--accent)]">
                             {ex.focus}
                           </span>
                         </div>
-                        <h4 className="font-serif-display mt-2 text-[19px] text-[var(--ink)]">
+                        <h4 className="font-serif-display mt-1.5 text-[20px] text-[var(--ink)]">
                           {ex.title}
                         </h4>
-                        <ol className="mt-2.5 space-y-1.5 text-[12.5px] leading-relaxed text-[var(--ink-secondary)]">
+                        <ol className="mt-2.5 space-y-1.5 text-[13px] leading-[1.5] text-[var(--ink-secondary)]">
                           {ex.steps.map((step, i) => (
                             <li key={step} className="flex gap-2">
                               <span className="font-mono-meta shrink-0 text-[11px] tabular-nums text-[var(--accent)]">
@@ -314,9 +309,9 @@ export function SchoolModal({
                           onStartExercise(ex);
                           onClose();
                         }}
-                        className="mt-4 self-start cursor-pointer rounded-full bg-[var(--ink)] px-4 py-1.5 text-[12px] font-medium text-[var(--bg)] transition-opacity hover:opacity-90"
+                        className="mt-4 self-start cursor-pointer rounded-[3px] bg-[var(--ink)] px-4 py-1.5 text-[12px] font-medium text-[var(--bg)] transition-opacity hover:opacity-90"
                       >
-                        Try this exercise ({ex.minutes}m)
+                        Try exercise ({ex.minutes}m)
                       </button>
                     </article>
                   ))}
@@ -332,14 +327,14 @@ export function SchoolModal({
                   </h3>
                 </div>
                 <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
-                  Gold-standard instructors on YouTube — a free alternative to semesters of lectures.
+                  Free full-length video instructors.
                 </p>
 
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="mt-4 grid grid-cols-1 gap-x-8 divide-y divide-[var(--border)] border-t border-b border-[var(--border)] sm:grid-cols-2">
                   {VIDEO_TUTORIALS.map((vid) => (
                     <article
                       key={vid.creator}
-                      className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5"
+                      className="flex flex-col justify-between py-5"
                     >
                       <div>
                         <h4 className="font-serif-display text-[19px] text-[var(--ink)]">
@@ -374,11 +369,11 @@ export function SchoolModal({
           {/* TAB 3: ARTISTS (HISTORICAL + CURRENT) */}
           {tab === 'artists' && (
             <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
                 <p className="text-[13px] text-[var(--ink-secondary)]">
-                  Study how both historical masters and working artists solve shapes, light, and mood.
+                  Historical masters and working artists to study.
                 </p>
-                <div className="flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] p-1">
+                <div className="flex items-center gap-4">
                   {(
                     [
                       { id: 'all', label: 'All' },
@@ -390,10 +385,10 @@ export function SchoolModal({
                       key={opt.id}
                       type="button"
                       onClick={() => setArtistFilter(opt.id)}
-                      className={`cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium transition-colors ${
+                      className={`cursor-pointer border-b pb-0.5 text-[12px] transition-colors ${
                         artistFilter === opt.id
-                          ? 'bg-[var(--surface-elevated)] text-[var(--ink)] shadow-sm'
-                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                          ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                          : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
                       }`}
                     >
                       {opt.label}
@@ -402,34 +397,34 @@ export function SchoolModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-x-8 divide-y divide-[var(--border)] sm:grid-cols-2 lg:grid-cols-3">
                 {filteredArtists.map((artist) => (
                   <article
                     key={artist.name}
-                    className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5"
+                    className="flex flex-col justify-between py-5"
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-2 text-[12px]">
                         <span
-                          className={`font-mono-meta rounded-full px-2 py-0.5 text-[11px] tracking-[0.1em] uppercase ${
+                          className={
                             artist.period === 'historical'
-                              ? 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)]'
-                              : 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                          }`}
+                              ? 'text-[var(--ink-muted)]'
+                              : 'font-medium text-[var(--accent)]'
+                          }
                         >
-                          {artist.period}
+                          {artist.period === 'historical' ? 'Historical' : 'Current'}
                         </span>
-                        <span className="text-[11px] text-[var(--ink-muted)]">
+                        <span className="text-[var(--ink-muted)]">
                           {artist.vibe}
                         </span>
                       </div>
-                      <h3 className="font-serif-display mt-2.5 text-[19px] leading-snug text-[var(--ink)]">
+                      <h3 className="font-serif-display mt-1.5 text-[20px] leading-[1.3] text-[var(--ink)]">
                         {artist.name}
                       </h3>
-                      <p className="text-[11.5px] text-[var(--ink-muted)]">
-                        {artist.eraOrLocation} · {artist.medium}
+                      <p className="text-[12px] text-[var(--ink-muted)]">
+                        {artist.eraOrLocation}, {artist.medium}
                       </p>
-                      <p className="mt-2.5 text-[12.5px] leading-relaxed text-[var(--ink-secondary)]">
+                      <p className="mt-2 text-pretty text-[13px] leading-[1.55] text-[var(--ink-secondary)]">
                         <span className="font-medium text-[var(--ink)]">Study for: </span>
                         {artist.studyFor}
                       </p>
@@ -462,16 +457,16 @@ export function SchoolModal({
                       Art supply suggestions
                     </h3>
                   </div>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-3">
                     {SUPPLY_KITS.map((kit) => (
                       <button
                         key={kit.tool}
                         type="button"
                         onClick={() => setSelectedSupplyTool(kit.tool)}
-                        className={`cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium transition-colors ${
+                        className={`cursor-pointer border-b pb-0.5 text-[12px] font-medium transition-colors ${
                           selectedSupplyTool === kit.tool
-                            ? 'bg-[var(--ink)] text-[var(--bg)]'
-                            : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                            ? 'border-[var(--accent)] text-[var(--ink)]'
+                            : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
                         }`}
                       >
                         {TOOL_META[kit.tool].shortLabel}
@@ -480,37 +475,37 @@ export function SchoolModal({
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5 sm:p-6">
-                  <h4 className="font-serif-display text-[20px] text-[var(--ink)]">
+                <div className="folio-sheet mt-4 p-5 sm:p-6">
+                  <h4 className="font-serif-display text-[21px] text-[var(--ink)]">
                     {activeSupplyKit.title}
                   </h4>
-                  <p className="mt-1 text-[12.5px] text-[var(--ink-muted)]">
+                  <p className="mt-1 text-[13px] text-[var(--ink-muted)]">
                     {activeSupplyKit.note}
                   </p>
 
-                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/55 p-4">
-                      <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase">
+                  <div className="mt-5 grid grid-cols-1 gap-6 border-t border-[var(--border)] pt-4 sm:grid-cols-2 sm:divide-x sm:divide-[var(--border)]">
+                    <div>
+                      <span className="text-[12px] font-medium text-[var(--accent)]">
                         Start with (minimal)
                       </span>
-                      <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-[var(--ink)]">
+                      <ul className="mt-2 space-y-1.5 text-[13px] leading-[1.5] text-[var(--ink)]">
                         {activeSupplyKit.startWith.map((item) => (
                           <li key={item} className="flex gap-2">
-                            <span className="text-[var(--accent)]">•</span>
+                            <span className="text-[var(--accent)]">–</span>
                             <span>{item}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/55 p-4">
-                      <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                    <div className="sm:pl-6">
+                      <span className="text-[12px] font-medium text-[var(--ink-muted)]">
                         Upgrade later (optional)
                       </span>
-                      <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-[var(--ink-secondary)]">
+                      <ul className="mt-2 space-y-1.5 text-[13px] leading-[1.5] text-[var(--ink-secondary)]">
                         {activeSupplyKit.upgradeLater.map((item) => (
                           <li key={item} className="flex gap-2">
-                            <span className="text-[var(--ink-muted)]">•</span>
+                            <span className="text-[var(--ink-muted)]">–</span>
                             <span>{item}</span>
                           </li>
                         ))}
@@ -529,16 +524,16 @@ export function SchoolModal({
                   </h3>
                 </div>
 
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-wrap gap-3">
                   {ALL_VIBES.map((vibe) => (
                     <button
                       key={vibe}
                       type="button"
                       onClick={() => setSelectedStyleVibe(vibe)}
-                      className={`cursor-pointer rounded-full border px-3 py-1 text-[12px] transition-colors ${
+                      className={`cursor-pointer border-b pb-0.5 text-[12px] transition-colors ${
                         selectedStyleVibe === vibe
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
-                          : 'border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
+                          ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                          : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
                       }`}
                     >
                       {vibe}
@@ -546,38 +541,35 @@ export function SchoolModal({
                   ))}
                 </div>
 
-                <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5 sm:p-6">
+                <div className="folio-sheet mt-4 p-5 sm:p-6">
                   <h4 className="font-serif-display text-[22px] text-[var(--ink)]">
                     {selectedStyleVibe}
                   </h4>
-                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="mt-1.5 max-w-[65ch] text-pretty text-[14px] leading-[1.55] text-[var(--ink-secondary)]">
                     {activeStyleGuide.summary}
                   </p>
 
-                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="mt-4 grid grid-cols-1 divide-y divide-[var(--border)] border-t border-b border-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                     {[
                       { label: 'Shapes', text: activeStyleGuide.breakdown.shapes },
                       { label: 'Colors', text: activeStyleGuide.breakdown.colors },
                       { label: 'Line weight', text: activeStyleGuide.breakdown.lineWeight },
                     ].map((row) => (
-                      <div
-                        key={row.label}
-                        className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/55 p-3.5"
-                      >
-                        <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                      <div key={row.label} className="py-3.5 sm:px-4 sm:first:pl-0 sm:last:pr-0">
+                        <span className="text-[12px] font-medium text-[var(--ink-muted)]">
                           {row.label}
                         </span>
-                        <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--ink)]">
+                        <p className="mt-1 text-[13px] leading-[1.5] text-[var(--ink)]">
                           {row.text}
                         </p>
                       </div>
                     ))}
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-4 py-3">
-                    <p className="max-w-lg text-[12.5px] leading-snug text-[var(--ink)]">
-                      <span className="font-mono-meta mr-2 text-[11px] tracking-[0.1em] text-[var(--accent)] uppercase">
-                        Drill
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3">
+                    <p className="max-w-lg text-[13px] leading-[1.5] text-[var(--ink)]">
+                      <span className="mr-2 font-medium text-[var(--accent)]">
+                        Drill:
                       </span>
                       {activeStyleGuide.drill}
                     </p>
@@ -587,7 +579,7 @@ export function SchoolModal({
                         onUseStyleDrill(activeStyleGuide.drill, selectedStyleVibe);
                         onClose();
                       }}
-                      className="shrink-0 cursor-pointer rounded-full bg-[var(--ink)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--bg)] hover:opacity-90"
+                      className="shrink-0 cursor-pointer rounded-[3px] bg-[var(--accent)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--accent-ink)] hover:opacity-90"
                     >
                       Load drill
                     </button>
@@ -609,20 +601,17 @@ export function SchoolModal({
                     </h3>
                   </div>
                   <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
-                    Practical, non-pushy steps saved privately in your browser — check them off at your own pace.
+                    Saved locally in this browser.
                   </p>
                 </div>
-                <span className="font-mono-meta rounded-full bg-[var(--bg-subtle)] px-3 py-1 text-[11px] tabular-nums text-[var(--ink-secondary)]">
+                <span className="font-mono-meta border-b border-[var(--border-strong)] pb-0.5 text-[12px] tabular-nums text-[var(--ink-secondary)]">
                   {completedCareerSteps.length} / {totalCareerSteps} checked
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-x-8 divide-y divide-[var(--border)] border-t border-b border-[var(--border)] sm:grid-cols-2">
                 {CAREER_SECTIONS.map((section) => (
-                  <article
-                    key={section.id}
-                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5"
-                  >
+                  <article key={section.id} className="py-5">
                     <h4 className="font-serif-display text-[19px] text-[var(--ink)]">
                       {section.title}
                     </h4>

@@ -1,6 +1,9 @@
-import { ArrowUpRight, Compass, Loader2, MapPin, Navigation, Search } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowUpRight, Bookmark, Check, Compass, Loader2, MapPin, Navigation, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { ToolCredit } from './ToolCredit';
+
+const STORAGE_LOCAL_STATUS = 'diy-art-school:local-venues:v1';
+type VenueStatus = 'want' | 'visited';
 
 type LocalCategory = 'all' | 'museum' | 'gallery' | 'studio' | 'market';
 
@@ -55,6 +58,33 @@ export function ArtAroundYouTool() {
   const [filter, setFilter] = useState<LocalCategory>('all');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [venueStatus, setVenueStatus] = useState<Record<string, VenueStatus>>(() => {
+    try {
+      const r = localStorage.getItem(STORAGE_LOCAL_STATUS);
+      return r ? (JSON.parse(r) as Record<string, VenueStatus>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_LOCAL_STATUS, JSON.stringify(venueStatus));
+    } catch {
+      // ignore
+    }
+  }, [venueStatus]);
+
+  const toggleVenueStatus = (id: string, next: VenueStatus) => {
+    setVenueStatus((prev) => {
+      if (prev[id] === next) {
+        const copy = { ...prev };
+        delete copy[id];
+        return copy;
+      }
+      return { ...prev, [id]: next };
+    });
+  };
 
   const fetchNearbyArt = async (lat: number, lon: number, label: string) => {
     setLoading(true);
@@ -214,31 +244,31 @@ export function ArtAroundYouTool() {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       {/* Location input + GPS button */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5">
-        <h3 className="font-serif-display text-balance text-xl text-[var(--ink)]">
-          Find art around you
+      <div className="folio-sheet p-5 sm:p-6">
+        <h3 className="font-serif-display text-balance text-[22px] text-[var(--ink)]">
+          Art around you
         </h3>
-        <p className="mt-1 text-pretty text-[13px] text-[var(--ink-secondary)]">
-          Discover real nearby museums, galleries, workshops, studios, and local markets where you can support working artists. Your location never leaves your browser.
+        <p className="mt-1 max-w-[65ch] text-pretty text-[13px] leading-[1.55] text-[var(--ink-secondary)]">
+          Find nearby museums, galleries, workshops, studios, and local markets. Your location stays in this browser.
         </p>
 
-        <form onSubmit={handleCitySearch} className="mt-4 flex flex-wrap gap-2">
+        <form onSubmit={handleCitySearch} className="mt-4 flex flex-wrap items-end gap-3">
           <div className="relative min-w-[200px] flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]" />
+            <Search className="pointer-events-none absolute top-1/2 left-1 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Enter city or neighborhood (e.g. Amsterdam, Austin)…"
-              className="w-full rounded-full border border-[var(--border-strong)] bg-[var(--bg)] py-2 pr-4 pl-9 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 sm:text-[13px]"
+              placeholder="City or neighborhood (e.g. Amsterdam, Austin)…"
+              className="w-full border-b border-[var(--border-strong)] bg-transparent py-2 pr-2 pl-7 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
             />
           </div>
           <button
             type="submit"
             disabled={loading || !query.trim()}
-            className="cursor-pointer rounded-full bg-[var(--ink)] px-5 py-2 text-[12.5px] font-medium text-[var(--bg)] hover:opacity-90 disabled:opacity-45"
+            className="cursor-pointer rounded-[3px] bg-[var(--ink)] px-4 py-2 text-[12px] font-medium text-[var(--bg)] hover:opacity-90 disabled:opacity-45"
           >
             Search area
           </button>
@@ -246,7 +276,7 @@ export function ArtAroundYouTool() {
             type="button"
             onClick={handleUseLocation}
             disabled={loading}
-            className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-[12.5px] font-medium text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-45"
+            className="flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--border-strong)] px-3.5 py-2 text-[12px] font-medium text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-45"
           >
             <Navigation className="h-3.5 w-3.5" />
             Use my location
@@ -254,42 +284,42 @@ export function ArtAroundYouTool() {
         </form>
 
         {loading && (
-          <div className="mt-4 flex items-center gap-2 text-[12.5px] text-[var(--ink-secondary)]">
+          <div className="mt-4 flex items-center gap-2 text-[13px] text-[var(--ink-secondary)]">
             <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" />
-            <span>Looking up real nearby museums, galleries, studios &amp; markets…</span>
+            <span>Looking up nearby museums, galleries, studios, and markets…</span>
           </div>
         )}
 
         {error && (
-          <p className="mt-3 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3.5 py-2 text-[12.5px] text-[var(--ink)]">
+          <p className="mt-3 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-2 text-[13px] text-[var(--ink)]">
             {error}
           </p>
         )}
       </div>
 
-      {/* Curated pop-up & weekend event discovery (always ready for your city) */}
+      {/* Curated pop-up & weekend event discovery */}
       <div>
-        <span className="font-mono-meta mb-2 block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-          Live shows, workshops &amp; market stalls {locationLabel ? `· ${locationLabel}` : ''}
+        <span className="mb-2 block text-[12px] font-medium text-[var(--ink-muted)]">
+          Exhibitions, workshops, and market stalls{locationLabel ? ` near ${locationLabel}` : ''}
         </span>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-x-6 divide-y divide-[var(--border)] border-t border-b border-[var(--border)] sm:grid-cols-2 lg:grid-cols-4">
           {eventShortcuts.map((s) => (
             <a
               key={s.label}
               href={s.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-3.5 transition-colors hover:border-[var(--accent)]"
+              className="group flex flex-col justify-between py-4 transition-colors"
             >
               <div>
-                <p className="text-[13px] font-medium text-[var(--ink)] group-hover:text-[var(--accent)]">
+                <p className="text-[14px] font-medium text-[var(--ink)] group-hover:text-[var(--accent)]">
                   {s.label}
                 </p>
-                <p className="mt-1 text-[11.5px] leading-snug text-[var(--ink-muted)]">
+                <p className="mt-1 text-[12px] leading-[1.45] text-[var(--ink-muted)]">
                   {s.desc}
                 </p>
               </div>
-              <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent)]">
+              <span className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent)]">
                 Explore <ArrowUpRight className="h-3 w-3" />
               </span>
             </a>
@@ -299,31 +329,31 @@ export function ArtAroundYouTool() {
 
       {/* Live OpenStreetMap Results */}
       {places.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--ink-secondary)]">
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+            <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--ink-secondary)] tabular-nums">
               <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
-              Found <strong className="text-[var(--ink)]">{places.length}</strong> places within 5 km of{' '}
-              <strong className="text-[var(--ink)]">{locationLabel}</strong>
+              <strong className="font-medium text-[var(--ink)]">{places.length}</strong> places within 5 km of{' '}
+              <strong className="font-medium text-[var(--ink)]">{locationLabel}</strong>
             </span>
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-3">
               {(
                 [
                   { id: 'all', label: 'All' },
                   { id: 'museum', label: 'Museums' },
                   { id: 'gallery', label: 'Galleries' },
-                  { id: 'studio', label: 'Workshops & studios' },
-                  { id: 'market', label: 'Markets & local shops' },
+                  { id: 'studio', label: 'Studios' },
+                  { id: 'market', label: 'Markets' },
                 ] as const
               ).map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
                   onClick={() => setFilter(cat.id)}
-                  className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                  className={`cursor-pointer border-b pb-0.5 text-[12px] transition-colors ${
                     filter === cat.id
-                      ? 'bg-[var(--ink)] text-[var(--bg)]'
-                      : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)]'
+                      ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                      : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
                   }`}
                 >
                   {cat.label}
@@ -332,58 +362,90 @@ export function ArtAroundYouTool() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {visiblePlaces.map((place) => (
-              <article
-                key={place.id}
-                className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent)]">
-                      {place.categoryLabel}
-                    </span>
-                    <span className="font-mono-meta text-[11px] tabular-nums text-[var(--ink-muted)]">
-                      {place.distanceKm < 1
-                        ? `${Math.round(place.distanceKm * 1000)}m`
-                        : `${place.distanceKm.toFixed(1)} km`}
-                    </span>
+          <div className="grid grid-cols-1 gap-x-6 divide-y divide-[var(--border)] sm:grid-cols-2 lg:grid-cols-3">
+            {visiblePlaces.map((place) => {
+              const status = venueStatus[place.id];
+              return (
+                <article
+                  key={place.id}
+                  className="flex flex-col justify-between py-4"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-[12px]">
+                      <span className="font-medium text-[var(--accent)]">
+                        {place.categoryLabel}
+                      </span>
+                      <span className="font-mono-meta text-[11px] tabular-nums text-[var(--ink-muted)]">
+                        {place.distanceKm < 1
+                          ? `${Math.round(place.distanceKm * 1000)}m`
+                          : `${place.distanceKm.toFixed(1)} km`}
+                      </span>
+                    </div>
+                    <h4 className="font-serif-display mt-1.5 text-[18px] leading-[1.3] text-[var(--ink)]">
+                      {place.name}
+                    </h4>
+                    {place.address && (
+                      <p className="mt-0.5 text-[12px] text-[var(--ink-muted)]">{place.address}</p>
+                    )}
                   </div>
-                  <h4 className="font-serif-display mt-2 text-[17px] leading-snug text-[var(--ink)]">
-                    {place.name}
-                  </h4>
-                  {place.address && (
-                    <p className="mt-1 text-[11.5px] text-[var(--ink-muted)]">{place.address}</p>
-                  )}
-                </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-2.5 text-[11.5px]">
-                  <a
-                    href={
-                      coords
-                        ? `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`
-                        : `https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lon}`
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-[var(--ink)] hover:text-[var(--accent)]"
-                  >
-                    <Compass className="h-3 w-3" />
-                    Directions
-                  </a>
-                  {place.website && (
-                    <a
-                      href={place.website.startsWith('http') ? place.website : `https://${place.website}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[var(--ink-secondary)] hover:text-[var(--accent)]"
-                    >
-                      Website <ArrowUpRight className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                    <div className="flex items-center gap-3">
+                      <a
+                        href={
+                          coords
+                            ? `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`
+                            : `https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lon}`
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-[var(--ink)] hover:text-[var(--accent)]"
+                      >
+                        <Compass className="h-3 w-3" />
+                        Directions
+                      </a>
+                      {place.website && (
+                        <a
+                          href={place.website.startsWith('http') ? place.website : `https://${place.website}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[var(--ink-secondary)] hover:text-[var(--accent)]"
+                        >
+                          Site <ArrowUpRight className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleVenueStatus(place.id, 'want')}
+                        className={`inline-flex cursor-pointer items-center gap-1 border-b pb-0.5 text-[11px] transition-colors ${
+                          status === 'want'
+                            ? 'border-[var(--accent)] font-medium text-[var(--accent)]'
+                            : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                        }`}
+                      >
+                        <Bookmark className="h-3 w-3" fill={status === 'want' ? 'currentColor' : 'none'} />
+                        Want
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleVenueStatus(place.id, 'visited')}
+                        className={`inline-flex cursor-pointer items-center gap-1 border-b pb-0.5 text-[11px] transition-colors ${
+                          status === 'visited'
+                            ? 'border-sage font-medium text-sage-ink'
+                            : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                        }`}
+                      >
+                        <Check className="h-3 w-3" />
+                        Visited
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       )}
@@ -391,7 +453,7 @@ export function ArtAroundYouTool() {
       <ToolCredit
         name="OpenStreetMap"
         url="https://www.openstreetmap.org/"
-        description="Live venue discovery powered by open-data OpenStreetMap (Nominatim & Overpass API) — zero tracking, zero API keys, and direct links to support real local artists, museums, and markets."
+        description="Open data from OpenStreetMap (Nominatim and Overpass API). No tracking or API keys."
       />
     </div>
   );

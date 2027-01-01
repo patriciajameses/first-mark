@@ -168,7 +168,7 @@ export function MotionSequenceTool() {
       </div>
 
       {/* MotionViewer stage */}
-      <div className="relative rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-4">
+      <div className="folio-sheet relative p-4">
         <div className="mb-2 flex items-center justify-between text-[11px]">
           <span className="font-mono-meta text-[var(--ink-muted)]">
             Frame {(frameIdx % seq.frames.length) + 1} / {seq.frames.length}

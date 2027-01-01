@@ -67,6 +67,7 @@ export interface SketchbookLogEntry {
   minutes: number;
   skills: string[];
   note: string;
+  sessionKind?: 'study' | 'play';
   completedAt: number;
 }
 

@@ -89,10 +89,10 @@ export function DrawaboxStudioTool() {
     <div className="space-y-5">
       {/* Top Grid: 250 Box Challenge + 50% Rule Tracker */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5">
+        <div className="folio-sheet p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase">
+              <span className="text-[12px] font-medium text-[var(--accent)]">
                 250 Box Challenge
               </span>
               <p className="font-serif-display mt-1 text-3xl text-[var(--ink)] tabular-nums">
@@ -127,7 +127,7 @@ export function DrawaboxStudioTool() {
 
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
             <div
-              className="h-full rounded-full bg-[var(--accent)] transition-[width]"
+              className="h-full bg-[var(--accent)] transition-[width]"
               style={{ width: `${(boxCount / 250) * 100}%` }}
             />
           </div>
@@ -135,10 +135,10 @@ export function DrawaboxStudioTool() {
         </div>
 
         {/* The 50% Rule Balance */}
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5">
+        <div className="folio-sheet p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase">
+              <span className="text-[12px] font-medium text-[var(--accent)]">
                 The 50% Rule
               </span>
               <p className="font-serif-display mt-1 text-xl text-[var(--ink)]">
@@ -187,9 +187,9 @@ export function DrawaboxStudioTool() {
       </div>
 
       {/* Interactive Box Line-Extension Sandbox */}
-      <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-4">
+      <div className="folio-sheet p-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="text-[12px] font-medium text-[var(--ink-muted)]">
             Box line-extension check (visualize convergence)
           </span>
           <div className="flex items-center gap-3 text-[11.5px]">

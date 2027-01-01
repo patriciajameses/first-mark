@@ -246,301 +246,321 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Calm sage-tinted Art 101 Learning Outcomes banner (nodding warmly to her workbook slide) */}
-      <div className="rounded-2xl border border-sage-border bg-sage-soft p-6 sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-2xl">
-            <span className="font-mono-meta text-[11px] tracking-[0.14em] text-sage-ink uppercase">
-              Art 101 · Building your artistic foundation
-            </span>
-            <h3 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)] sm:text-[30px]">
-              Learning Outcomes
-            </h3>
-            <p className="mt-2 text-pretty text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
-              Set a few SMART goals for growing in knowledge that you can achieve over the next twelve months. These are entirely up to you — about <strong className="font-medium text-[var(--ink)]">1 per month</strong> is a calm pace, or do more or less.
-            </p>
-          </div>
+    <div className="space-y-8">
+      {/* Unified Printed Studio Workbook Sheet (replaces banner + separate goal cards) */}
+      <div className="folio-sheet reg-marks">
+        <div className="border-b border-[var(--border)] bg-sage-soft p-6 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-2xl">
+              <span className="text-[12px] font-medium text-sage-ink">
+                Workbook sheet 01
+              </span>
+              <h3 className="font-serif-display mt-1 text-balance text-[26px] leading-[1.2] text-[var(--ink)] sm:text-[30px]">
+                Learning Outcomes
+              </h3>
+              <p className="mt-2 max-w-[60ch] text-pretty text-[14px] leading-[1.55] text-[var(--ink-secondary)]">
+                Set a few SMART goals you can reach over the next twelve months. About <strong className="font-medium text-[var(--ink)]">1 per month</strong> is a calm pace, or adjust as you go.
+              </p>
+            </div>
 
-          <div className="flex flex-col items-end gap-2">
-            <label className="text-right text-[11px] text-[var(--ink-muted)]">
-              Starting period
-              <input
-                type="text"
-                value={startMonth}
-                onChange={(e) => setStartMonth(e.target.value)}
-                className="mt-0.5 block w-36 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-2.5 py-1 text-right text-base text-[var(--ink)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 sm:text-[12px]"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={handleExportTxt}
-              className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-1 text-[11.5px] font-medium text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              <Download className="h-3 w-3" />
-              Save plan (.txt)
-            </button>
-          </div>
-        </div>
-
-        {/* Quiet progress bar */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--ink-secondary)]">
-          <span className="tabular-nums">
-            <strong className="text-[var(--ink)]">{achievedCount}</strong> achieved ·{' '}
-            <strong className="text-[var(--ink)]">{activeCount}</strong> in progress ·{' '}
-            <strong className="text-[var(--ink)]">{filledGoals.length}</strong> goals written
-          </span>
-          <span className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
-            Private to your browser
-          </span>
-        </div>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
-          <div
-            className="h-full rounded-full bg-sage transition-[width] duration-300"
-            style={{
-              width: `${filledGoals.length > 0 ? (achievedCount / filledGoals.length) * 100 : 0}%`,
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Workbook Goal Lines (fill-in style, inspired directly by her slide) */}
-      <div className="space-y-3">
-        {goals.map((goal, idx) => {
-          const isExpanded = expandedId === goal.id;
-          const smartScore = Object.values(goal.smartCheck).filter(Boolean).length;
-          const linkedFund = ART_FUNDAMENTALS.find((f) => f.id === goal.linkedFundamental);
-
-          return (
-            <div
-              key={goal.id}
-              ref={(el) => {
-                rowRefs.current[goal.id] = el;
-              }}
-              className={`rounded-2xl border p-4 transition-colors ${
-                goal.status === 'achieved'
-                  ? 'border-sage-border bg-sage-soft'
-                  : goal.status === 'active'
-                    ? 'border-[var(--accent)]/50 bg-[var(--surface-elevated)]'
-                    : 'border-[var(--border)] bg-[var(--surface-elevated)]'
-              }`}
-            >
-              <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
-                <button
-                  type="button"
-                  onClick={() => cycleStatus(goal.id)}
-                  title="Click to cycle status: Planned → In progress → Achieved"
-                  className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border text-[11px] font-medium tabular-nums transition-colors ${
-                    goal.status === 'achieved'
-                      ? 'border-sage bg-sage text-white'
-                      : goal.status === 'active'
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'border-[var(--border-strong)] text-[var(--ink-muted)] hover:border-[var(--ink)]'
-                  }`}
-                >
-                  {goal.status === 'achieved' ? <Check className="h-3.5 w-3.5" /> : idx + 1}
-                </button>
-
+            <div className="flex flex-col items-start gap-2.5 sm:items-end">
+              <label className="text-[12px] text-[var(--ink-muted)] sm:text-right">
+                Starting period
                 <input
-                  ref={(el) => {
-                    inputRefs.current[goal.id] = el;
-                  }}
                   type="text"
-                  value={goal.text}
-                  onChange={(e) => updateGoal(goal.id, { text: e.target.value })}
-                  placeholder={PLACEHOLDERS[idx % PLACEHOLDERS.length]}
-                  className={`font-serif-display min-w-[180px] flex-1 border-b border-[var(--border-strong)] bg-transparent pb-1 text-[18px] text-[var(--ink)] placeholder:text-[var(--ink-muted)]/80 focus-visible:border-[var(--accent)] focus-visible:outline-none ${
-                    goal.status === 'achieved' ? 'line-through decoration-[var(--ink-muted)]/60' : ''
-                  }`}
+                  value={startMonth}
+                  onChange={(e) => setStartMonth(e.target.value)}
+                  className="mt-0.5 block w-40 border-b border-[var(--border-strong)] bg-transparent px-1 py-1 text-base text-[var(--ink)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-right sm:text-[13px]"
                 />
+              </label>
+              <button
+                type="button"
+                onClick={handleExportTxt}
+                className="flex cursor-pointer items-center gap-1.5 rounded-[3px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-1.5 text-[12px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download .txt
+              </button>
+            </div>
+          </div>
 
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <select
-                    aria-label={`Target month for goal ${idx + 1}`}
-                    value={goal.month ?? ''}
-                    onChange={(e) =>
-                      updateGoal(goal.id, {
-                        month: e.target.value ? Number(e.target.value) : null,
-                      })
-                    }
-                    className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11px] text-[var(--ink-secondary)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40"
-                  >
-                    <option value="">Anytime</option>
-                    {Array.from({ length: 12 }, (_, m) => m + 1).map((m) => (
-                      <option key={m} value={m}>
-                        Month {m}
-                      </option>
-                    ))}
-                  </select>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--ink-secondary)]">
+            <span className="tabular-nums">
+              <strong className="font-medium text-[var(--ink)]">{achievedCount}</strong> achieved,{' '}
+              <strong className="font-medium text-[var(--ink)]">{activeCount}</strong> active,{' '}
+              <strong className="font-medium text-[var(--ink)]">{filledGoals.length}</strong> written
+            </span>
+            <span className="text-[12px] text-[var(--ink-muted)]">
+              Saved locally in this browser
+            </span>
+          </div>
+          <div className="mt-2 h-1 w-full overflow-hidden bg-[var(--border)]">
+            <div
+              className="h-full bg-sage transition-[width] duration-300"
+              style={{
+                width: `${filledGoals.length > 0 ? (achievedCount / filledGoals.length) * 100 : 0}%`,
+              }}
+            />
+          </div>
+        </div>
 
+        {/* Continuous Ruled Workbook Lines */}
+        <div className="divide-y divide-[var(--border)]">
+          {goals.map((goal, idx) => {
+            const isExpanded = expandedId === goal.id;
+            const smartScore = Object.values(goal.smartCheck).filter(Boolean).length;
+            const linkedFund = ART_FUNDAMENTALS.find((f) => f.id === goal.linkedFundamental);
+
+            return (
+              <div
+                key={goal.id}
+                ref={(el) => {
+                  rowRefs.current[goal.id] = el;
+                }}
+                className={`px-5 py-4 transition-colors sm:px-7 ${
+                  goal.status === 'achieved'
+                    ? 'bg-sage-soft/55'
+                    : goal.status === 'active'
+                      ? 'bg-[var(--accent-soft)]/35'
+                      : ''
+                }`}
+              >
+                <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
                   <button
                     type="button"
-                    onClick={() => setExpandedId(isExpanded ? null : goal.id)}
-                    className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium tabular-nums transition-colors ${
-                      isExpanded || smartScore > 0
-                        ? 'border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'border-[var(--border)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                    onClick={() => cycleStatus(goal.id)}
+                    title="Click to cycle status: Planned, Active, Achieved"
+                    className={`font-mono-meta flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] border text-[11px] font-medium tabular-nums transition-colors ${
+                      goal.status === 'achieved'
+                        ? 'border-sage bg-sage text-[var(--accent-ink)]'
+                        : goal.status === 'active'
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                          : 'border-[var(--border-strong)] text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
                     }`}
                   >
-                    SMART {smartScore > 0 ? `${smartScore}/5` : ''}
+                    {goal.status === 'achieved' ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      String(idx + 1).padStart(2, '0')
+                    )}
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={() => removeGoal(goal.id)}
-                    aria-label="Remove goal"
-                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Linked fundamental quick-jump */}
-              {linkedFund && (
-                <div className="mt-2.5 ml-9 flex flex-wrap items-center gap-2 text-[11.5px]">
-                  <span className="text-[var(--ink-muted)]">Linked lesson:</span>
-                  <button
-                    type="button"
-                    onClick={() => onOpenFundamental(linkedFund.id)}
-                    className="inline-flex cursor-pointer items-center gap-1 font-medium text-[var(--accent)] hover:underline"
-                  >
-                    {linkedFund.title}
-                    <ArrowRight className="h-3 w-3" />
-                  </button>
-                </div>
-              )}
-
-              {/* Expandable SMART check + link lesson + note */}
-              {isExpanded && (
-                <div className="mt-4 ml-0 space-y-3 border-t border-[var(--border)] pt-3.5 sm:ml-9">
-                  <div>
-                    <span className="font-mono-meta mb-2 block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-                      Make it SMART (check what applies)
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {(
-                        [
-                          { key: 'specific', label: 'Specific' },
-                          { key: 'measurable', label: 'Measurable' },
-                          { key: 'achievable', label: 'Achievable' },
-                          { key: 'relevant', label: 'Relevant' },
-                          { key: 'timebound', label: 'Time-bound' },
-                        ] as const
-                      ).map(({ key, label }) => {
-                        const checked = goal.smartCheck[key];
-                        return (
-                          <button
-                            key={key}
-                            type="button"
-                            onClick={() => toggleSmartKey(goal.id, key)}
-                            className={`flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11.5px] transition-colors ${
-                              checked
-                                ? 'border-sage bg-sage-soft font-medium text-[var(--ink)]'
-                                : 'border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
-                            }`}
-                          >
-                            {checked && <Check className="h-3 w-3 text-sage-ink" />}
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="text-[11.5px] text-[var(--ink-muted)]">
-                      Connect to a Fundamental lesson:
-                      <select
-                        value={goal.linkedFundamental ?? ''}
-                        onChange={(e) =>
-                          updateGoal(goal.id, {
-                            linkedFundamental: (e.target.value || undefined) as
-                              | FundamentalId
-                              | undefined,
-                          })
-                        }
-                        className="ml-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11.5px] text-[var(--ink)]"
-                      >
-                        <option value="">None</option>
-                        {ART_FUNDAMENTALS.map((f) => (
-                          <option key={f.id} value={f.id}>
-                            {f.order}. {f.title}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
 
                   <input
+                    ref={(el) => {
+                      inputRefs.current[goal.id] = el;
+                    }}
                     type="text"
-                    value={goal.note}
-                    onChange={(e) => updateGoal(goal.id, { note: e.target.value })}
-                    placeholder="How will you know you’ve made progress? (e.g. 6 colour-mixing pages in sketchbook)"
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)]/60 px-3 py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 sm:text-[12px]"
+                    value={goal.text}
+                    onChange={(e) => updateGoal(goal.id, { text: e.target.value })}
+                    placeholder={PLACEHOLDERS[idx % PLACEHOLDERS.length]}
+                    className={`font-serif-display min-w-[180px] flex-1 border-b border-[var(--border)] bg-transparent pb-1 text-[18px] text-[var(--ink)] placeholder:text-[var(--ink-muted)]/75 focus-visible:border-[var(--accent)] focus-visible:outline-none ${
+                      goal.status === 'achieved' ? 'line-through decoration-[var(--ink-muted)]/60' : ''
+                    }`}
                   />
-                </div>
-              )}
-            </div>
-          );
-        })}
 
-        <button
-          type="button"
-          onClick={addBlankGoal}
-          className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[var(--border-strong)] py-3 text-[12.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-        >
-          <Plus className="h-4 w-4" />
-          Add another goal
-        </button>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <select
+                      aria-label={`Target month for goal ${idx + 1}`}
+                      value={goal.month ?? ''}
+                      onChange={(e) =>
+                        updateGoal(goal.id, {
+                          month: e.target.value ? Number(e.target.value) : null,
+                        })
+                      }
+                      className="rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg)] px-2 py-1 text-base text-[var(--ink-secondary)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[12px]"
+                    >
+                      <option value="">Anytime</option>
+                      {Array.from({ length: 12 }, (_, m) => m + 1).map((m) => (
+                        <option key={m} value={m}>
+                          Month {m}
+                        </option>
+                      ))}
+                    </select>
+
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(isExpanded ? null : goal.id)}
+                      className={`cursor-pointer border-b pb-0.5 text-[12px] font-medium tabular-nums transition-colors ${
+                        isExpanded || smartScore > 0
+                          ? 'border-[var(--accent)] text-[var(--accent)]'
+                          : 'border-transparent text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      SMART{smartScore > 0 ? ` ${smartScore}/5` : ''}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => removeGoal(goal.id)}
+                      aria-label="Remove goal"
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[2px] text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {linkedFund && (
+                  <div className="mt-2 ml-10 flex flex-wrap items-center gap-2 text-[12px]">
+                    <span className="text-[var(--ink-muted)]">Lesson:</span>
+                    <button
+                      type="button"
+                      onClick={() => onOpenFundamental(linkedFund.id)}
+                      className="inline-flex cursor-pointer items-center gap-1 border-b border-[var(--accent)]/40 font-medium text-[var(--accent)] hover:border-[var(--accent)]"
+                    >
+                      {linkedFund.title}
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  </div>
+                )}
+
+                {isExpanded && (
+                  <div className="mt-4 ml-0 space-y-3 border-t border-[var(--border)] pt-3.5 sm:ml-10">
+                    <div>
+                      <span className="mb-2 block text-[12px] font-medium text-[var(--ink-muted)]">
+                        SMART stamp check
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {(
+                          [
+                            { key: 'specific', label: 'Specific', letter: 'S' },
+                            { key: 'measurable', label: 'Measurable', letter: 'M' },
+                            { key: 'achievable', label: 'Achievable', letter: 'A' },
+                            { key: 'relevant', label: 'Relevant', letter: 'R' },
+                            { key: 'timebound', label: 'Time-bound', letter: 'T' },
+                          ] as const
+                        ).map(({ key, label, letter }) => {
+                          const checked = goal.smartCheck[key];
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => toggleSmartKey(goal.id, key)}
+                              className={`flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-[12px] transition-colors ${
+                                checked
+                                  ? 'border-sage bg-sage-soft font-medium text-[var(--ink)]'
+                                  : 'border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
+                              }`}
+                            >
+                              <span
+                                className={`font-mono-meta flex h-4 w-4 items-center justify-center border text-[11px] ${
+                                  checked
+                                    ? 'border-sage bg-sage text-[var(--accent-ink)]'
+                                    : 'border-[var(--border-strong)] text-[var(--ink-muted)]'
+                                }`}
+                              >
+                                {letter}
+                              </span>
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="text-[12px] text-[var(--ink-muted)]">
+                        Link fundamental:
+                        <select
+                          value={goal.linkedFundamental ?? ''}
+                          onChange={(e) =>
+                            updateGoal(goal.id, {
+                              linkedFundamental: (e.target.value || undefined) as
+                                | FundamentalId
+                                | undefined,
+                            })
+                          }
+                          className="ml-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1 text-base text-[var(--ink)] sm:text-[12px]"
+                        >
+                          <option value="">None</option>
+                          {ART_FUNDAMENTALS.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.order}. {f.title}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={goal.note}
+                      onChange={(e) => updateGoal(goal.id, { note: e.target.value })}
+                      placeholder="How will you measure progress? (e.g. 6 mixing pages in sketchbook)"
+                      className="w-full border-b border-[var(--border-strong)] bg-transparent px-0.5 py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none sm:text-[13px]"
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          <div className="px-5 py-3.5 sm:px-7">
+            <button
+              type="button"
+              onClick={addBlankGoal}
+              className="inline-flex cursor-pointer items-center gap-1.5 border-b border-transparent pb-0.5 text-[13px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add blank line
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* 1-click Inspiration Chips */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)]/55 p-4">
-        <span className="font-mono-meta mb-2.5 flex items-center gap-1.5 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-          <Sparkles className="h-3 w-3 text-[var(--accent)]" />
-          Need ideas? Tap any goal to add it
+      {/* Slash-separated editorial prompt ideas (zero pill chip soup) */}
+      <div className="border-t border-b border-[var(--border)] py-4">
+        <span className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-muted)]">
+          <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
+          Prompts to borrow (click to add)
         </span>
-        <div className="flex flex-wrap gap-1.5">
-          {SUGGESTED_GOALS.map((item) => (
-            <button
-              key={item.text}
-              type="button"
-              onClick={() => addSuggestedGoal(item)}
-              className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1 text-[11.5px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              + {item.text}
-            </button>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] leading-[1.5]">
+          {SUGGESTED_GOALS.map((item, i) => (
+            <span key={item.text} className="inline-flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => addSuggestedGoal(item)}
+                className="cursor-pointer border-b border-transparent text-left text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                {item.text}
+              </button>
+              {i < SUGGESTED_GOALS.length - 1 && (
+                <span aria-hidden="true" className="text-[var(--border-strong)]">
+                  /
+                </span>
+              )}
+            </span>
           ))}
         </div>
       </div>
 
-      {/* Calm 12-Month Pace Overview — clickable to jump to or add a goal for that month */}
+      {/* Collapsed-border 6x2 Annual Ledger Table */}
       <div>
-        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-            12-month pace overview · click any month to focus or add
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[12px] font-medium text-[var(--ink-muted)]">
+            Annual ledger (click any month to focus or add)
           </span>
-          <span className="flex items-center gap-3 text-[11px] text-[var(--ink-muted)]">
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full border border-[var(--ink-muted)]" />
+          <span className="flex flex-wrap items-center gap-3.5 text-[12px] text-[var(--ink-muted)]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 border border-[var(--ink-muted)]" />
               Blank
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-[var(--ink-secondary)]" />
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 bg-[var(--ink-secondary)]" />
               Planned
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 bg-[var(--cedar)]" />
               Active
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-sage" />
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 bg-sage" />
               Achieved
             </span>
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+
+        <div className="grid grid-cols-3 border-t border-l border-[var(--border-strong)] bg-[var(--surface-elevated)] sm:grid-cols-6">
           {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
             const assignedGoals = goals.filter((g) => g.month === m);
             const filledMonthGoals = assignedGoals.filter((g) => g.text.trim().length > 0);
@@ -580,38 +600,38 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
                 aria-label={ariaDesc}
                 title={
                   filledMonthGoals.length > 0
-                    ? filledMonthGoals.map((g) => g.text).join(' • ')
+                    ? filledMonthGoals.map((g) => g.text).join('; ')
                     : assignedGoals.length > 0
                       ? `Month ${m}: blank goal slot`
                       : `Add a goal for Month ${m}`
                 }
-                className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-colors hover:border-[var(--accent)] ${
+                className={`flex cursor-pointer flex-col items-center justify-center border-r border-b border-[var(--border-strong)] p-3 text-center transition-colors hover:bg-[var(--accent-soft)] ${
                   allDone
-                    ? 'border-sage bg-sage-soft'
+                    ? 'bg-sage-soft'
                     : assignedGoals.length > 0
-                      ? 'border-[var(--accent)]/40 bg-[var(--surface-elevated)]'
-                      : 'border-[var(--border)] bg-[var(--bg)]/45'
+                      ? 'bg-[var(--surface)]'
+                      : 'bg-transparent'
                 }`}
               >
-                <span className="font-mono-meta block text-[11px] tabular-nums text-[var(--ink-muted)]">
+                <span className="font-mono-meta block text-[12px] tabular-nums text-[var(--ink-secondary)]">
                   M{m}
                 </span>
-                <span className="mt-1 flex min-h-[18px] items-center justify-center gap-1">
+                <span className="mt-1.5 flex min-h-[16px] items-center justify-center gap-1">
                   {assignedGoals.length === 0 ? (
-                    <span className="text-[11px] text-[var(--ink-muted)]">+</span>
+                    <span className="text-[12px] text-[var(--ink-muted)]">+</span>
                   ) : (
                     assignedGoals.map((g) => {
                       const isBlank = g.text.trim().length === 0;
                       return (
                         <span
                           key={g.id}
-                          className={`h-2 w-2 rounded-full ${
+                          className={`h-2 w-2 ${
                             isBlank
                               ? 'border border-[var(--ink-muted)] bg-transparent'
                               : g.status === 'achieved'
                                 ? 'bg-sage'
                                 : g.status === 'active'
-                                  ? 'bg-[var(--accent)]'
+                                  ? 'bg-[var(--cedar)]'
                                   : 'bg-[var(--ink-secondary)]'
                           }`}
                         />

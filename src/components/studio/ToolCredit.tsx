@@ -9,17 +9,15 @@ interface ToolCreditProps {
 
 export function ToolCredit({ name, url, description, creator }: ToolCreditProps) {
   return (
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 px-4 py-3 text-[12px]">
-      <div className="max-w-2xl leading-relaxed text-[var(--ink-secondary)]">
-        <span className="font-mono-meta mr-2 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-          Credit
-        </span>
+    <div className="mt-8 flex flex-wrap items-baseline justify-between gap-3 border-t border-[var(--border)] pt-4 text-[12px]">
+      <div className="max-w-[65ch] leading-[1.55] text-[var(--ink-secondary)]">
+        <span className="mr-2 font-medium text-[var(--ink-muted)]">Colophon / credit:</span>
         Inspired by{' '}
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-[var(--ink)] underline decoration-[var(--accent)]/60 underline-offset-2 hover:text-[var(--accent)]"
+          className="font-medium text-[var(--ink)] underline decoration-[var(--accent)]/60 hover:text-[var(--accent)]"
         >
           {name}
         </a>
@@ -29,7 +27,7 @@ export function ToolCredit({ name, url, description, creator }: ToolCreditProps)
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-1 text-[11.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        className="inline-flex shrink-0 items-center gap-1 border-b border-[var(--border-strong)] pb-0.5 text-[12px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
       >
         <span>Visit {name}</span>
         <ArrowUpRight className="h-3 w-3" />

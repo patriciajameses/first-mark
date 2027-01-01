@@ -100,8 +100,8 @@ export function CharacterLabTool({ onSendToCard }: CharacterLabToolProps) {
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[240px_1fr]">
         {/* Live Shape Language Silhouette Preview */}
-        <div className="flex flex-col items-center justify-between rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-4">
-          <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+        <div className="folio-sheet flex flex-col items-center justify-between p-4">
+          <span className="text-[12px] font-medium text-[var(--ink-muted)]">
             Silhouette preview
           </span>
           <svg viewBox="0 0 180 220" className="h-[220px] w-full">
@@ -161,7 +161,7 @@ export function CharacterLabTool({ onSendToCard }: CharacterLabToolProps) {
               }`}
             >
               <div>
-                <span className="font-mono-meta block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                <span className="block text-[12px] font-medium text-[var(--ink-muted)]">
                   {label}
                 </span>
                 <span className="text-[13px] capitalize text-[var(--ink)]">{value}</span>

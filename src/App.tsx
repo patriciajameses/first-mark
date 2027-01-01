@@ -9,7 +9,6 @@ import {
   Moon,
   RefreshCw,
   SlidersHorizontal,
-  Sparkles,
   Sun,
   ThumbsDown,
   X,
@@ -460,7 +459,7 @@ export default function App() {
       skippedStyles: prev.skippedStyles.filter((s) => s !== currentPrompt.style),
       likedCount: prev.likedCount + 1,
     }));
-    showToast(`Saved · boosted "${currentPrompt.vibe}"`);
+    showToast(`Saved. Showing more “${currentPrompt.vibe}”.`);
   }, [saved, currentPrompt, showToast]);
 
   const handleSkipVibe = useCallback(() => {
@@ -481,7 +480,7 @@ export default function App() {
     };
     setTaste(nextTaste);
     setLocks(EMPTY_LOCKS);
-    showToast(`Not my vibe — skipped "${vibe}"`);
+    showToast(`Skipped “${vibe}” prompts`);
     handleRoll({ ignoreLocks: true, countAsSkip: false, nextTaste });
   }, [currentPrompt, taste, handleRoll, showToast]);
 
@@ -526,7 +525,7 @@ export default function App() {
   }, []);
 
   const handleSaveLogEntry = useCallback(
-    (skills: string[], note: string) => {
+    (skills: string[], note: string, sessionKind: 'study' | 'play' = 'study') => {
       const entry: SketchbookLogEntry = {
         id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
         promptId: currentPrompt.id,
@@ -535,6 +534,7 @@ export default function App() {
         minutes: elapsedMinutesForLog,
         skills,
         note,
+        sessionKind,
         completedAt: Date.now(),
       };
       setLogEntries((prev) => [entry, ...prev]);
@@ -911,18 +911,18 @@ export default function App() {
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
-      {/* Calm 4-destination top header */}
-      <header className="relative z-20 mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-5 pt-5 pb-2 sm:px-6">
+      {/* Calm editorial masthead (2-row pocket-zine layout on mobile) */}
+      <header className="relative z-20 mx-auto w-full max-w-5xl border-b border-[var(--border)] px-5 pt-4 pb-0 sm:px-6 sm:pt-5">
         {focusMode && route === 'prompt' ? (
-          <>
-            <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
-              Focus session · {INTENT_META[currentPrompt.intent].cardLabel}
+          <div className="flex items-center justify-between gap-3 pb-3.5">
+            <span className="text-[12px] font-medium text-[var(--ink-muted)]">
+              Focus timer, {INTENT_META[currentPrompt.intent].cardLabel.toLowerCase()}
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleOpenLogModal}
-                className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-xs text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="flex cursor-pointer items-center gap-1.5 rounded-[3px] bg-[var(--accent)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90"
               >
                 <Check className="h-3.5 w-3.5" />
                 <span>Done</span>
@@ -933,100 +933,148 @@ export default function App() {
                   setFocusMode(false);
                   setTimerRunning(false);
                 }}
-                className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3.5 py-1.5 text-xs text-[var(--ink-secondary)] backdrop-blur-sm transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                className="flex cursor-pointer items-center gap-1.5 border-b border-transparent px-2 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
               >
                 <X className="h-3.5 w-3.5" />
-                <span>Exit focus</span>
+                <span>Exit</span>
               </button>
             </div>
-          </>
+          </div>
         ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => navigate('prompt')}
-              className="flex cursor-pointer items-center gap-2.5 text-left"
-              title="DIY Art School — Home"
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex items-center justify-between pb-3 sm:pb-3.5">
+              <button
+                type="button"
+                onClick={() => navigate('prompt')}
+                className="group flex cursor-pointer items-center gap-2.5 text-left"
+                title="DIY Art School, home"
+              >
+                {/* Restrained square hanko seal mark */}
+                <svg
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 22 22"
+                  className="shrink-0"
+                >
+                  <rect
+                    x="1"
+                    y="1"
+                    width="20"
+                    height="20"
+                    rx="2"
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth="1.5"
+                  />
+                  <path
+                    d="M6.5 16L11 5.5L15.5 16M8.2 12.6h5.6"
+                    stroke="var(--accent)"
+                    strokeWidth="1.4"
+                    fill="none"
+                    strokeLinecap="square"
+                  />
+                </svg>
+                <span className="font-serif-display text-[19px] font-medium tracking-[-0.01em] text-[var(--ink)]">
+                  DIY Art School
+                </span>
+              </button>
+
+              <div className="flex items-center gap-1 sm:hidden">
+                <button
+                  type="button"
+                  onClick={() => setTheme((t) => (t === 'paper' ? 'night' : 'paper'))}
+                  aria-label={
+                    theme === 'paper' ? 'Switch to night mode' : 'Switch to paper mode'
+                  }
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+                >
+                  {theme === 'paper' ? (
+                    <Moon className="h-4 w-4" />
+                  ) : (
+                    <Sun className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <nav
+              aria-label="Primary navigation"
+              className="flex items-center justify-between border-t border-[var(--border)] sm:justify-end sm:gap-5 sm:border-t-0"
             >
-              <span
-                aria-hidden="true"
-                className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--accent)]"
-              />
-              <span className="font-serif-display text-[19px] tracking-tight text-[var(--ink)]">
-                diy art school
-              </span>
-            </button>
+              <div className="flex items-center gap-5 sm:gap-6">
+                {(
+                  [
+                    { id: 'prompt', label: 'Prompt' },
+                    { id: 'learn', label: 'Learn' },
+                    { id: 'studio', label: 'Studio' },
+                  ] as const
+                ).map((item) => {
+                  const active = route === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => navigate(item.id)}
+                      className={`-mb-px cursor-pointer border-b-2 pt-2.5 pb-3 text-[13px] transition-colors focus-visible:outline-offset-[-3px] sm:pt-1 sm:pb-3.5 ${
+                        active
+                          ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                          : 'border-transparent text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
 
-            <nav aria-label="Primary navigation" className="flex items-center gap-0.5 sm:gap-1">
-              {(
-                [
-                  { id: 'prompt', label: 'Prompt' },
-                  { id: 'learn', label: 'Learn' },
-                  { id: 'studio', label: 'Studio' },
-                ] as const
-              ).map((item) => {
-                const active = route === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => navigate(item.id)}
-                    className={`cursor-pointer rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors sm:text-[13px] ${
-                      active
-                        ? 'bg-[var(--ink)] text-[var(--bg)]'
-                        : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerTab(logEntries.length > 0 ? 'log' : 'saved');
+                    setDrawerOpen(true);
+                  }}
+                  aria-label="Journal: saved prompts, sketchbook log, and preferences"
+                  className="-mb-px cursor-pointer border-b-2 border-transparent pt-2.5 pb-3 text-[13px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] focus-visible:outline-offset-[-3px] sm:pt-1 sm:pb-3.5"
+                >
+                  <span>Journal</span>
+                  {journalCount > 0 && (
+                    <sup className="font-mono-meta ml-0.5 text-[11px] tabular-nums text-[var(--accent)]">
+                      {journalCount}
+                    </sup>
+                  )}
+                </button>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerTab(logEntries.length > 0 ? 'log' : 'saved');
-                  setDrawerOpen(true);
-                }}
-                aria-label="Journal — Saved prompts, Sketchbook Log, and Taste Profile"
-                className="flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-[12.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] sm:text-[13px]"
-              >
-                <span>Journal</span>
-                {journalCount > 0 && (
-                  <span className="font-mono-meta tabular-nums rounded-full bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--ink-muted)]">
-                    {journalCount}
-                  </span>
-                )}
-              </button>
+              <div className="hidden items-center gap-1 pb-2.5 sm:flex sm:pl-2">
+                <button
+                  type="button"
+                  onClick={() => setTheme((t) => (t === 'paper' ? 'night' : 'paper'))}
+                  aria-label={
+                    theme === 'paper' ? 'Switch to night mode' : 'Switch to paper mode'
+                  }
+                  title={theme === 'paper' ? 'Evening desk (dark)' : 'Kozo paper (light)'}
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+                >
+                  {theme === 'paper' ? (
+                    <Moon className="h-4 w-4" />
+                  ) : (
+                    <Sun className="h-4 w-4" />
+                  )}
+                </button>
 
-              <button
-                type="button"
-                onClick={() => setTheme((t) => (t === 'paper' ? 'night' : 'paper'))}
-                aria-label={
-                  theme === 'paper' ? 'Switch to night mode' : 'Switch to paper mode'
-                }
-                title={theme === 'paper' ? 'Studio night' : 'Warm paper'}
-                className="ml-0.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
-              >
-                {theme === 'paper' ? (
-                  <Moon className="h-4 w-4" />
-                ) : (
-                  <Sun className="h-4 w-4" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShortcutsOpen(true)}
-                aria-label="Keyboard shortcuts"
-                title="Shortcuts (?)"
-                className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] sm:flex"
-              >
-                <HelpCircle className="h-4 w-4" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setShortcutsOpen(true)}
+                  aria-label="Keyboard shortcuts"
+                  title="Shortcuts (?)"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[3px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+                >
+                  <HelpCircle className="h-4 w-4" />
+                </button>
+              </div>
             </nav>
-          </>
+          </div>
         )}
       </header>
 
@@ -1072,74 +1120,71 @@ export default function App() {
       ) : (
         <main
           id="main-content"
-          className={`relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-6 ${
+          className={`relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 sm:px-8 ${
             focusMode ? 'py-4 sm:py-6' : 'py-5 sm:py-8'
           }`}
         >
-          {/* Quiet Session Summary Pill */}
+          {/* Quiet session line (no floating pill) */}
           {!focusMode && (
             <button
               type="button"
               onClick={() => setShowSetup(true)}
-              className="mb-5 flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-[12px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+              className="mb-5 flex cursor-pointer items-center gap-2 border-b border-[var(--border)] pb-1 text-[13px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]"
               title="Change intent, time, or tools"
             >
-              <span>{INTENT_META[activePrefs.intent].label}</span>
-              <span className="text-[var(--ink-muted)]">·</span>
-              <span>{TIME_META[activePrefs.time].label}</span>
-              <span className="text-[var(--ink-muted)]">·</span>
-              <span>{TOOL_META[activePrefs.tool].shortLabel}</span>
-              <SlidersHorizontal className="ml-1 h-3 w-3 text-[var(--ink-muted)]" />
+              <span>
+                {INTENT_META[activePrefs.intent].label}, {TIME_META[activePrefs.time].label},{' '}
+                {TOOL_META[activePrefs.tool].shortLabel}
+              </span>
+              <SlidersHorizontal className="h-3 w-3 text-[var(--ink-muted)]" />
             </button>
           )}
 
-          {/* The ONE Tailored Card */}
+          {/* Open Folio Sheet (with registration crop-marks in normal view) */}
           <section
             aria-live="polite"
-            className={`relative w-full rounded-[28px] border border-[var(--border)] bg-[var(--surface-elevated)] px-6 transition-[max-width,padding,background-color,border-color,box-shadow] duration-500 ${
+            className={`relative w-full transition-[max-width,padding,background-color,border-color] duration-300 ${
               focusMode
-                ? 'max-w-2xl border-transparent bg-transparent py-6 shadow-none sm:px-10 sm:py-8'
-                : 'py-7 sm:px-11 sm:py-10'
+                ? 'max-w-2xl border-transparent bg-transparent py-6 sm:px-8 sm:py-8'
+                : 'folio-sheet reg-marks px-5 py-6 sm:px-10 sm:py-9'
             }`}
-            style={{
-              boxShadow: focusMode ? 'none' : 'var(--shadow-card)',
-            }}
           >
-            {/* Card top metadata + labeled Go deeper / Save / Not my vibe / Copy */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
-                <span className="whitespace-nowrap">
-                  {INTENT_META[currentPrompt.intent].cardLabel} · {currentPrompt.vibe}
+            {/* Card top metadata + plain underlined studio actions */}
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3.5">
+              <div className="flex flex-wrap items-baseline gap-2.5 text-[12px]">
+                <span className="font-medium text-[var(--ink)]">
+                  {INTENT_META[currentPrompt.intent].cardLabel}
                 </span>
+                <span className="text-[var(--ink-muted)]">{currentPrompt.vibe}</span>
                 {anyLocked && !focusMode && (
-                  <span className="ml-2 whitespace-nowrap tabular-nums text-[var(--accent)]">
-                    · {Object.values(locks).filter(Boolean).length} locked
+                  <span className="tabular-nums text-[var(--accent)]">
+                    {Object.values(locks).filter(Boolean).length} locked
                   </span>
                 )}
-              </span>
+              </div>
 
               {!focusMode && (
-                <div className="flex flex-wrap items-center gap-1">
+                <div className="flex flex-wrap items-center gap-4 text-[12px]">
                   <button
                     type="button"
                     onClick={() => setGoDeeperOpen(true)}
-                    aria-label="Go deeper — style breakdown, artists, books and supplies"
-                    title="DIY Art School (G)"
-                    className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border)] px-2.5 text-[11.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)]/60 hover:text-[var(--accent)]"
+                    aria-label="Study notes for this prompt"
+                    title="Study notes (G)"
+                    className="flex cursor-pointer items-center gap-1.5 border-b border-transparent pb-0.5 font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
                     <GraduationCap className="h-3.5 w-3.5" />
-                    <span>Go deeper</span>
+                    <span>Study notes</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleToggleSave}
                     aria-label={isSaved ? 'Remove saved prompt' : 'Save prompt'}
-                    title={isSaved ? 'Saved (S)' : 'Save & boost this vibe (S)'}
-                    className={`flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[11.5px] font-medium transition-colors ${
+                    title={isSaved ? 'Saved (S)' : 'Save prompt (S)'}
+                    className={`flex cursor-pointer items-center gap-1 border-b pb-0.5 font-medium transition-colors ${
                       isSaved
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
+                        ? 'border-[var(--accent)] text-[var(--accent)]'
+                        : 'border-transparent text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
                     }`}
                   >
                     <Bookmark
@@ -1152,12 +1197,12 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleSkipVibe}
-                    aria-label={`Not my vibe — skip ${currentPrompt.vibe}`}
-                    title={`Teach the tool to skip "${currentPrompt.vibe}" and this style (V)`}
-                    className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border)] px-2.5 text-[11.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
+                    aria-label={`Skip this style: ${currentPrompt.vibe}`}
+                    title={`Skip "${currentPrompt.vibe}" prompts (V)`}
+                    className="flex cursor-pointer items-center gap-1 border-b border-transparent pb-0.5 font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
                   >
                     <ThumbsDown className="h-3 w-3" />
-                    <span>Not my vibe</span>
+                    <span>Skip style</span>
                   </button>
 
                   <button
@@ -1165,7 +1210,7 @@ export default function App() {
                     onClick={handleCopyPrompt}
                     aria-label="Copy prompt"
                     title="Copy prompt (C)"
-                    className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[3px] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>
@@ -1173,13 +1218,13 @@ export default function App() {
               )}
             </div>
 
-            {/* Prompt Headline */}
+            {/* Prompt Headline (Shippori Mincho, balanced, zero decorative italics) */}
             <div key={promptKey} className="animate-prompt-reveal">
               <h1
                 className={`font-serif-display text-balance font-normal tracking-[-0.015em] text-[var(--ink)] ${
                   focusMode
                     ? 'text-center text-[28px] leading-[1.3] sm:text-[38px]'
-                    : 'text-[24px] leading-[1.32] sm:text-[32px]'
+                    : 'max-w-[34ch] text-[25px] leading-[1.32] sm:text-[33px]'
                 }`}
               >
                 {currentPrompt.sentence}
@@ -1187,27 +1232,27 @@ export default function App() {
 
               {focusMode ? (
                 <div className="mt-7 flex flex-col items-center gap-4">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-4 py-1.5 text-[13px] text-[var(--ink)]">
-                    <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase">
-                      Constraint
+                  <div className="border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-2 text-[14px] text-[var(--ink)]">
+                    <span className="mr-2 text-[12px] font-medium text-[var(--accent)]">
+                      Constraint:
                     </span>
                     <span>{currentPrompt.constraint}</span>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     {currentPrompt.palette.colors.map((hex) => (
                       <button
                         key={hex}
                         type="button"
                         onClick={() => handleCopyHex(hex)}
                         title={`Copy ${hex}`}
-                        className="h-5 w-5 cursor-pointer rounded-full border border-[var(--border-strong)] transition-transform hover:scale-110"
+                        className="h-5 w-8 cursor-pointer rounded-[2px] border border-[var(--border-strong)] transition-opacity hover:opacity-85"
                         style={{ backgroundColor: hex }}
                       >
                         <span className="sr-only">Copy {hex}</span>
                       </button>
                     ))}
-                    <span className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
+                    <span className="text-[12px] text-[var(--ink-muted)]">
                       {currentPrompt.palette.name}
                     </span>
                   </div>
@@ -1259,39 +1304,34 @@ export default function App() {
             )}
           </section>
 
-          {/* Anti-paralysis gentle nudge */}
+          {/* Anti-paralysis gentle note */}
           {showNudge && (
-            <div className="mt-4 flex w-full max-w-xl items-center justify-between gap-3 rounded-2xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-4 py-3 text-[13px] text-[var(--ink)]">
-              <div className="flex items-start gap-2.5">
-                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
-                <p className="leading-snug text-[var(--ink-secondary)]">
-                  Overthinking it?{' '}
-                  <strong className="font-medium text-[var(--ink)]">Lock</strong> one part you like and tap{' '}
-                  <strong className="font-medium text-[var(--ink)]">Swap</strong>, or hit{' '}
-                  <button
-                    type="button"
-                    onClick={handleJustStart}
-                    className="cursor-pointer font-medium text-[var(--ink)] underline decoration-[var(--accent)] underline-offset-2"
-                  >
-                    Start ({currentTimerMinutes}m)
-                  </button>
-                  .
-                </p>
-              </div>
+            <div className="mt-5 flex w-full max-w-2xl items-center justify-between gap-3 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3 text-[13px] text-[var(--ink)]">
+              <p className="leading-[1.45] text-[var(--ink-secondary)]">
+                Lock a part you like and swap the rest, or{' '}
+                <button
+                  type="button"
+                  onClick={handleJustStart}
+                  className="cursor-pointer font-medium text-[var(--ink)] underline decoration-[var(--accent)] underline-offset-2"
+                >
+                  start a {currentTimerMinutes}-minute study
+                </button>
+                .
+              </p>
               <button
                 type="button"
                 onClick={() => setNudgeDismissed(true)}
                 aria-label="Dismiss tip"
-                className="shrink-0 cursor-pointer rounded-full p-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                className="shrink-0 cursor-pointer rounded-[3px] p-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
           )}
 
-          {/* Decluttered bottom card actions (no duplicate Focus pill!) */}
+          {/* Crisp flat bottom action row + real keycaps */}
           {!focusMode && (
-            <div className="mt-5 flex w-full flex-col items-center gap-3">
+            <div className="mt-6 flex w-full flex-col items-center gap-3.5">
               <div className="flex items-center justify-center gap-2.5">
                 <button
                   type="button"
@@ -1299,7 +1339,7 @@ export default function App() {
                   disabled={history.length === 0}
                   aria-label="Previous prompt"
                   title="Previous prompt (←)"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition-[background-color,border-color,color,opacity] hover:border-[var(--border-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-35"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-[3px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] transition-[background-color,border-color,color,opacity] hover:border-[var(--ink)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </button>
@@ -1307,35 +1347,48 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleRoll()}
-                  className="group flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-[13.5px] font-medium text-[var(--bg)] transition-opacity hover:opacity-90 active:scale-[0.98]"
+                  className="flex h-10 cursor-pointer items-center gap-2 rounded-[3px] bg-[var(--ink)] px-6 text-[13px] font-medium text-[var(--bg)] transition-opacity hover:opacity-90 active:scale-[0.985]"
                 >
-                  <RefreshCw className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-180" />
+                  <RefreshCw className="h-3.5 w-3.5" />
                   <span>{anyLocked ? 'Swap unlocked' : 'New prompt'}</span>
                 </button>
               </div>
 
-              <p className="font-mono-meta hidden text-[11px] text-[var(--ink-muted)] sm:block">
-                <span className="text-[var(--ink-secondary)]">space</span> new ·{' '}
-                <span className="text-[var(--ink-secondary)]">g</span> go deeper ·{' '}
-                <span className="text-[var(--ink-secondary)]">s</span> save ·{' '}
-                <span className="text-[var(--ink-secondary)]">l</span> learn ·{' '}
-                <span className="text-[var(--ink-secondary)]">p</span> studio
-              </p>
+              <div className="hidden items-center gap-4 text-[12px] text-[var(--ink-muted)] sm:flex">
+                <span>
+                  <kbd className="font-mono-meta mr-1 rounded-[2px] border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">Space</kbd>
+                  new
+                </span>
+                <span>
+                  <kbd className="font-mono-meta mr-1 rounded-[2px] border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">G</kbd>
+                  notes
+                </span>
+                <span>
+                  <kbd className="font-mono-meta mr-1 rounded-[2px] border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">S</kbd>
+                  save
+                </span>
+                <span>
+                  <kbd className="font-mono-meta mr-1 rounded-[2px] border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">L</kbd>
+                  learn
+                </span>
+                <span>
+                  <kbd className="font-mono-meta mr-1 rounded-[2px] border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">P</kbd>
+                  studio
+                </span>
+              </div>
             </div>
           )}
         </main>
       )}
 
-      {/* Quiet footer */}
+      {/* Quiet footer (only show when on prompt setup or with plain hint) */}
       <footer
-        className={`relative z-10 mx-auto w-full max-w-5xl px-6 pb-5 text-center transition-opacity duration-300 ${
+        className={`relative z-10 mx-auto w-full max-w-5xl px-6 pb-5 text-center transition-opacity duration-200 ${
           focusMode && route === 'prompt' ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
       >
         <p className="text-[12px] text-[var(--ink-muted)]">
-          {route === 'prompt' && showSetup
-            ? 'One card at a time. No endless scrolling.'
-            : INTENT_META[activePrefs.intent].hint}
+          {route === 'prompt' && !showSetup ? INTENT_META[activePrefs.intent].hint : ''}
         </p>
       </footer>
 
@@ -1344,7 +1397,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="animate-toast-in fixed bottom-5 left-1/2 z-50 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--bg)] shadow-lg sm:top-5 sm:bottom-auto"
+          className="animate-toast-in fixed bottom-5 left-1/2 z-50 rounded-[3px] bg-[var(--ink)] px-4 py-2 text-[12px] font-medium text-[var(--bg)] sm:top-5 sm:bottom-auto"
         >
           {toast}
         </div>

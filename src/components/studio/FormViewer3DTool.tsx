@@ -333,7 +333,7 @@ export function FormViewer3DTool() {
       </div>
 
       {/* Interactive 3D Viewport */}
-      <div className="relative overflow-hidden rounded-2xl border border-[var(--border-strong)]">
+      <div className="relative overflow-hidden rounded-[3px] border border-[var(--border-strong)]">
         <canvas
           ref={canvasRef}
           width={680}
@@ -352,7 +352,7 @@ export function FormViewer3DTool() {
       {/* Inspector view modes + light rig */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4">
-          <span className="font-mono-meta mb-2 block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="mb-2 block text-[12px] font-medium text-[var(--ink-muted)]">
             Model inspector mode
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -397,7 +397,7 @@ export function FormViewer3DTool() {
         </div>
 
         <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4">
-          <span className="font-mono-meta flex items-center gap-1.5 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-muted)]">
             <Sun className="h-3 w-3" />
             Rotate light source
           </span>

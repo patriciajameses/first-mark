@@ -37,8 +37,8 @@ export function ScaleComposerTool() {
       {/* Granular Vishopper-style filter strip */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-3">
-          <span className="font-mono-meta mb-1.5 block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-            Pose &amp; activity
+          <span className="mb-1.5 block text-[12px] font-medium text-[var(--ink-muted)]">
+            Pose and activity
           </span>
           <div className="flex flex-wrap gap-1">
             {(['standing', 'walking', 'sitting', 'leaning', 'running'] as PoseType[]).map((p) => (
@@ -59,7 +59,7 @@ export function ScaleComposerTool() {
         </div>
 
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-3">
-          <span className="font-mono-meta mb-1.5 block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="mb-1.5 block text-[12px] font-medium text-[var(--ink-muted)]">
             View angle
           </span>
           <div className="flex flex-wrap gap-1">
@@ -81,7 +81,7 @@ export function ScaleComposerTool() {
         </div>
 
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-3">
-          <span className="font-mono-meta mb-1.5 block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="mb-1.5 block text-[12px] font-medium text-[var(--ink-muted)]">
             Lighting direction
           </span>
           <div className="flex flex-wrap gap-1">
@@ -104,7 +104,7 @@ export function ScaleComposerTool() {
       </div>
 
       {/* Live Architectural Scale Stage */}
-      <div className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)]">
+      <div className="overflow-hidden rounded-[3px] border border-[var(--border-strong)] bg-[var(--surface-elevated)]">
         <svg viewBox="0 0 420 200" className="h-[240px] w-full">
           {/* Sky/ground split */}
           <rect x="0" y="0" width="420" height={horizonY} fill="var(--bg)" />
@@ -124,7 +124,7 @@ export function ScaleComposerTool() {
               <rect x="0" y="0" width="58" height="110" fill="none" stroke="var(--ink-muted)" strokeWidth="2" />
               <rect x="8" y="8" width="42" height="102" fill="var(--surface)" stroke="var(--border-strong)" strokeWidth="1" />
               <circle cx="44" cy="60" r="2.2" fill="var(--ink-muted)" />
-              <text x="29" y="-6" textAnchor="middle" className="fill-[var(--ink-muted)] text-[9px]">Doorway · 2.1m</text>
+              <text x="29" y="-6" textAnchor="middle" className="fill-[var(--ink-muted)] text-[10px]">Doorway 2.1m</text>
             </g>
           )}
           {anchor === 'bench' && (
@@ -132,14 +132,14 @@ export function ScaleComposerTool() {
               <rect x="0" y="0" width="90" height="10" rx="2" fill="var(--ink-muted)" opacity="0.55" />
               <rect x="8" y="10" width="6" height="26" fill="var(--ink-muted)" />
               <rect x="76" y="10" width="6" height="26" fill="var(--ink-muted)" />
-              <text x="45" y="-6" textAnchor="middle" className="fill-[var(--ink-muted)] text-[9px]">Bench · 0.45m high</text>
+              <text x="45" y="-6" textAnchor="middle" className="fill-[var(--ink-muted)] text-[10px]">Bench 0.45m</text>
             </g>
           )}
           {anchor === 'lamp' && (
             <g transform="translate(132, 26)">
               <line x1="0" y1="0" x2="0" y2="144" stroke="var(--ink-muted)" strokeWidth="3.5" />
               <circle cx="0" cy="0" r="8" fill="var(--accent)" opacity="0.8" />
-              <text x="16" y="12" className="fill-[var(--ink-muted)] text-[9px]">Streetlamp · 3.2m</text>
+              <text x="16" y="12" className="fill-[var(--ink-muted)] text-[10px]">Streetlamp 3.2m</text>
             </g>
           )}
 
