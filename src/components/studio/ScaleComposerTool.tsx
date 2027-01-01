@@ -37,7 +37,7 @@ export function ScaleComposerTool() {
       {/* Granular Vishopper-style filter strip */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-3">
-          <span className="font-mono-meta mb-1.5 block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta mb-1.5 block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             Pose &amp; activity
           </span>
           <div className="flex flex-wrap gap-1">
@@ -59,7 +59,7 @@ export function ScaleComposerTool() {
         </div>
 
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-3">
-          <span className="font-mono-meta mb-1.5 block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta mb-1.5 block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             View angle
           </span>
           <div className="flex flex-wrap gap-1">
@@ -81,7 +81,7 @@ export function ScaleComposerTool() {
         </div>
 
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-3">
-          <span className="font-mono-meta mb-1.5 block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta mb-1.5 block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             Lighting direction
           </span>
           <div className="flex flex-wrap gap-1">

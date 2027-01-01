@@ -50,7 +50,7 @@ export function ConstraintCards({
           return (
             <div
               key={key}
-              className={`group flex flex-col justify-between rounded-xl border px-3.5 py-3 text-left transition-all duration-200 ${
+              className={`group flex flex-col justify-between rounded-xl border px-3.5 py-3 text-left transition-[background-color,border-color,color] duration-200 ${
                 isLocked
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
                   : isConstraint
@@ -60,7 +60,7 @@ export function ConstraintCards({
             >
               <div>
                 <div className="flex items-center justify-between gap-1.5">
-                  <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                  <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
                     {label}
                   </span>
                 </div>
@@ -127,7 +127,7 @@ export function ConstraintCards({
 
       {/* Palette strip with hex copy, Lock & Swap */}
       <div
-        className={`mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-all duration-200 ${
+        className={`mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-[background-color,border-color,color] duration-200 ${
           locks.palette
             ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
             : 'border-[var(--border)] bg-[var(--bg)]/50'
@@ -141,7 +141,7 @@ export function ConstraintCards({
                 type="button"
                 onClick={() => handleSwatch(hex)}
                 title={`Copy ${hex}`}
-                className="group relative h-6 w-6 cursor-pointer rounded-full border border-[var(--border-strong)] transition-transform duration-150 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="group relative h-6 w-6 cursor-pointer rounded-full border border-[var(--border-strong)] transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-elevated)]"
                 style={{ backgroundColor: hex }}
               >
                 <span className="sr-only">Copy {hex}</span>
@@ -150,7 +150,7 @@ export function ConstraintCards({
                     <Check className="h-3 w-3" />
                   </span>
                 ) : (
-                  <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/0 text-white opacity-0 transition-all group-hover:bg-black/30 group-hover:opacity-100">
+                  <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/0 text-white opacity-0 transition-[background-color,opacity] group-hover:bg-black/30 group-hover:opacity-100">
                     <Copy className="h-2.5 w-2.5" />
                   </span>
                 )}
@@ -158,7 +158,7 @@ export function ConstraintCards({
             ))}
           </div>
           <div className="leading-tight">
-            <span className="font-mono-meta block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+            <span className="font-mono-meta block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
               Palette · {prompt.palette.name}
             </span>
             <span className="font-mono-meta text-[11px] text-[var(--ink-secondary)]">

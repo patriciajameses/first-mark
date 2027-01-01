@@ -81,16 +81,16 @@ export function PracticeStudioModal({
           }`}
         >
           <div>
-            <span className="font-mono-meta inline-flex items-center gap-1.5 text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
+            <span className="font-mono-meta inline-flex items-center gap-1.5 text-[11px] tracking-[0.14em] text-[var(--accent)] uppercase">
               <Wrench className="h-3.5 w-3.5" />
               DIY Art School · Studio
             </span>
             {asPage ? (
-              <h1 className="font-serif-display mt-1 text-2xl text-[var(--ink)] sm:text-[32px]">
+              <h1 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)] sm:text-[32px]">
                 Interactive Practice Studio
               </h1>
             ) : (
-              <h2 className="font-serif-display mt-1 text-2xl text-[var(--ink)] sm:text-[28px]">
+              <h2 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)] sm:text-[28px]">
                 Interactive Practice Studio
               </h2>
             )}
@@ -136,7 +136,7 @@ export function PracticeStudioModal({
           className={
             asPage
               ? 'flex-1 py-7'
-              : 'subtle-scroll flex-1 overflow-y-auto px-6 py-6 sm:px-8'
+              : 'subtle-scroll flex-1 overflow-y-auto overscroll-contain px-6 py-6 sm:px-8'
           }
         >
           {activeTool === 'dailyart' && (

@@ -190,7 +190,7 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
             <div className="group relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)] p-4 sm:p-5">
               {(apiLoading || (imageUrl && !imgLoaded)) && (
                 <div className="absolute inset-4 flex animate-pulse flex-col items-center justify-center rounded-lg bg-[var(--border)]/50 text-center sm:inset-5">
-                  <span className="font-mono-meta text-[10px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+                  <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
                     Loading plate…
                   </span>
                 </div>
@@ -215,7 +215,7 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
                     }}
                     className="max-h-[420px] w-auto max-w-full rounded-[3px] border border-[var(--border)] object-contain shadow-[0_12px_32px_-12px_rgba(0,0,0,0.32)]"
                   />
-                  <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[10.5px] font-medium text-white opacity-90 backdrop-blur-sm transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
+                  <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white opacity-90 backdrop-blur-sm transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
                     <Maximize2 className="h-3 w-3" />
                     Zoom
                   </span>
@@ -227,7 +227,7 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
                     background: `linear-gradient(155deg, ${art.palette.colors[0]} 0%, ${art.palette.colors[2]} 70%, ${art.palette.colors[1]} 135%)`,
                   }}
                 >
-                  <span className="font-mono-meta text-[9.5px] tracking-[0.14em] uppercase opacity-80">
+                  <span className="font-mono-meta text-[11px] tracking-[0.14em] uppercase opacity-80">
                     {art.movement}
                   </span>
                   <div>
@@ -288,10 +288,10 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
           {/* Story, Artist Study Takeaway, Quiz, Note & Study Prompt */}
           <div className="space-y-4">
             <div>
-              <span className="font-mono-meta text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
+              <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[var(--accent)] uppercase">
                 {art.movement} · {art.year}
               </span>
-              <h3 className="font-serif-display mt-1 text-2xl text-[var(--ink)]">
+              <h3 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)]">
                 {art.title}
               </h3>
               <p className="text-[13px] text-[var(--ink-secondary)]">
@@ -299,10 +299,10 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
               </p>
             </div>
 
-            <p className="text-[13.5px] leading-relaxed text-[var(--ink)]">{art.story}</p>
+            <p className="text-pretty text-[13.5px] leading-relaxed text-[var(--ink)]">{art.story}</p>
 
             <div className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-4">
-              <span className="font-mono-meta block text-[10px] tracking-[0.12em] text-[var(--accent)] uppercase">
+              <span className="font-mono-meta block text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase">
                 What to study as an artist
               </span>
               <p className="mt-1 text-[13px] leading-relaxed text-[var(--ink)]">
@@ -321,7 +321,7 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
 
             {/* Bite-sized DailyArt Quiz */}
             <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4">
-              <span className="font-mono-meta block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+              <span className="font-mono-meta block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
                 Quick art history quiz
               </span>
               <p className="mt-1 text-[13px] font-medium text-[var(--ink)]">
@@ -364,8 +364,8 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
               type="text"
               value={notes[art.id] ?? ''}
               onChange={(e) => setNotes((prev) => ({ ...prev, [art.id]: e.target.value }))}
-              placeholder="Write a personal note or gallery visit plan..."
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] px-3.5 py-2 text-[12.5px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--border-strong)] focus:outline-none"
+              placeholder="Write a personal note or gallery visit plan…"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] px-3.5 py-2 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 sm:text-[12.5px]"
             />
           </div>
         </div>
@@ -420,7 +420,7 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
                       }}
                     />
                     <div className="p-3.5">
-                      <span className="font-mono-meta text-[9.5px] tracking-[0.1em] text-[var(--ink-muted)] uppercase">
+                      <span className="font-mono-meta text-[11px] tracking-[0.1em] text-[var(--ink-muted)] uppercase">
                         {item.movement} · {item.year}
                       </span>
                       <p className="font-serif-display mt-0.5 text-[16px] text-[var(--ink)]">
@@ -449,7 +449,7 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
           aria-modal="true"
           aria-label={`Fullscreen view of ${art.title}`}
           onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#100f0e]/92 p-4 sm:p-8"
+          className="fixed inset-0 z-[70] flex flex-col items-center justify-center overflow-auto overscroll-contain bg-[#100f0e]/92 p-4 sm:p-8"
         >
           <button
             type="button"

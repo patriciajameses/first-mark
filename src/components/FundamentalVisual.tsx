@@ -64,7 +64,7 @@ export function FundamentalVisual({ id }: FundamentalVisualProps) {
     return (
       <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
-          <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             Visual guide · line weight &amp; confidence
           </span>
         </div>
@@ -94,7 +94,7 @@ export function FundamentalVisual({ id }: FundamentalVisualProps) {
   if (id === 'shape') {
     return (
       <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-4">
-        <span className="font-mono-meta block pb-2 text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+        <span className="font-mono-meta block pb-2 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
           Visual guide · big, medium, small &amp; silhouette
         </span>
         <svg viewBox="0 0 420 110" className="w-full max-w-md" role="img" aria-label="Shape hierarchy diagram">
@@ -119,7 +119,7 @@ export function FundamentalVisual({ id }: FundamentalVisualProps) {
   if (id === 'form') {
     return (
       <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-4">
-        <span className="font-mono-meta block pb-2 text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+        <span className="font-mono-meta block pb-2 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
           Visual guide · 3D primitives &amp; cross-contours
         </span>
         <svg viewBox="0 0 420 112" className="w-full max-w-md" role="img" aria-label="Sphere cube and cylinder construction">
@@ -155,10 +155,10 @@ export function FundamentalVisual({ id }: FundamentalVisualProps) {
     return (
       <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             Interactive 9-step value scale · tap any tone
           </span>
-          <span className="font-mono-meta text-[11px] text-[var(--ink)]">
+          <span className="font-mono-meta text-[11px] tabular-nums text-[var(--ink)]">
             Step {active.step} · {active.label}
           </span>
         </div>
@@ -176,7 +176,7 @@ export function FundamentalVisual({ id }: FundamentalVisualProps) {
             />
           ))}
         </div>
-        <div className="flex justify-between text-[10.5px] text-[var(--ink-muted)]">
+        <div className="flex justify-between text-[11px] text-[var(--ink-muted)]">
           <span>Light family (1–4)</span>
           <span>Mid (5)</span>
           <span>Shadow family (6–9)</span>
@@ -190,7 +190,7 @@ export function FundamentalVisual({ id }: FundamentalVisualProps) {
     return (
       <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             Interactive color harmonies
           </span>
           <div className="flex flex-wrap gap-1">
@@ -217,7 +217,7 @@ export function FundamentalVisual({ id }: FundamentalVisualProps) {
                 className="h-10 rounded-lg border border-[var(--border-strong)]/40"
                 style={{ backgroundColor: hex }}
               />
-              <span className="font-mono-meta block text-[10px] text-[var(--ink-muted)]">
+              <span className="font-mono-meta block text-[11px] tabular-nums text-[var(--ink-muted)]">
                 {hex}
               </span>
             </div>
@@ -232,7 +232,7 @@ export function FundamentalVisual({ id }: FundamentalVisualProps) {
     return (
       <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-4 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             Interactive horizon diagram
           </span>
           <div className="flex gap-1">
@@ -284,7 +284,7 @@ export function FundamentalVisual({ id }: FundamentalVisualProps) {
   if (id === 'composition') {
     return (
       <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-4">
-        <span className="font-mono-meta block pb-2 text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+        <span className="font-mono-meta block pb-2 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
           Visual guide · rule of thirds &amp; clean overlap
         </span>
         <svg viewBox="0 0 420 112" className="w-full max-w-md" role="img" aria-label="Rule of thirds and tangent comparison">
@@ -313,7 +313,7 @@ export function FundamentalVisual({ id }: FundamentalVisualProps) {
   if (id === 'figure') {
     return (
       <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-4">
-        <span className="font-mono-meta block pb-2 text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+        <span className="font-mono-meta block pb-2 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
           Visual guide · line of action &amp; opposing tilts
         </span>
         <svg viewBox="0 0 420 112" className="w-full max-w-md" role="img" aria-label="Gesture line of action diagram">
@@ -342,7 +342,7 @@ export function FundamentalVisual({ id }: FundamentalVisualProps) {
   // edges
   return (
     <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-4 space-y-2.5">
-      <span className="font-mono-meta block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+      <span className="font-mono-meta block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
         Visual guide · the 4 edge types
       </span>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -358,7 +358,7 @@ export function FundamentalVisual({ id }: FundamentalVisualProps) {
               style={{ background: e.bg }}
             />
             <span className="block text-[12px] font-medium text-[var(--ink)]">{e.label}</span>
-            <span className="block text-[10.5px] text-[var(--ink-muted)]">{e.note}</span>
+            <span className="block text-[11px] text-[var(--ink-muted)]">{e.note}</span>
           </div>
         ))}
       </div>

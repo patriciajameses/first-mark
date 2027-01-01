@@ -344,7 +344,7 @@ export function FormViewer3DTool() {
           onPointerCancel={handlePointerUp}
           className="h-[260px] w-full cursor-grab touch-none active:cursor-grabbing sm:h-[320px]"
         />
-        <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-black/50 px-2.5 py-1 text-[10.5px] text-white/90">
+        <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-black/50 px-2.5 py-1 text-[11px] text-white/90">
           Drag to orbit · study planes &amp; shadows
         </span>
       </div>
@@ -352,7 +352,7 @@ export function FormViewer3DTool() {
       {/* Inspector view modes + light rig */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4">
-          <span className="font-mono-meta mb-2 block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta mb-2 block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             Model inspector mode
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -382,7 +382,7 @@ export function FormViewer3DTool() {
           <label className="mt-3 block space-y-1">
             <div className="flex justify-between text-[11.5px]">
               <span className="text-[var(--ink-secondary)]">Zoom</span>
-              <span className="font-mono-meta text-[var(--ink)]">{Math.round(zoom * 100)}%</span>
+              <span className="font-mono-meta tabular-nums text-[var(--ink)]">{Math.round(zoom * 100)}%</span>
             </div>
             <input
               type="range"
@@ -397,14 +397,14 @@ export function FormViewer3DTool() {
         </div>
 
         <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4">
-          <span className="font-mono-meta flex items-center gap-1.5 text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta flex items-center gap-1.5 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             <Sun className="h-3 w-3" />
             Rotate light source
           </span>
           <label className="block space-y-1">
             <div className="flex justify-between text-[11.5px]">
               <span className="text-[var(--ink-secondary)]">Light direction (horizontal)</span>
-              <span className="font-mono-meta text-[var(--ink)]">
+              <span className="font-mono-meta tabular-nums text-[var(--ink)]">
                 {Math.round((lightAz * 180) / Math.PI)}°
               </span>
             </div>
@@ -421,7 +421,7 @@ export function FormViewer3DTool() {
           <label className="block space-y-1">
             <div className="flex justify-between text-[11.5px]">
               <span className="text-[var(--ink-secondary)]">Light height</span>
-              <span className="font-mono-meta text-[var(--ink)]">
+              <span className="font-mono-meta tabular-nums text-[var(--ink)]">
                 {Math.round((lightEl * 180) / Math.PI)}°
               </span>
             </div>

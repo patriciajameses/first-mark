@@ -217,10 +217,10 @@ export function ArtAroundYouTool() {
     <div className="space-y-5">
       {/* Location input + GPS button */}
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5">
-        <h3 className="font-serif-display text-xl text-[var(--ink)]">
+        <h3 className="font-serif-display text-balance text-xl text-[var(--ink)]">
           Find art around you
         </h3>
-        <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
+        <p className="mt-1 text-pretty text-[13px] text-[var(--ink-secondary)]">
           Discover real nearby museums, galleries, workshops, studios, and local markets where you can support working artists. Your location never leaves your browser.
         </p>
 
@@ -231,8 +231,8 @@ export function ArtAroundYouTool() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Enter city or neighborhood (e.g. Amsterdam, Austin)..."
-              className="w-full rounded-full border border-[var(--border-strong)] bg-[var(--bg)] py-2 pr-4 pl-9 text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
+              placeholder="Enter city or neighborhood (e.g. Amsterdam, Austin)…"
+              className="w-full rounded-full border border-[var(--border-strong)] bg-[var(--bg)] py-2 pr-4 pl-9 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 sm:text-[13px]"
             />
           </div>
           <button
@@ -256,7 +256,7 @@ export function ArtAroundYouTool() {
         {loading && (
           <div className="mt-4 flex items-center gap-2 text-[12.5px] text-[var(--ink-secondary)]">
             <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" />
-            <span>Looking up real nearby museums, galleries, studios &amp; markets...</span>
+            <span>Looking up real nearby museums, galleries, studios &amp; markets…</span>
           </div>
         )}
 
@@ -269,7 +269,7 @@ export function ArtAroundYouTool() {
 
       {/* Curated pop-up & weekend event discovery (always ready for your city) */}
       <div>
-        <span className="font-mono-meta mb-2 block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+        <span className="font-mono-meta mb-2 block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
           Live shows, workshops &amp; market stalls {locationLabel ? `· ${locationLabel}` : ''}
         </span>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -340,10 +340,10 @@ export function ArtAroundYouTool() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent)]">
+                    <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent)]">
                       {place.categoryLabel}
                     </span>
-                    <span className="font-mono-meta text-[10.5px] text-[var(--ink-muted)]">
+                    <span className="font-mono-meta text-[11px] tabular-nums text-[var(--ink-muted)]">
                       {place.distanceKm < 1
                         ? `${Math.round(place.distanceKm * 1000)}m`
                         : `${place.distanceKm.toFixed(1)} km`}

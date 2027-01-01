@@ -92,7 +92,7 @@ export function DrawaboxStudioTool() {
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--accent)] uppercase">
+              <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase">
                 250 Box Challenge
               </span>
               <p className="font-serif-display mt-1 text-3xl text-[var(--ink)] tabular-nums">
@@ -127,7 +127,7 @@ export function DrawaboxStudioTool() {
 
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
             <div
-              className="h-full rounded-full bg-[var(--accent)] transition-all"
+              className="h-full rounded-full bg-[var(--accent)] transition-[width]"
               style={{ width: `${(boxCount / 250) * 100}%` }}
             />
           </div>
@@ -138,7 +138,7 @@ export function DrawaboxStudioTool() {
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--accent)] uppercase">
+              <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase">
                 The 50% Rule
               </span>
               <p className="font-serif-display mt-1 text-xl text-[var(--ink)]">
@@ -159,10 +159,10 @@ export function DrawaboxStudioTool() {
           </div>
 
           <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-            <div className="bg-[var(--ink)] transition-all" style={{ width: `${100 - funPct}%` }} />
-            <div className="bg-[var(--accent)] transition-all" style={{ width: `${funPct}%` }} />
+            <div className="bg-[var(--ink)] transition-[width]" style={{ width: `${100 - funPct}%` }} />
+            <div className="bg-[var(--accent)] transition-[width]" style={{ width: `${funPct}%` }} />
           </div>
-          <div className="mt-1.5 flex justify-between text-[11px] text-[var(--ink-muted)]">
+          <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[var(--ink-muted)]">
             <span>Study: {fifty.study}m (max 50%)</span>
             <span>Fun: {fifty.fun}m (min 50%)</span>
           </div>
@@ -189,7 +189,7 @@ export function DrawaboxStudioTool() {
       {/* Interactive Box Line-Extension Sandbox */}
       <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             Box line-extension check (visualize convergence)
           </span>
           <div className="flex items-center gap-3 text-[11.5px]">

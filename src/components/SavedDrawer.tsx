@@ -85,7 +85,7 @@ export function SavedDrawer({
       <aside
         role="dialog"
         aria-label="Saved prompts, sketchbook log, and taste profile"
-        className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[var(--border)] bg-[var(--surface)] shadow-2xl"
+        className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[var(--border)] bg-[var(--surface)] shadow-2xl overscroll-contain"
       >
         <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
           <div className="flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] p-1">
@@ -133,7 +133,7 @@ export function SavedDrawer({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5">
           {tab === 'saved' && (
             items.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
@@ -160,7 +160,7 @@ export function SavedDrawer({
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                        <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
                           {INTENT_META[item.prompt.intent].cardLabel} ·{' '}
                           {TIME_META[item.prompt.time].shortLabel} · {item.prompt.vibe}
                         </span>
@@ -225,8 +225,8 @@ export function SavedDrawer({
                         type="text"
                         value={item.note}
                         onChange={(e) => onUpdateNote(item.prompt.id, e.target.value)}
-                        placeholder="Add a tiny note or sketchbook page..."
-                        className="mt-3 w-full rounded-lg border border-transparent bg-[var(--bg)]/70 px-3 py-1.5 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--border-strong)] focus:outline-none"
+                        placeholder="Add a tiny note or sketchbook page…"
+                        className="mt-3 w-full rounded-lg border border-transparent bg-[var(--bg)]/70 px-3 py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 sm:text-xs"
                       />
                     </li>
                   ))}
@@ -248,7 +248,7 @@ export function SavedDrawer({
 
               <div className="grid grid-cols-2 gap-2.5 text-center">
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] py-3">
-                  <span className="font-mono-meta block text-lg text-[var(--ink)]">
+                  <span className="font-mono-meta block text-lg tabular-nums text-[var(--ink)]">
                     {logEntries.length}
                   </span>
                   <span className="text-[11px] text-[var(--ink-muted)]">
@@ -256,7 +256,7 @@ export function SavedDrawer({
                   </span>
                 </div>
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] py-3">
-                  <span className="font-mono-meta block text-lg text-[var(--ink)]">
+                  <span className="font-mono-meta block text-lg tabular-nums text-[var(--ink)]">
                     {logStats.totalMinutes}m
                   </span>
                   <span className="text-[11px] text-[var(--ink-muted)]">Practiced</span>
@@ -265,7 +265,7 @@ export function SavedDrawer({
 
               {logStats.topSkills.length > 0 && (
                 <div>
-                  <span className="font-mono-meta block text-[10px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+                  <span className="font-mono-meta block text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
                     Skills you’ve practiced
                   </span>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -275,7 +275,7 @@ export function SavedDrawer({
                         className="rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-1 text-[11.5px] text-[var(--ink)]"
                       >
                         {skill}{' '}
-                        <span className="font-mono-meta text-[10px] text-[var(--accent)]">
+                        <span className="font-mono-meta text-[11px] tabular-nums text-[var(--accent)]">
                           ×{count}
                         </span>
                       </span>
@@ -301,7 +301,7 @@ export function SavedDrawer({
                       className="rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                        <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
                           {formatLogDate(entry.completedAt)} · {entry.minutes}m ·{' '}
                           {INTENT_META[entry.intent].cardLabel}
                         </span>
@@ -358,19 +358,19 @@ export function SavedDrawer({
 
               <div className="grid grid-cols-3 gap-2.5 text-center">
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] py-3">
-                  <span className="font-mono-meta block text-lg text-[var(--ink)]">
+                  <span className="font-mono-meta block text-lg tabular-nums text-[var(--ink)]">
                     {taste.likedCount}
                   </span>
                   <span className="text-[11px] text-[var(--ink-muted)]">Saved</span>
                 </div>
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] py-3">
-                  <span className="font-mono-meta block text-lg text-[var(--ink)]">
+                  <span className="font-mono-meta block text-lg tabular-nums text-[var(--ink)]">
                     {logEntries.length}
                   </span>
                   <span className="text-[11px] text-[var(--ink-muted)]">Logged</span>
                 </div>
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] py-3">
-                  <span className="font-mono-meta block text-lg text-[var(--ink)]">
+                  <span className="font-mono-meta block text-lg tabular-nums text-[var(--ink)]">
                     {taste.skippedVibes.length + taste.skippedStyles.length}
                   </span>
                   <span className="text-[11px] text-[var(--ink-muted)]">Hidden</span>
@@ -378,7 +378,7 @@ export function SavedDrawer({
               </div>
 
               <div>
-                <span className="font-mono-meta block text-[10px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+                <span className="font-mono-meta block text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
                   Vibes · tap to boost or hide
                 </span>
                 <ul className="mt-3 space-y-2">
@@ -401,7 +401,7 @@ export function SavedDrawer({
                             {vibe}
                           </span>
                           {score > 0 && !isSkipped && (
-                            <span className="font-mono-meta rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] text-[var(--accent)]">
+                            <span className="font-mono-meta rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--accent)]">
                               +{score}
                             </span>
                           )}
@@ -443,7 +443,7 @@ export function SavedDrawer({
 
               {taste.skippedStyles.length > 0 && (
                 <div>
-                  <span className="font-mono-meta block text-[10px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+                  <span className="font-mono-meta block text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
                     Hidden style directions · tap to restore
                   </span>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">

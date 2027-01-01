@@ -248,16 +248,16 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
   return (
     <div className="space-y-6">
       {/* Calm sage-tinted Art 101 Learning Outcomes banner (nodding warmly to her workbook slide) */}
-      <div className="rounded-2xl border border-[#5a8b78]/35 bg-[#5a8b78]/14 p-6 sm:p-7">
+      <div className="rounded-2xl border border-sage-border bg-sage-soft p-6 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
-            <span className="font-mono-meta text-[10.5px] tracking-[0.14em] text-[#3d6d5b] dark:text-[#96ccb5] uppercase">
+            <span className="font-mono-meta text-[11px] tracking-[0.14em] text-sage-ink uppercase">
               Art 101 · Building your artistic foundation
             </span>
-            <h3 className="font-serif-display mt-1 text-2xl text-[var(--ink)] sm:text-[30px]">
+            <h3 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)] sm:text-[30px]">
               Learning Outcomes
             </h3>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
+            <p className="mt-2 text-pretty text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
               Set a few SMART goals for growing in knowledge that you can achieve over the next twelve months. These are entirely up to you — about <strong className="font-medium text-[var(--ink)]">1 per month</strong> is a calm pace, or do more or less.
             </p>
           </div>
@@ -269,7 +269,7 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
                 type="text"
                 value={startMonth}
                 onChange={(e) => setStartMonth(e.target.value)}
-                className="mt-0.5 block w-36 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-2.5 py-1 text-right text-[12px] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-0.5 block w-36 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-2.5 py-1 text-right text-base text-[var(--ink)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 sm:text-[12px]"
               />
             </label>
             <button
@@ -285,18 +285,18 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
 
         {/* Quiet progress bar */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--ink-secondary)]">
-          <span>
+          <span className="tabular-nums">
             <strong className="text-[var(--ink)]">{achievedCount}</strong> achieved ·{' '}
             <strong className="text-[var(--ink)]">{activeCount}</strong> in progress ·{' '}
             <strong className="text-[var(--ink)]">{filledGoals.length}</strong> goals written
           </span>
-          <span className="font-mono-meta text-[10.5px] text-[var(--ink-muted)]">
+          <span className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
             Private to your browser
           </span>
         </div>
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
           <div
-            className="h-full rounded-full bg-[#4b7c68] transition-all duration-300"
+            className="h-full rounded-full bg-sage transition-[width] duration-300"
             style={{
               width: `${filledGoals.length > 0 ? (achievedCount / filledGoals.length) * 100 : 0}%`,
             }}
@@ -319,7 +319,7 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
               }}
               className={`rounded-2xl border p-4 transition-colors ${
                 goal.status === 'achieved'
-                  ? 'border-[#5a8b78]/45 bg-[#5a8b78]/10'
+                  ? 'border-sage-border bg-sage-soft'
                   : goal.status === 'active'
                     ? 'border-[var(--accent)]/50 bg-[var(--surface-elevated)]'
                     : 'border-[var(--border)] bg-[var(--surface-elevated)]'
@@ -330,9 +330,9 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
                   type="button"
                   onClick={() => cycleStatus(goal.id)}
                   title="Click to cycle status: Planned → In progress → Achieved"
-                  className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border text-[11px] font-medium transition-colors ${
+                  className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border text-[11px] font-medium tabular-nums transition-colors ${
                     goal.status === 'achieved'
-                      ? 'border-[#4b7c68] bg-[#4b7c68] text-white'
+                      ? 'border-sage bg-sage text-white'
                       : goal.status === 'active'
                         ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                         : 'border-[var(--border-strong)] text-[var(--ink-muted)] hover:border-[var(--ink)]'
@@ -349,7 +349,7 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
                   value={goal.text}
                   onChange={(e) => updateGoal(goal.id, { text: e.target.value })}
                   placeholder={PLACEHOLDERS[idx % PLACEHOLDERS.length]}
-                  className={`font-serif-display min-w-[180px] flex-1 border-b border-[var(--border-strong)] bg-transparent pb-1 text-[18px] text-[var(--ink)] placeholder:text-[var(--ink-muted)]/80 focus:border-[var(--accent)] focus:outline-none ${
+                  className={`font-serif-display min-w-[180px] flex-1 border-b border-[var(--border-strong)] bg-transparent pb-1 text-[18px] text-[var(--ink)] placeholder:text-[var(--ink-muted)]/80 focus-visible:border-[var(--accent)] focus-visible:outline-none ${
                     goal.status === 'achieved' ? 'line-through decoration-[var(--ink-muted)]/60' : ''
                   }`}
                 />
@@ -363,7 +363,7 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
                         month: e.target.value ? Number(e.target.value) : null,
                       })
                     }
-                    className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11px] text-[var(--ink-secondary)] focus:border-[var(--accent)] focus:outline-none"
+                    className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11px] text-[var(--ink-secondary)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40"
                   >
                     <option value="">Anytime</option>
                     {Array.from({ length: 12 }, (_, m) => m + 1).map((m) => (
@@ -376,7 +376,7 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
                   <button
                     type="button"
                     onClick={() => setExpandedId(isExpanded ? null : goal.id)}
-                    className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                    className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium tabular-nums transition-colors ${
                       isExpanded || smartScore > 0
                         ? 'border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent)]'
                         : 'border-[var(--border)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
@@ -415,7 +415,7 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
               {isExpanded && (
                 <div className="mt-4 ml-0 space-y-3 border-t border-[var(--border)] pt-3.5 sm:ml-9">
                   <div>
-                    <span className="font-mono-meta mb-2 block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                    <span className="font-mono-meta mb-2 block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
                       Make it SMART (check what applies)
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -436,11 +436,11 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
                             onClick={() => toggleSmartKey(goal.id, key)}
                             className={`flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11.5px] transition-colors ${
                               checked
-                                ? 'border-[#4b7c68] bg-[#5a8b78]/20 font-medium text-[var(--ink)]'
+                                ? 'border-sage bg-sage-soft font-medium text-[var(--ink)]'
                                 : 'border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
                             }`}
                           >
-                            {checked && <Check className="h-3 w-3 text-[#4b7c68]" />}
+                            {checked && <Check className="h-3 w-3 text-sage-ink" />}
                             {label}
                           </button>
                         );
@@ -477,7 +477,7 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
                     value={goal.note}
                     onChange={(e) => updateGoal(goal.id, { note: e.target.value })}
                     placeholder="How will you know you’ve made progress? (e.g. 6 colour-mixing pages in sketchbook)"
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)]/60 px-3 py-1.5 text-[12px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--border-strong)] focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)]/60 px-3 py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 sm:text-[12px]"
                   />
                 </div>
               )}
@@ -497,7 +497,7 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
 
       {/* 1-click Inspiration Chips */}
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)]/55 p-4">
-        <span className="font-mono-meta mb-2.5 flex items-center gap-1.5 text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+        <span className="font-mono-meta mb-2.5 flex items-center gap-1.5 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
           <Sparkles className="h-3 w-3 text-[var(--accent)]" />
           Need ideas? Tap any goal to add it
         </span>
@@ -518,7 +518,7 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
       {/* Calm 12-Month Pace Overview — clickable to jump to or add a goal for that month */}
       <div>
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             12-month pace overview · click any month to focus or add
           </span>
           <span className="flex items-center gap-3 text-[11px] text-[var(--ink-muted)]">
@@ -535,7 +535,7 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
               Active
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-[#4b7c68]" />
+              <span className="h-2 w-2 rounded-full bg-sage" />
               Achieved
             </span>
           </span>
@@ -587,13 +587,13 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
                 }
                 className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-colors hover:border-[var(--accent)] ${
                   allDone
-                    ? 'border-[#4b7c68] bg-[#5a8b78]/18'
+                    ? 'border-sage bg-sage-soft'
                     : assignedGoals.length > 0
                       ? 'border-[var(--accent)]/40 bg-[var(--surface-elevated)]'
                       : 'border-[var(--border)] bg-[var(--bg)]/45'
                 }`}
               >
-                <span className="font-mono-meta block text-[10px] text-[var(--ink-muted)]">
+                <span className="font-mono-meta block text-[11px] tabular-nums text-[var(--ink-muted)]">
                   M{m}
                 </span>
                 <span className="mt-1 flex min-h-[18px] items-center justify-center gap-1">
@@ -609,7 +609,7 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
                             isBlank
                               ? 'border border-[var(--ink-muted)] bg-transparent'
                               : g.status === 'achieved'
-                                ? 'bg-[#4b7c68]'
+                                ? 'bg-sage'
                                 : g.status === 'active'
                                   ? 'bg-[var(--accent)]'
                                   : 'bg-[var(--ink-secondary)]'

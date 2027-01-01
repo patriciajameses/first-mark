@@ -75,11 +75,11 @@ export function SketchbookLogModal({
       />
       <form
         onSubmit={handleSubmit}
-        className="relative z-10 w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-6 shadow-2xl"
+        className="relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="font-mono-meta text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
+            <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[var(--accent)] uppercase">
               {timerFinished ? 'Timer finished' : 'Session complete'} · {minutesPracticed} min
             </span>
             <h2 className="font-serif-display mt-1 text-2xl text-[var(--ink)]">
@@ -101,7 +101,7 @@ export function SketchbookLogModal({
 
         {/* Prompt recap */}
         <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 px-3.5 py-2.5">
-          <span className="font-mono-meta text-[10px] tracking-[0.1em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta text-[11px] tracking-[0.1em] text-[var(--ink-muted)] uppercase">
             {INTENT_META[prompt.intent].cardLabel}
           </span>
           <p className="mt-1 text-[13px] leading-snug text-[var(--ink)]">
@@ -111,7 +111,7 @@ export function SketchbookLogModal({
 
         {/* Skill tags */}
         <div className="mt-5">
-          <label className="font-mono-meta block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <label className="font-mono-meta block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             What did you practice?
           </label>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -158,8 +158,8 @@ export function SketchbookLogModal({
                   addCustomSkill();
                 }
               }}
-              placeholder="Add another tag (e.g. drapery, clouds)..."
-              className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)]/60 px-3 py-1.5 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--border-strong)] focus:outline-none"
+              placeholder="Add another tag (e.g. drapery, clouds)…"
+              className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)]/60 px-3 py-1.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 sm:text-xs"
             />
             <button
               type="button"
@@ -176,7 +176,7 @@ export function SketchbookLogModal({
         <div className="mt-4">
           <label
             htmlFor="sketchbook-log-note"
-            className="font-mono-meta block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase"
+            className="font-mono-meta block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase"
           >
             Quick note (optional)
           </label>
@@ -186,7 +186,7 @@ export function SketchbookLogModal({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="e.g. Kept it loose, page 14 in blue sketchbook"
-            className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)]/60 px-3 py-2 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--border-strong)] focus:outline-none"
+            className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)]/60 px-3 py-2 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus-visible:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40 sm:text-xs"
           />
         </div>
 

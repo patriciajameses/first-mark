@@ -284,15 +284,15 @@ export function ColorLabTool({ onApplyPalette }: ColorLabToolProps) {
                 className="group relative flex h-24 w-full cursor-pointer items-end justify-end p-2"
                 style={{ backgroundColor: shown }}
               >
-                <span className="rounded-md bg-black/45 px-1.5 py-0.5 text-[10px] text-white opacity-0 transition-opacity group-hover:opacity-100">
+                <span className="rounded-md bg-black/45 px-1.5 py-0.5 text-[11px] text-white opacity-0 transition-opacity group-hover:opacity-100">
                   {copied === hex ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 </span>
               </button>
               <div className="px-2.5 py-2">
-                <p className="font-mono-meta text-[11px] font-medium text-[var(--ink)]">
+                <p className="font-mono-meta text-[11px] font-medium tabular-nums text-[var(--ink)]">
                   {hex}
                 </p>
-                <p className="font-mono-meta text-[9.5px] text-[var(--ink-muted)]">
+                <p className="font-mono-meta text-[11px] tabular-nums text-[var(--ink-muted)]">
                   rgb({r},{g},{b})
                 </p>
               </div>
@@ -305,7 +305,7 @@ export function ColorLabTool({ onApplyPalette }: ColorLabToolProps) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4">
           <div className="flex items-center justify-between">
-            <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+            <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
               Base color wheel sliders
             </span>
             <button
@@ -331,7 +331,7 @@ export function ColorLabTool({ onApplyPalette }: ColorLabToolProps) {
           <label className="block space-y-1">
             <div className="flex justify-between text-[11.5px]">
               <span className="text-[var(--ink-secondary)]">Hue</span>
-              <span className="font-mono-meta text-[var(--ink)]">{hue}°</span>
+              <span className="font-mono-meta tabular-nums text-[var(--ink)]">{hue}°</span>
             </div>
             <input
               type="range"
@@ -353,7 +353,7 @@ export function ColorLabTool({ onApplyPalette }: ColorLabToolProps) {
           <label className="block space-y-1">
             <div className="flex justify-between text-[11.5px]">
               <span className="text-[var(--ink-secondary)]">Saturation (chroma)</span>
-              <span className="font-mono-meta text-[var(--ink)]">{sat}%</span>
+              <span className="font-mono-meta tabular-nums text-[var(--ink)]">{sat}%</span>
             </div>
             <input
               type="range"
@@ -371,7 +371,7 @@ export function ColorLabTool({ onApplyPalette }: ColorLabToolProps) {
           <label className="block space-y-1">
             <div className="flex justify-between text-[11.5px]">
               <span className="text-[var(--ink-secondary)]">Lightness (value)</span>
-              <span className="font-mono-meta text-[var(--ink)]">{light}%</span>
+              <span className="font-mono-meta tabular-nums text-[var(--ink)]">{light}%</span>
             </div>
             <input
               type="range"
@@ -390,10 +390,10 @@ export function ColorLabTool({ onApplyPalette }: ColorLabToolProps) {
         {/* Contrast Checker + Color Blindness Simulator */}
         <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+            <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
               WCAG Contrast Checker
             </span>
-            <span className="font-mono-meta text-[13px] font-medium text-[var(--ink)]">
+            <span className="font-mono-meta text-[13px] font-medium tabular-nums text-[var(--ink)]">
               {ratio.toFixed(2)}:1 ·{' '}
               <span className={aaPass ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--accent)]'}>
                 {aaaPass ? 'AAA' : aaPass ? 'AA Pass' : 'Low'}
@@ -406,7 +406,7 @@ export function ColorLabTool({ onApplyPalette }: ColorLabToolProps) {
             style={{ backgroundColor: simulateVision(bgHex, vision), color: simulateVision(fgHex, vision) }}
           >
             <span className="font-serif-display text-lg">Sample value contrast</span>
-            <span className="font-mono-meta text-[10px]">{fgHex} / {bgHex}</span>
+            <span className="font-mono-meta text-[11px] tabular-nums">{fgHex} / {bgHex}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-[11px]">
@@ -441,7 +441,7 @@ export function ColorLabTool({ onApplyPalette }: ColorLabToolProps) {
           </div>
 
           <div className="border-t border-[var(--border)] pt-3">
-            <span className="font-mono-meta mb-2 flex items-center gap-1.5 text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+            <span className="font-mono-meta mb-2 flex items-center gap-1.5 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
               <Eye className="h-3 w-3" />
               Color vision &amp; value preview
             </span>

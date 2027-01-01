@@ -54,10 +54,10 @@ export function FundamentalsView({
         className="flex shrink-0 flex-col gap-2 lg:w-56"
       >
         <div className="flex items-center justify-between px-1">
-          <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
             9 Foundations
           </span>
-          <span className="font-mono-meta text-[10px] text-[var(--accent)]">
+          <span className="font-mono-meta text-[11px] tabular-nums text-[var(--accent)]">
             {completedDrills.length}/{totalDrills}
           </span>
         </div>
@@ -80,14 +80,14 @@ export function FundamentalsView({
                 }`}
               >
                 <span className="flex items-center gap-2">
-                  <span className="font-mono-meta text-[10px] text-[var(--ink-muted)]">
+                  <span className="font-mono-meta text-[11px] tabular-nums text-[var(--ink-muted)]">
                     {fund.order}
                   </span>
                   <span className="lg:hidden">{fund.shortTitle}</span>
                   <span className="hidden lg:inline">{fund.title}</span>
                 </span>
                 {doneHere > 0 && (
-                  <span className="font-mono-meta text-[10px] text-[var(--accent)]">
+                  <span className="font-mono-meta text-[11px] tabular-nums text-[var(--accent)]">
                     {doneHere}/{fund.drills.length}
                   </span>
                 )}
@@ -100,16 +100,16 @@ export function FundamentalsView({
       {/* Active in-depth lesson */}
       <article ref={articleRef} className="min-w-0 max-w-[68ch] flex-1 space-y-6 scroll-mt-6">
         <header>
-          <span className="font-mono-meta text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
+          <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[var(--accent)] uppercase">
             Foundation {active.order} of {ART_FUNDAMENTALS.length}
           </span>
-          <h3 className="font-serif-display mt-1 text-2xl text-[var(--ink)] sm:text-[28px]">
+          <h3 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)] sm:text-[28px]">
             {active.title}
           </h3>
           <p className="mt-1 text-[13px] font-medium text-[var(--ink-secondary)]">
             {active.tagline}
           </p>
-          <p className="mt-3 text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-3 text-pretty text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
             {active.overview}
           </p>
         </header>
@@ -180,7 +180,7 @@ export function FundamentalsView({
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                      <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
                         {drill.level} · {drill.minutes}m
                       </span>
                       <p className="font-serif-display mt-0.5 text-[17px] text-[var(--ink)]">
@@ -224,7 +224,7 @@ export function FundamentalsView({
         {/* Self-check + Book + Video */}
         <section className="grid grid-cols-1 gap-3 border-t border-[var(--border)] pt-5 sm:grid-cols-2">
           <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/55 p-4">
-            <span className="font-mono-meta block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+            <span className="font-mono-meta block text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
               Self-check after drawing
             </span>
             <ul className="mt-2 space-y-1.5 text-[12.5px] leading-snug text-[var(--ink)]">
@@ -239,7 +239,7 @@ export function FundamentalsView({
 
           <div className="flex flex-col justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)]/55 p-4">
             <div>
-              <span className="font-mono-meta flex items-center gap-1.5 text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+              <span className="font-mono-meta flex items-center gap-1.5 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
                 <BookOpen className="h-3 w-3" />
                 Recommended book
               </span>

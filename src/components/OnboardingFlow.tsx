@@ -42,7 +42,7 @@ export function OnboardingFlow({
             type="button"
             onClick={() => idx <= step && setStep(idx as 0 | 1 | 2)}
             aria-label={`Step ${idx + 1} of 3`}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
+            className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
               idx === step
                 ? 'w-7 bg-[var(--accent)]'
                 : idx < step
@@ -54,16 +54,16 @@ export function OnboardingFlow({
       </div>
 
       <div key={step} className="animate-prompt-reveal w-full text-center">
-        <span className="font-mono-meta text-[10.5px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+        <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
           Step {step + 1} of 3
         </span>
 
         {step === 0 && (
           <>
-            <h1 className="font-serif-display mt-3 text-[30px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] sm:text-[38px]">
+            <h1 className="font-serif-display mt-3 text-balance text-[30px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] sm:text-[38px]">
               Why are you here?
             </h1>
-            <p className="mt-2.5 text-[14px] text-[var(--ink-secondary)]">
+            <p className="mt-2.5 text-pretty text-[14px] text-[var(--ink-secondary)]">
               Just pick the mood — we’ll give you one clear card to start.
             </p>
 
@@ -75,7 +75,7 @@ export function OnboardingFlow({
                     key={key}
                     type="button"
                     onClick={() => handleSelectIntent(key)}
-                    className={`group flex cursor-pointer flex-col items-start rounded-2xl border p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] ${
+                    className={`group flex cursor-pointer flex-col items-start rounded-2xl border p-6 text-left transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] ${
                       selected
                         ? 'border-[var(--border-strong)] bg-[var(--surface-elevated)]'
                         : 'border-[var(--border)] bg-[var(--surface)]'
@@ -107,10 +107,10 @@ export function OnboardingFlow({
 
         {step === 1 && (
           <>
-            <h1 className="font-serif-display mt-3 text-[30px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] sm:text-[38px]">
+            <h1 className="font-serif-display mt-3 text-balance text-[30px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] sm:text-[38px]">
               How much energy or time?
             </h1>
-            <p className="mt-2.5 text-[14px] text-[var(--ink-secondary)]">
+            <p className="mt-2.5 text-pretty text-[14px] text-[var(--ink-secondary)]">
               We’ll pair your prompt with a matching “just start” timer.
             </p>
 
@@ -120,7 +120,7 @@ export function OnboardingFlow({
                   key={key}
                   type="button"
                   onClick={() => handleSelectTime(key)}
-                  className="group flex cursor-pointer items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] px-6 py-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
+                  className="group flex cursor-pointer items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] px-6 py-4 text-left transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
                   style={{ boxShadow: 'var(--shadow-card)' }}
                 >
                   <div className="flex items-center gap-4">
@@ -151,10 +151,10 @@ export function OnboardingFlow({
 
         {step === 2 && (
           <>
-            <h1 className="font-serif-display mt-3 text-[30px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] sm:text-[38px]">
+            <h1 className="font-serif-display mt-3 text-balance text-[30px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] sm:text-[38px]">
               What’s within reach?
             </h1>
-            <p className="mt-2.5 text-[14px] text-[var(--ink-secondary)]">
+            <p className="mt-2.5 text-pretty text-[14px] text-[var(--ink-secondary)]">
               Constraints will match the actual tools on your desk.
             </p>
 
@@ -174,7 +174,7 @@ export function OnboardingFlow({
                       key={key}
                       type="button"
                       onClick={() => handleSelectTool(key)}
-                      className="group flex cursor-pointer flex-col items-start rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
+                      className="group flex cursor-pointer flex-col items-start rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5 text-left transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
                       style={{ boxShadow: 'var(--shadow-card)' }}
                     >
                       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">

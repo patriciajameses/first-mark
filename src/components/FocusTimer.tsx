@@ -45,7 +45,7 @@ export function FocusTimer({
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Presets + live readout */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+            <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
               Timer
             </span>
             <div className="flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] p-0.5">
@@ -152,7 +152,7 @@ export function FocusTimer({
         {/* Hairline progress bar */}
         <div className="mt-2.5 h-[2px] w-full overflow-hidden rounded-full bg-[var(--border)]">
           <div
-            className="h-full rounded-full bg-[var(--accent)] transition-all duration-700 ease-linear"
+            className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-700 ease-linear"
             style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
           />
         </div>
@@ -214,7 +214,7 @@ export function FocusTimer({
 
       <div className="h-[2px] w-full max-w-[240px] overflow-hidden rounded-full bg-[var(--border)]">
         <div
-          className="h-full rounded-full bg-[var(--accent)] transition-all duration-700 ease-linear"
+          className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-700 ease-linear"
           style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
         />
       </div>

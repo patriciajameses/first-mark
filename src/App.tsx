@@ -908,11 +908,14 @@ export default function App() {
 
   return (
     <div className="paper-grain relative flex min-h-screen flex-col">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       {/* Calm 4-destination top header */}
       <header className="relative z-20 mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-5 pt-5 pb-2 sm:px-6">
         {focusMode && route === 'prompt' ? (
           <>
-            <span className="font-mono-meta text-[10.5px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+            <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
               Focus session · {INTENT_META[currentPrompt.intent].cardLabel}
             </span>
             <div className="flex items-center gap-2">
@@ -991,7 +994,7 @@ export default function App() {
               >
                 <span>Journal</span>
                 {journalCount > 0 && (
-                  <span className="font-mono-meta rounded-full bg-[var(--bg-subtle)] px-1.5 py-0.2 text-[10px] text-[var(--ink-muted)]">
+                  <span className="font-mono-meta tabular-nums rounded-full bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--ink-muted)]">
                     {journalCount}
                   </span>
                 )}
@@ -1029,7 +1032,7 @@ export default function App() {
 
       {/* Main Content — True Full-Page Views */}
       {route === 'learn' ? (
-        <main className="relative z-10 flex flex-1 flex-col">
+        <main id="main-content" className="relative z-10 flex flex-1 flex-col">
           <SchoolModal
             asPage
             open
@@ -1047,7 +1050,7 @@ export default function App() {
           />
         </main>
       ) : route === 'studio' ? (
-        <main className="relative z-10 flex flex-1 flex-col">
+        <main id="main-content" className="relative z-10 flex flex-1 flex-col">
           <PracticeStudioModal
             asPage
             open
@@ -1059,7 +1062,7 @@ export default function App() {
           />
         </main>
       ) : showSetup ? (
-        <main className="relative z-10 flex flex-1 items-center justify-center">
+        <main id="main-content" className="relative z-10 flex flex-1 items-center justify-center">
           <OnboardingFlow
             initial={prefs}
             onComplete={handleCompleteSetup}
@@ -1068,6 +1071,7 @@ export default function App() {
         </main>
       ) : (
         <main
+          id="main-content"
           className={`relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-6 ${
             focusMode ? 'py-4 sm:py-6' : 'py-5 sm:py-8'
           }`}
@@ -1092,7 +1096,7 @@ export default function App() {
           {/* The ONE Tailored Card */}
           <section
             aria-live="polite"
-            className={`relative w-full rounded-[28px] border border-[var(--border)] bg-[var(--surface-elevated)] px-6 transition-all duration-500 ${
+            className={`relative w-full rounded-[28px] border border-[var(--border)] bg-[var(--surface-elevated)] px-6 transition-[max-width,padding,background-color,border-color,box-shadow] duration-500 ${
               focusMode
                 ? 'max-w-2xl border-transparent bg-transparent py-6 shadow-none sm:px-10 sm:py-8'
                 : 'py-7 sm:px-11 sm:py-10'
@@ -1103,12 +1107,12 @@ export default function App() {
           >
             {/* Card top metadata + labeled Go deeper / Save / Not my vibe / Copy */}
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono-meta text-[10.5px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+              <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
                 <span className="whitespace-nowrap">
                   {INTENT_META[currentPrompt.intent].cardLabel} · {currentPrompt.vibe}
                 </span>
                 {anyLocked && !focusMode && (
-                  <span className="ml-2 whitespace-nowrap text-[var(--accent)]">
+                  <span className="ml-2 whitespace-nowrap tabular-nums text-[var(--accent)]">
                     · {Object.values(locks).filter(Boolean).length} locked
                   </span>
                 )}
@@ -1172,7 +1176,7 @@ export default function App() {
             {/* Prompt Headline */}
             <div key={promptKey} className="animate-prompt-reveal">
               <h1
-                className={`font-serif-display font-normal tracking-[-0.015em] text-[var(--ink)] ${
+                className={`font-serif-display text-balance font-normal tracking-[-0.015em] text-[var(--ink)] ${
                   focusMode
                     ? 'text-center text-[28px] leading-[1.3] sm:text-[38px]'
                     : 'text-[24px] leading-[1.32] sm:text-[32px]'
@@ -1184,7 +1188,7 @@ export default function App() {
               {focusMode ? (
                 <div className="mt-7 flex flex-col items-center gap-4">
                   <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-4 py-1.5 text-[13px] text-[var(--ink)]">
-                    <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--accent)] uppercase">
+                    <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase">
                       Constraint
                     </span>
                     <span>{currentPrompt.constraint}</span>
@@ -1295,7 +1299,7 @@ export default function App() {
                   disabled={history.length === 0}
                   aria-label="Previous prompt"
                   title="Previous prompt (←)"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition-all hover:border-[var(--border-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-35"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition-[background-color,border-color,color,opacity] hover:border-[var(--border-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </button>
@@ -1339,6 +1343,7 @@ export default function App() {
       {toast && (
         <div
           role="status"
+          aria-live="polite"
           className="animate-toast-in fixed bottom-5 left-1/2 z-50 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--bg)] shadow-lg sm:top-5 sm:bottom-auto"
         >
           {toast}

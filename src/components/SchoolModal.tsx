@@ -127,16 +127,16 @@ export function SchoolModal({
           }`}
         >
           <div>
-            <span className="font-mono-meta inline-flex items-center gap-1.5 text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
+            <span className="font-mono-meta inline-flex items-center gap-1.5 text-[11px] tracking-[0.14em] text-[var(--accent)] uppercase">
               <GraduationCap className="h-3.5 w-3.5" />
               DIY Art School · Learn
             </span>
             {asPage ? (
-              <h1 className="font-serif-display mt-1 text-2xl text-[var(--ink)] sm:text-[32px]">
+              <h1 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)] sm:text-[32px]">
                 Learn at your own pace
               </h1>
             ) : (
-              <h2 className="font-serif-display mt-1 text-2xl text-[var(--ink)] sm:text-[28px]">
+              <h2 className="font-serif-display mt-1 text-balance text-2xl text-[var(--ink)] sm:text-[28px]">
                 Learn at your own pace
               </h2>
             )}
@@ -182,7 +182,7 @@ export function SchoolModal({
           className={
             asPage
               ? 'flex-1 py-7'
-              : 'subtle-scroll flex-1 overflow-y-auto px-6 py-6 sm:px-8'
+              : 'subtle-scroll flex-1 overflow-y-auto overscroll-contain px-6 py-6 sm:px-8'
           }
         >
           {/* TAB -1: MY 12-MONTH LEARNING PLAN (ART 101 LEARNING OUTCOMES) */}
@@ -241,7 +241,7 @@ export function SchoolModal({
                     className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-5"
                   >
                     <div>
-                      <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--accent)] uppercase">
+                      <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase">
                         {book.category}
                       </span>
                       <h3 className="font-serif-display mt-1.5 text-[19px] leading-snug text-[var(--ink)]">
@@ -286,7 +286,7 @@ export function SchoolModal({
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                          <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
                             {ex.level} · {ex.minutes}m
                           </span>
                           <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] text-[var(--ink-secondary)]">
@@ -299,7 +299,7 @@ export function SchoolModal({
                         <ol className="mt-2.5 space-y-1.5 text-[12.5px] leading-relaxed text-[var(--ink-secondary)]">
                           {ex.steps.map((step, i) => (
                             <li key={step} className="flex gap-2">
-                              <span className="font-mono-meta shrink-0 text-[10.5px] text-[var(--accent)]">
+                              <span className="font-mono-meta shrink-0 text-[11px] tabular-nums text-[var(--accent)]">
                                 {i + 1}.
                               </span>
                               <span>{step}</span>
@@ -411,7 +411,7 @@ export function SchoolModal({
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`font-mono-meta rounded-full px-2 py-0.5 text-[9.5px] tracking-[0.1em] uppercase ${
+                          className={`font-mono-meta rounded-full px-2 py-0.5 text-[11px] tracking-[0.1em] uppercase ${
                             artist.period === 'historical'
                               ? 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)]'
                               : 'bg-[var(--accent-soft)] text-[var(--accent)]'
@@ -490,7 +490,7 @@ export function SchoolModal({
 
                   <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/55 p-4">
-                      <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--accent)] uppercase">
+                      <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--accent)] uppercase">
                         Start with (minimal)
                       </span>
                       <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-[var(--ink)]">
@@ -504,7 +504,7 @@ export function SchoolModal({
                     </div>
 
                     <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/55 p-4">
-                      <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                      <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
                         Upgrade later (optional)
                       </span>
                       <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-[var(--ink-secondary)]">
@@ -564,7 +564,7 @@ export function SchoolModal({
                         key={row.label}
                         className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/55 p-3.5"
                       >
-                        <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                        <span className="font-mono-meta text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
                           {row.label}
                         </span>
                         <p className="mt-1.5 text-[12.5px] leading-snug text-[var(--ink)]">
@@ -576,7 +576,7 @@ export function SchoolModal({
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-4 py-3">
                     <p className="max-w-lg text-[12.5px] leading-snug text-[var(--ink)]">
-                      <span className="font-mono-meta mr-2 text-[10px] tracking-[0.1em] text-[var(--accent)] uppercase">
+                      <span className="font-mono-meta mr-2 text-[11px] tracking-[0.1em] text-[var(--accent)] uppercase">
                         Drill
                       </span>
                       {activeStyleGuide.drill}
@@ -612,7 +612,7 @@ export function SchoolModal({
                     Practical, non-pushy steps saved privately in your browser — check them off at your own pace.
                   </p>
                 </div>
-                <span className="font-mono-meta rounded-full bg-[var(--bg-subtle)] px-3 py-1 text-[11px] text-[var(--ink-secondary)]">
+                <span className="font-mono-meta rounded-full bg-[var(--bg-subtle)] px-3 py-1 text-[11px] tabular-nums text-[var(--ink-secondary)]">
                   {completedCareerSteps.length} / {totalCareerSteps} checked
                 </span>
               </div>

@@ -1,7 +1,27 @@
 @import "tailwindcss";
 @custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *));
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-sage-ink: var(--sage-ink);
+  --color-sage-border: var(--sage-border);
+}
+
 :root {
+  color-scheme: light;
   --bg: #f7f4ee;
   --bg-subtle: #eee9e0;
   --surface: #fbf9f5;
@@ -14,10 +34,15 @@
   --accent: #c86d51;
   --accent-soft: rgba(200, 109, 81, 0.12);
   --accent-ink: #fbf9f5;
+  --sage: #4b7c68;
+  --sage-soft: rgba(90, 139, 120, 0.14);
+  --sage-ink: #3d6d5b;
+  --sage-border: rgba(90, 139, 120, 0.35);
   --shadow-card: 0 24px 60px -30px rgba(31, 29, 26, 0.14), 0 2px 10px -4px rgba(31, 29, 26, 0.05);
 }
 
 [data-theme='night'] {
+  color-scheme: dark;
   --bg: #171614;
   --bg-subtle: #201e1b;
   --surface: #1e1c19;
@@ -30,6 +55,10 @@
   --accent: #df8a6d;
   --accent-soft: rgba(223, 138, 109, 0.17);
   --accent-ink: #171614;
+  --sage: #5a8b78;
+  --sage-soft: rgba(150, 204, 181, 0.14);
+  --sage-ink: #96ccb5;
+  --sage-border: rgba(150, 204, 181, 0.35);
   --shadow-card: 0 28px 70px -28px rgba(0, 0, 0, 0.6), 0 2px 12px -4px rgba(0, 0, 0, 0.3);
 }
 
@@ -45,10 +74,50 @@
     min-height: 100%;
   }
 
+  button,
+  a,
+  select,
+  input,
+  textarea,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  select option {
+    background-color: var(--surface-elevated);
+    color: var(--ink);
+  }
+
   ::selection {
     background-color: var(--accent-soft);
     color: var(--ink);
   }
+}
+
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  border-radius: 999px;
+  background-color: var(--ink);
+  color: var(--surface-elevated);
+  padding: 0.625rem 1.125rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  top: 1rem;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Subtle paper grain overlay — feels tactile like sketchbook paper */
@@ -119,4 +188,23 @@
 .subtle-scroll::-webkit-scrollbar-thumb {
   background-color: var(--border-strong);
   border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-prompt-reveal,
+  .animate-toast-in {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

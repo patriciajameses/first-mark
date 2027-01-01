@@ -11,7 +11,7 @@ export function ToolCredit({ name, url, description, creator }: ToolCreditProps)
   return (
     <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 px-4 py-3 text-[12px]">
       <div className="max-w-2xl leading-relaxed text-[var(--ink-secondary)]">
-        <span className="font-mono-meta mr-2 text-[9.5px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+        <span className="font-mono-meta mr-2 text-[11px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
           Credit
         </span>
         Inspired by{' '}

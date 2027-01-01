@@ -226,7 +226,7 @@ export function MotionSequenceTool() {
                   key={m.id}
                   type="button"
                   onClick={() => setModeId(m.id)}
-                  className={`font-mono-meta cursor-pointer rounded-full px-2 py-0.5 text-[10.5px] ${
+                  className={`font-mono-meta cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] tabular-nums ${
                     modeId === m.id
                       ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                       : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)]'

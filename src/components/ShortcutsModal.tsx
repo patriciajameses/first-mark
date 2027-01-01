@@ -34,7 +34,7 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-6 shadow-2xl">
+      <div className="relative z-10 max-h-[90vh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-6 shadow-2xl">
         <div className="flex items-center justify-between">
           <h2 className="font-serif-display text-xl text-[var(--ink)]">
             Keyboard shortcuts
