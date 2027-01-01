@@ -428,16 +428,21 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
     const recipe = buildRecipeSentence(selectedArtist, selectedArtwork);
     return (
       <div className="corkboard-frame p-4 sm:p-8">
-        {/* Realistic collage ephemera peeking around the edges */}
+        {/* Realistic collage ephemera pinned visibly around the mixer */}
         <CollageProp
           src="/pinboard/lilac-sprig.webp"
           tilt={-18}
-          className="absolute -bottom-8 -left-6 z-[2] hidden w-36 opacity-95 sm:block"
+          className="absolute left-2 top-14 z-[2] hidden w-28 opacity-95 lg:block"
         />
         <CollageProp
-          src="/pinboard/moon-star.webp"
+          src="/pinboard/user-gold-moon.webp"
           tilt={-8}
-          className="absolute -right-4 top-6 z-[2] hidden w-28 opacity-95 lg:block"
+          className="absolute right-4 top-4 z-[2] hidden w-20 opacity-95 sm:block"
+        />
+        <CollageProp
+          src="/pinboard/user-red-stars.webp"
+          tilt={10}
+          className="absolute bottom-6 right-5 z-[2] hidden w-20 opacity-95 lg:block"
         />
 
         <div className="relative z-10 space-y-6">
@@ -491,6 +496,12 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                     title={hex}
                   />
                 ))}
+              </div>
+              {/* Tucked studio charms below reference Polaroid */}
+              <div className="mt-5 hidden items-center justify-center gap-3 border-t border-[#ded4c3] pt-3 lg:flex">
+                <CollageProp src="/pinboard/user-dancing-cats.webp" tilt={-4} className="w-20" />
+                <CollageProp src="/pinboard/user-spotted-bunny.webp" tilt={5} className="w-16" />
+                <CollageProp src="/pinboard/user-sun-medallion.webp" tilt={-6} className="w-12" />
               </div>
             </div>
 
@@ -646,16 +657,22 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
   // ── LEVEL 2: ARTIST DETAIL & ALL ARTWORKS ─────────────────────────────────
   if (selectedArtist) {
     return (
-      <div className="corkboard-frame p-4 sm:p-8">
+      <div className="corkboard-frame px-4 pb-8 pt-4 sm:px-8 sm:pb-10 sm:pt-7">
+        {/* Visible chosen elements flanking the artist's notebook sheet */}
         <CollageProp
           src="/pinboard/lilac-sprig.webp"
-          tilt={-14}
-          className="absolute -left-5 top-8 z-[2] hidden w-36 opacity-95 md:block"
+          tilt={-16}
+          className="absolute left-2 top-16 z-[2] hidden w-28 sm:block lg:left-5 lg:top-14 lg:w-32"
         />
         <CollageProp
-          src="/pinboard/folk-fish.webp"
-          tilt={9}
-          className="absolute -right-2 bottom-4 z-[2] hidden w-24 opacity-95 md:block"
+          src="/pinboard/user-gold-moon.webp"
+          tilt={-8}
+          className="absolute right-4 top-16 z-[2] hidden w-20 sm:block lg:right-8 lg:top-14 lg:w-24"
+        />
+        <CollageProp
+          src="/pinboard/user-red-stars.webp"
+          tilt={10}
+          className="absolute right-24 top-28 z-[2] hidden w-14 lg:block"
         />
 
         <div className="relative z-10 space-y-7">
@@ -855,6 +872,24 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
               );
             })}
           </div>
+
+          {/* Visible pinned studio sticker strip along the lower corkboard */}
+          <div
+            aria-hidden="true"
+            className="flex flex-wrap items-end justify-center gap-4 pt-4 sm:justify-between sm:gap-5 sm:px-2"
+          >
+            <CollageProp src="/pinboard/user-gnome.webp" tilt={-5} className="w-16 sm:w-20" />
+            <CollageProp src="/pinboard/user-dancing-cats.webp" tilt={3} className="w-24 sm:w-28" />
+            <CollageProp src="/pinboard/user-books.webp" tilt={-2} className="w-16 sm:w-[74px]" />
+            <CollageProp src="/pinboard/folk-fish.webp" tilt={7} className="w-11 sm:w-14" />
+            <CollageProp src="/pinboard/user-spotted-bunny.webp" tilt={-4} className="w-20 sm:w-24" />
+            <CollageProp src="/pinboard/mushroom.webp" tilt={-9} className="w-14 sm:w-16" />
+            <CollageProp src="/pinboard/user-leaping-rabbit.webp" tilt={4} className="w-20 sm:w-24" />
+            <CollageProp src="/pinboard/user-sun-medallion.webp" tilt={-6} className="w-14 sm:w-[72px]" />
+            <CollageProp src="/pinboard/user-red-kittens.webp" tilt={5} className="w-14 sm:w-16" />
+            <CollageProp src="/pinboard/user-stretch-cat.webp" tilt={-5} className="hidden w-16 sm:block" />
+            <CollageProp src="/pinboard/user-dotted-horse.webp" tilt={4} className="hidden w-20 md:block" />
+          </div>
         </div>
       </div>
     );
@@ -862,32 +897,32 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
 
   // ── LEVEL 1: REALISTIC OVERLAPPING STUDIO CORKBOARD COLLAGE ───────────────
   return (
-    <div className="corkboard-frame px-4 pb-12 pt-5 sm:px-7 sm:pb-16 sm:pt-7">
-      {/* Ambient real-life flat-lay ephemera scattered cleanly around the corkboard edges */}
+    <div className="corkboard-frame px-4 pb-8 pt-5 sm:px-7 sm:pb-10 sm:pt-7">
+      {/* Visible flat-lay flowers & folk charms framing the hero notebook sheet */}
       <CollageProp
         src="/pinboard/lilac-sprig.webp"
-        tilt={-22}
-        className="absolute -left-6 top-16 z-[2] hidden w-36 sm:block lg:left-2 lg:top-10 lg:w-44"
+        tilt={-20}
+        className="absolute left-1 top-14 z-[2] hidden w-28 sm:block lg:left-4 lg:top-10 lg:w-36"
+      />
+      <CollageProp
+        src="/pinboard/user-sun-medallion.webp"
+        tilt={-10}
+        className="absolute left-24 top-12 z-[2] hidden w-16 lg:left-40 lg:top-8 lg:block"
+      />
+      <CollageProp
+        src="/pinboard/folk-horse.webp"
+        tilt={5}
+        className="absolute right-2 top-10 z-[2] hidden w-32 sm:block lg:right-5 lg:top-8 lg:w-40"
+      />
+      <CollageProp
+        src="/pinboard/user-gold-moon.webp"
+        tilt={-6}
+        className="absolute right-4 top-48 z-[2] hidden w-20 lg:right-12 lg:block"
       />
       <CollageProp
         src="/pinboard/moon-star.webp"
         tilt={-10}
-        className="absolute left-3 top-[285px] z-[2] hidden w-28 lg:block"
-      />
-      <CollageProp
-        src="/pinboard/folk-horse.webp"
-        tilt={6}
-        className="absolute -right-5 top-12 z-[2] hidden w-36 sm:block lg:right-4 lg:top-10 lg:w-44"
-      />
-      <CollageProp
-        src="/pinboard/mushroom.webp"
-        tilt={-12}
-        className="absolute -bottom-5 left-2 z-[2] hidden w-28 lg:block"
-      />
-      <CollageProp
-        src="/pinboard/folk-fish.webp"
-        tilt={8}
-        className="absolute -right-3 bottom-6 z-[2] hidden w-24 sm:block lg:right-3 lg:bottom-8 lg:w-28"
+        className="absolute left-3 top-[230px] z-[2] hidden w-24 lg:left-8 lg:block"
       />
 
       <div className="relative z-10 space-y-9">
@@ -1180,6 +1215,25 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
               </div>
             );
           })}
+        </div>
+
+        {/* Dense, Visible Curated Elements Strip from User's Reference Sheet */}
+        <div
+          aria-hidden="true"
+          className="mx-auto flex max-w-[980px] flex-wrap items-end justify-center gap-4 pt-2 sm:justify-between sm:gap-5 sm:px-4"
+        >
+          <CollageProp src="/pinboard/user-gnome.webp" tilt={-6} className="w-16 sm:w-20" />
+          <CollageProp src="/pinboard/user-star-cat.webp" tilt={4} className="w-16 sm:w-20" />
+          <CollageProp src="/pinboard/user-dancing-cats.webp" tilt={-3} className="w-24 sm:w-28" />
+          <CollageProp src="/pinboard/user-books.webp" tilt={2} className="w-16 sm:w-[76px]" />
+          <CollageProp src="/pinboard/folk-fish.webp" tilt={7} className="w-12 sm:w-14" />
+          <CollageProp src="/pinboard/user-spotted-bunny.webp" tilt={-4} className="w-20 sm:w-24" />
+          <CollageProp src="/pinboard/mushroom.webp" tilt={-9} className="w-14 sm:w-16" />
+          <CollageProp src="/pinboard/user-leaping-rabbit.webp" tilt={5} className="w-20 sm:w-24" />
+          <CollageProp src="/pinboard/user-red-kittens.webp" tilt={-5} className="w-14 sm:w-16" />
+          <CollageProp src="/pinboard/user-red-stars.webp" tilt={8} className="w-14 sm:w-16" />
+          <CollageProp src="/pinboard/user-dotted-horse.webp" tilt={-4} className="w-20 sm:w-24" />
+          <CollageProp src="/pinboard/user-stretch-cat.webp" tilt={4} className="w-14 sm:w-16" />
         </div>
 
         {/* Saved Style Recipes pinned like Taped Index Scraps */}
