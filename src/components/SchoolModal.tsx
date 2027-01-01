@@ -15,8 +15,9 @@ import { useEffect, useState } from 'react';
 import type { ToolMedium, VibeTag } from '../types';
 import { ALL_VIBES, TOOL_META } from '../data/prompts';
 import { ART_SCHOOL_GUIDES } from '../data/artSchool';
-import type { FundamentalDrill } from '../data/fundamentals';
+import type { FundamentalDrill, FundamentalId } from '../data/fundamentals';
 import { FundamentalsView } from './FundamentalsView';
+import { LearningPlanView } from './LearningPlanView';
 import {
   BOOK_SHELF,
   CAREER_SECTIONS,
@@ -28,6 +29,7 @@ import {
 } from '../data/schoolLibrary';
 
 export type SchoolTab =
+  | 'plan'
   | 'fundamentals'
   | 'books'
   | 'exercises'
@@ -50,6 +52,7 @@ interface SchoolModalProps {
 }
 
 const TABS: Array<{ id: SchoolTab; label: string }> = [
+  { id: 'plan', label: 'My 12-Month Plan' },
   { id: 'fundamentals', label: 'Fundamentals' },
   { id: 'books', label: 'Books' },
   { id: 'exercises', label: 'Exercises & videos' },
@@ -60,7 +63,7 @@ const TABS: Array<{ id: SchoolTab; label: string }> = [
 
 export function SchoolModal({
   open,
-  initialTab = 'fundamentals',
+  initialTab = 'plan',
   activeTool,
   completedCareerSteps,
   completedDrills,
@@ -72,6 +75,7 @@ export function SchoolModal({
   onClose,
 }: SchoolModalProps) {
   const [tab, setTab] = useState<SchoolTab>(initialTab);
+  const [targetFundamental, setTargetFundamental] = useState<FundamentalId>('line');
   const [bookFilter, setBookFilter] = useState<string>('All');
   const [artistFilter, setArtistFilter] = useState<'all' | 'historical' | 'current'>('all');
   const [selectedStyleVibe, setSelectedStyleVibe] = useState<VibeTag>('Cozy');
@@ -158,11 +162,22 @@ export function SchoolModal({
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+        <div className="subtle-scroll flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+          {/* TAB -1: MY 12-MONTH LEARNING PLAN (ART 101 LEARNING OUTCOMES) */}
+          {tab === 'plan' && (
+            <LearningPlanView
+              onOpenFundamental={(id) => {
+                setTargetFundamental(id);
+                setTab('fundamentals');
+              }}
+            />
+          )}
+
           {/* TAB 0: ART FUNDAMENTALS CURRICULUM */}
           {tab === 'fundamentals' && (
             <FundamentalsView
               completedDrills={completedDrills}
+              initialFundamental={targetFundamental}
               onToggleDrillComplete={onToggleDrillComplete}
               onPracticeDrill={(drill) => {
                 onPracticeFundamentalDrill(drill);

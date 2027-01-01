@@ -1,5 +1,5 @@
 import { ArrowUpRight, BookOpen, Check, PlayCircle, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ART_FUNDAMENTALS,
   type FundamentalDrill,
@@ -9,16 +9,22 @@ import { FundamentalVisual } from './FundamentalVisual';
 
 interface FundamentalsViewProps {
   completedDrills: string[];
+  initialFundamental?: FundamentalId;
   onToggleDrillComplete: (drillId: string) => void;
   onPracticeDrill: (drill: FundamentalDrill) => void;
 }
 
 export function FundamentalsView({
   completedDrills,
+  initialFundamental = 'line',
   onToggleDrillComplete,
   onPracticeDrill,
 }: FundamentalsViewProps) {
-  const [selectedId, setSelectedId] = useState<FundamentalId>('line');
+  const [selectedId, setSelectedId] = useState<FundamentalId>(initialFundamental);
+
+  useEffect(() => {
+    if (initialFundamental) setSelectedId(initialFundamental);
+  }, [initialFundamental]);
 
   const active =
     ART_FUNDAMENTALS.find((f) => f.id === selectedId) ?? ART_FUNDAMENTALS[0];

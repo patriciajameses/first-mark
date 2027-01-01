@@ -165,7 +165,7 @@ export default function App() {
   const [drawerTab, setDrawerTab] = useState<DrawerTab>('saved');
   const [goDeeperOpen, setGoDeeperOpen] = useState(false);
   const [schoolOpen, setSchoolOpen] = useState(false);
-  const [schoolTab, setSchoolTab] = useState<SchoolTab>('fundamentals');
+  const [schoolTab, setSchoolTab] = useState<SchoolTab>('plan');
   const [studioOpen, setStudioOpen] = useState(false);
   const [studioTool, setStudioTool] = useState<StudioToolId>('color');
   const [careerSteps, setCareerSteps] = useState<string[]>(loadCareerSteps);
@@ -812,7 +812,7 @@ export default function App() {
         setGoDeeperOpen(true);
       } else if (e.key.toLowerCase() === 'l' && !focusMode) {
         e.preventDefault();
-        setSchoolTab('fundamentals');
+        setSchoolTab('plan');
         setSchoolOpen(true);
       } else if (e.key.toLowerCase() === 'p' && !focusMode) {
         e.preventDefault();
@@ -934,7 +934,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setSchoolTab('fundamentals');
+                  setSchoolTab('plan');
                   setSchoolOpen(true);
                 }}
                 aria-label="DIY Art School Library & Fundamentals"

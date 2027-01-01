@@ -1,0 +1,534 @@
+import {
+  ArrowRight,
+  Check,
+  Download,
+  Plus,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ART_FUNDAMENTALS, type FundamentalId } from '../data/fundamentals';
+
+type GoalStatus = 'planned' | 'active' | 'achieved';
+
+export interface LearningGoal {
+  id: string;
+  text: string;
+  month: number | null; // 1..12 or null ("Anytime")
+  status: GoalStatus;
+  linkedFundamental?: FundamentalId;
+  smartCheck: {
+    specific: boolean;
+    measurable: boolean;
+    achievable: boolean;
+    relevant: boolean;
+    timebound: boolean;
+  };
+  note: string;
+}
+
+const STORAGE_PLAN = 'diy-art-school:learning-plan:v1';
+const STORAGE_YEAR_LABEL = 'diy-art-school:plan-start:v1';
+
+const SUGGESTED_GOALS: Array<{ text: string; fundamental: FundamentalId }> = [
+  { text: 'Learn the theory of colour mixing', fundamental: 'color' },
+  { text: 'Learn common compositional principles', fundamental: 'composition' },
+  { text: 'Build confident, varied ink line weight', fundamental: 'line' },
+  { text: 'Separate light and shadow values cleanly', fundamental: 'value' },
+  { text: 'Draw rooms and cafés in comfortable perspective', fundamental: 'perspective' },
+  { text: 'Turn flat shapes into solid 3D forms', fundamental: 'form' },
+  { text: 'Capture loose gesture and human proportion', fundamental: 'figure' },
+  { text: 'Design clear silhouettes before adding detail', fundamental: 'shape' },
+  { text: 'Use soft and lost edges with restraint', fundamental: 'edges' },
+];
+
+const PLACEHOLDERS = [
+  'e.g. Learn the theory of colour mixing',
+  'e.g. Draw 10-minute studies from life each week',
+  'e.g. Learn common compositional principles',
+  'e.g. Get comfortable painting warm lamp light',
+];
+
+function makeGoal(partial?: Partial<LearningGoal>): LearningGoal {
+  return {
+    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    text: '',
+    month: null,
+    status: 'planned',
+    smartCheck: {
+      specific: false,
+      measurable: false,
+      achievable: false,
+      relevant: false,
+      timebound: false,
+    },
+    note: '',
+    ...partial,
+  };
+}
+
+function loadGoals(): LearningGoal[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_PLAN);
+    if (raw) {
+      const parsed = JSON.parse(raw) as LearningGoal[];
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  // Start with 3 clean fill-in lines just like the workbook slide
+  return [
+    makeGoal({ month: 1 }),
+    makeGoal({ month: 2 }),
+    makeGoal({ month: 3 }),
+  ];
+}
+
+interface LearningPlanViewProps {
+  onOpenFundamental: (id: FundamentalId) => void;
+}
+
+export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
+  const [goals, setGoals] = useState<LearningGoal[]>(loadGoals);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [startMonth, setStartMonth] = useState<string>(() => {
+    try {
+      return (
+        localStorage.getItem(STORAGE_YEAR_LABEL) ||
+        new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(
+          new Date()
+        )
+      );
+    } catch {
+      return 'This year';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_PLAN, JSON.stringify(goals));
+    } catch {
+      // ignore
+    }
+  }, [goals]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_YEAR_LABEL, startMonth);
+    } catch {
+      // ignore
+    }
+  }, [startMonth]);
+
+  const updateGoal = (id: string, patch: Partial<LearningGoal>) => {
+    setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, ...patch } : g)));
+  };
+
+  const toggleSmartKey = (
+    id: string,
+    key: keyof LearningGoal['smartCheck']
+  ) => {
+    setGoals((prev) =>
+      prev.map((g) =>
+        g.id === id
+          ? {
+              ...g,
+              smartCheck: { ...g.smartCheck, [key]: !g.smartCheck[key] },
+            }
+          : g
+      )
+    );
+  };
+
+  const cycleStatus = (id: string) => {
+    setGoals((prev) =>
+      prev.map((g) => {
+        if (g.id !== id) return g;
+        const next: GoalStatus =
+          g.status === 'planned'
+            ? 'active'
+            : g.status === 'active'
+              ? 'achieved'
+              : 'planned';
+        return { ...g, status: next };
+      })
+    );
+  };
+
+  const addBlankGoal = () => {
+    const usedMonths = new Set(goals.map((g) => g.month).filter(Boolean));
+    let suggestedMonth: number | null = null;
+    for (let m = 1; m <= 12; m++) {
+      if (!usedMonths.has(m)) {
+        suggestedMonth = m;
+        break;
+      }
+    }
+    const created = makeGoal({ month: suggestedMonth });
+    setGoals((prev) => [...prev, created]);
+  };
+
+  const addSuggestedGoal = (item: { text: string; fundamental: FundamentalId }) => {
+    // Fill the first empty line if there is one so the sheet stays tidy!
+    const emptyIdx = goals.findIndex((g) => g.text.trim() === '');
+    if (emptyIdx !== -1) {
+      const target = goals[emptyIdx];
+      updateGoal(target.id, {
+        text: item.text,
+        linkedFundamental: item.fundamental,
+      });
+      return;
+    }
+    const usedMonths = new Set(goals.map((g) => g.month).filter(Boolean));
+    let suggestedMonth: number | null = null;
+    for (let m = 1; m <= 12; m++) {
+      if (!usedMonths.has(m)) {
+        suggestedMonth = m;
+        break;
+      }
+    }
+    setGoals((prev) => [
+      ...prev,
+      makeGoal({
+        text: item.text,
+        linkedFundamental: item.fundamental,
+        month: suggestedMonth,
+      }),
+    ]);
+  };
+
+  const removeGoal = (id: string) => {
+    setGoals((prev) => (prev.length <= 1 ? [makeGoal({ month: 1 })] : prev.filter((g) => g.id !== id)));
+  };
+
+  const filledGoals = goals.filter((g) => g.text.trim().length > 0);
+  const achievedCount = filledGoals.filter((g) => g.status === 'achieved').length;
+  const activeCount = filledGoals.filter((g) => g.status === 'active').length;
+
+  const handleExportTxt = () => {
+    const lines = [
+      'DIY ART SCHOOL — ART 101: LEARNING OUTCOMES',
+      `12-month period starting: ${startMonth}`,
+      `Progress: ${achievedCount} achieved / ${filledGoals.length} written goals`,
+      '',
+      ...goals.map((g, i) => {
+        const monthTag = g.month ? `Month ${g.month}` : 'Anytime';
+        const statusTag =
+          g.status === 'achieved' ? '[DONE]' : g.status === 'active' ? '[IN PROGRESS]' : '[PLANNED]';
+        const smartCount = Object.values(g.smartCheck).filter(Boolean).length;
+        return `${i + 1}. ${statusTag} (${monthTag}) ${g.text || '(blank)'}${smartCount > 0 ? ` — SMART ${smartCount}/5` : ''}${g.note ? `\n   Note: ${g.note}` : ''}`;
+      }),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'diy-art-school-12-month-plan.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Calm sage-tinted Art 101 Learning Outcomes banner (nodding warmly to her workbook slide) */}
+      <div className="rounded-2xl border border-[#5a8b78]/35 bg-[#5a8b78]/14 p-6 sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <span className="font-mono-meta text-[10.5px] tracking-[0.14em] text-[#3d6d5b] dark:text-[#96ccb5] uppercase">
+              Art 101 · Building your artistic foundation
+            </span>
+            <h3 className="font-serif-display mt-1 text-2xl text-[var(--ink)] sm:text-[30px]">
+              Learning Outcomes
+            </h3>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
+              Set a few SMART goals for growing in knowledge that you can achieve over the next twelve months. These are entirely up to you — about <strong className="font-medium text-[var(--ink)]">1 per month</strong> is a calm pace, or do more or less.
+            </p>
+          </div>
+
+          <div className="flex flex-col items-end gap-2">
+            <label className="text-right text-[11px] text-[var(--ink-muted)]">
+              Starting period
+              <input
+                type="text"
+                value={startMonth}
+                onChange={(e) => setStartMonth(e.target.value)}
+                className="mt-0.5 block w-36 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-2.5 py-1 text-right text-[12px] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={handleExportTxt}
+              className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-1 text-[11.5px] font-medium text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <Download className="h-3 w-3" />
+              Save plan (.txt)
+            </button>
+          </div>
+        </div>
+
+        {/* Quiet progress bar */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--ink-secondary)]">
+          <span>
+            <strong className="text-[var(--ink)]">{achievedCount}</strong> achieved ·{' '}
+            <strong className="text-[var(--ink)]">{activeCount}</strong> in progress ·{' '}
+            <strong className="text-[var(--ink)]">{filledGoals.length}</strong> goals written
+          </span>
+          <span className="font-mono-meta text-[10.5px] text-[var(--ink-muted)]">
+            Private to your browser
+          </span>
+        </div>
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
+          <div
+            className="h-full rounded-full bg-[#4b7c68] transition-all duration-300"
+            style={{
+              width: `${filledGoals.length > 0 ? (achievedCount / filledGoals.length) * 100 : 0}%`,
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Workbook Goal Lines (fill-in style, inspired directly by her slide) */}
+      <div className="space-y-3">
+        {goals.map((goal, idx) => {
+          const isExpanded = expandedId === goal.id;
+          const smartScore = Object.values(goal.smartCheck).filter(Boolean).length;
+          const linkedFund = ART_FUNDAMENTALS.find((f) => f.id === goal.linkedFundamental);
+
+          return (
+            <div
+              key={goal.id}
+              className={`rounded-2xl border p-4 transition-colors ${
+                goal.status === 'achieved'
+                  ? 'border-[#5a8b78]/45 bg-[#5a8b78]/10'
+                  : goal.status === 'active'
+                    ? 'border-[var(--accent)]/50 bg-[var(--surface-elevated)]'
+                    : 'border-[var(--border)] bg-[var(--surface-elevated)]'
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+                <button
+                  type="button"
+                  onClick={() => cycleStatus(goal.id)}
+                  title="Click to cycle status: Planned → In progress → Achieved"
+                  className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border text-[11px] font-medium transition-colors ${
+                    goal.status === 'achieved'
+                      ? 'border-[#4b7c68] bg-[#4b7c68] text-white'
+                      : goal.status === 'active'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border-strong)] text-[var(--ink-muted)] hover:border-[var(--ink)]'
+                  }`}
+                >
+                  {goal.status === 'achieved' ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+                </button>
+
+                <input
+                  type="text"
+                  value={goal.text}
+                  onChange={(e) => updateGoal(goal.id, { text: e.target.value })}
+                  placeholder={PLACEHOLDERS[idx % PLACEHOLDERS.length]}
+                  className={`font-serif-display min-w-[180px] flex-1 border-b border-[var(--border-strong)] bg-transparent pb-1 text-[18px] text-[var(--ink)] placeholder:text-[var(--ink-muted)]/80 focus:border-[var(--accent)] focus:outline-none ${
+                    goal.status === 'achieved' ? 'line-through decoration-[var(--ink-muted)]/60' : ''
+                  }`}
+                />
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <select
+                    aria-label={`Target month for goal ${idx + 1}`}
+                    value={goal.month ?? ''}
+                    onChange={(e) =>
+                      updateGoal(goal.id, {
+                        month: e.target.value ? Number(e.target.value) : null,
+                      })
+                    }
+                    className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11px] text-[var(--ink-secondary)] focus:border-[var(--accent)] focus:outline-none"
+                  >
+                    <option value="">Anytime</option>
+                    {Array.from({ length: 12 }, (_, m) => m + 1).map((m) => (
+                      <option key={m} value={m}>
+                        Month {m}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isExpanded ? null : goal.id)}
+                    className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      isExpanded || smartScore > 0
+                        ? 'border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    SMART {smartScore > 0 ? `${smartScore}/5` : ''}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => removeGoal(goal.id)}
+                    aria-label="Remove goal"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Linked fundamental quick-jump */}
+              {linkedFund && (
+                <div className="mt-2.5 ml-9 flex flex-wrap items-center gap-2 text-[11.5px]">
+                  <span className="text-[var(--ink-muted)]">Linked lesson:</span>
+                  <button
+                    type="button"
+                    onClick={() => onOpenFundamental(linkedFund.id)}
+                    className="inline-flex cursor-pointer items-center gap-1 font-medium text-[var(--accent)] hover:underline"
+                  >
+                    {linkedFund.title}
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                </div>
+              )}
+
+              {/* Expandable SMART check + link lesson + note */}
+              {isExpanded && (
+                <div className="mt-4 ml-0 space-y-3 border-t border-[var(--border)] pt-3.5 sm:ml-9">
+                  <div>
+                    <span className="font-mono-meta mb-2 block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+                      Make it SMART (check what applies)
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { key: 'specific', label: 'Specific' },
+                          { key: 'measurable', label: 'Measurable' },
+                          { key: 'achievable', label: 'Achievable' },
+                          { key: 'relevant', label: 'Relevant' },
+                          { key: 'timebound', label: 'Time-bound' },
+                        ] as const
+                      ).map(({ key, label }) => {
+                        const checked = goal.smartCheck[key];
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => toggleSmartKey(goal.id, key)}
+                            className={`flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11.5px] transition-colors ${
+                              checked
+                                ? 'border-[#4b7c68] bg-[#5a8b78]/20 font-medium text-[var(--ink)]'
+                                : 'border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
+                            }`}
+                          >
+                            {checked && <Check className="h-3 w-3 text-[#4b7c68]" />}
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="text-[11.5px] text-[var(--ink-muted)]">
+                      Connect to a Fundamental lesson:
+                      <select
+                        value={goal.linkedFundamental ?? ''}
+                        onChange={(e) =>
+                          updateGoal(goal.id, {
+                            linkedFundamental: (e.target.value || undefined) as
+                              | FundamentalId
+                              | undefined,
+                          })
+                        }
+                        className="ml-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11.5px] text-[var(--ink)]"
+                      >
+                        <option value="">None</option>
+                        {ART_FUNDAMENTALS.map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.order}. {f.title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <input
+                    type="text"
+                    value={goal.note}
+                    onChange={(e) => updateGoal(goal.id, { note: e.target.value })}
+                    placeholder="How will you know you’ve made progress? (e.g. 6 colour-mixing pages in sketchbook)"
+                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)]/60 px-3 py-1.5 text-[12px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--border-strong)] focus:outline-none"
+                  />
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={addBlankGoal}
+          className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[var(--border-strong)] py-3 text-[12.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <Plus className="h-4 w-4" />
+          Add another goal
+        </button>
+      </div>
+
+      {/* 1-click Inspiration Chips */}
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)]/55 p-4">
+        <span className="font-mono-meta mb-2.5 flex items-center gap-1.5 text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          <Sparkles className="h-3 w-3 text-[var(--accent)]" />
+          Need ideas? Tap any goal to add it
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          {SUGGESTED_GOALS.map((item) => (
+            <button
+              key={item.text}
+              type="button"
+              onClick={() => addSuggestedGoal(item)}
+              className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1 text-[11.5px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              + {item.text}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Calm 12-Month Pace Overview */}
+      <div>
+        <span className="font-mono-meta mb-2.5 block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+          12-month pace overview (recommended ~1 goal/month)
+        </span>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
+            const monthGoals = filledGoals.filter((g) => g.month === m);
+            const allDone =
+              monthGoals.length > 0 && monthGoals.every((g) => g.status === 'achieved');
+            return (
+              <div
+                key={m}
+                className={`rounded-xl border p-2.5 text-center ${
+                  allDone
+                    ? 'border-[#4b7c68] bg-[#5a8b78]/18'
+                    : monthGoals.length > 0
+                      ? 'border-[var(--accent)]/40 bg-[var(--surface-elevated)]'
+                      : 'border-[var(--border)] bg-[var(--bg)]/45'
+                }`}
+              >
+                <span className="font-mono-meta block text-[10px] text-[var(--ink-muted)]">
+                  M{m}
+                </span>
+                <span className="mt-0.5 block truncate text-[11px] font-medium text-[var(--ink)]">
+                  {monthGoals.length === 0
+                    ? '—'
+                    : monthGoals.length === 1
+                      ? monthGoals[0].text
+                      : `${monthGoals.length} goals`}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
