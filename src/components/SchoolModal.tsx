@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ToolMedium, VibeTag } from '../types';
+import type { ColorPalette } from '../types';
+import { ArtistPinBoardView } from './ArtistPinBoardView';
 import { ALL_VIBES, TOOL_META } from '../data/prompts';
 import { ART_SCHOOL_GUIDES } from '../data/artSchool';
 import type { FundamentalDrill, FundamentalId } from '../data/fundamentals';
@@ -47,6 +49,12 @@ interface SchoolModalProps {
   onPracticeFundamentalDrill: (drill: FundamentalDrill) => void;
   onStartExercise: (exercise: StructuredExercise) => void;
   onUseStyleDrill: (drill: string, vibe: VibeTag) => void;
+  onSendStyleMixToCard?: (
+    sentence: string,
+    constraint: string,
+    palette: ColorPalette,
+    styleDirection?: string
+  ) => void;
   onOpenStudio?: () => void;
   onClose: () => void;
   asPage?: boolean;
@@ -73,6 +81,7 @@ export function SchoolModal({
   onPracticeFundamentalDrill,
   onStartExercise,
   onUseStyleDrill,
+  onSendStyleMixToCard,
   onOpenStudio,
   onClose,
   asPage = false,
@@ -445,11 +454,31 @@ export function SchoolModal({
             </div>
           )}
 
-          {/* TAB 4: SUPPLIES & STYLE DEEP-DIVES */}
+          {/* TAB 4: PIN BOARD, SUPPLIES & STYLE DEEP-DIVES */}
           {tab === 'supplies' && (
             <div className="space-y-9">
-              {/* Art Supply Kits */}
+              {/* Artist Pin Board & Style Mixer */}
               <section>
+                <div className="mb-4">
+                  <h3 className="font-serif-display text-[22px] text-[var(--ink)]">
+                    Artist pin board &amp; style mixer
+                  </h3>
+                  <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
+                    Pin historical masters or Instagram artists, click into their works, and blend what you love — clothing, cinema, album covers, or other art styles — into a direction that’s yours.
+                  </p>
+                </div>
+                <ArtistPinBoardView
+                  onSendStyleMixToCard={(sentence, constraint, palette, styleDirection) => {
+                    if (onSendStyleMixToCard) {
+                      onSendStyleMixToCard(sentence, constraint, palette, styleDirection);
+                      onClose();
+                    }
+                  }}
+                />
+              </section>
+
+              {/* Art Supply Kits */}
+              <section className="border-t border-[var(--border)] pt-7">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <Wrench className="h-4 w-4 text-[var(--accent)]" />

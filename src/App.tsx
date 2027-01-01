@@ -1118,6 +1118,24 @@ export default function App() {
             onPracticeFundamentalDrill={handlePracticeFundamentalDrill}
             onStartExercise={handleStartExercise}
             onUseStyleDrill={handleUseStyleDrillFromLibrary}
+            onSendStyleMixToCard={(sentence, constraint, palette, styleDirection) => {
+              setHistory((prev) => [...prev.slice(-19), currentPrompt]);
+              setCurrentPrompt((prev) => ({
+                ...prev,
+                id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+                intent: 'piece',
+                subject: sentence,
+                style: styleDirection || prev.style,
+                constraint,
+                palette,
+                sentence,
+              }));
+              setShowSetup(false);
+              setPromptKey((k) => k + 1);
+              setLocks(EMPTY_LOCKS);
+              navigate('prompt');
+              showToast('Loaded your custom style recipe');
+            }}
             onOpenStudio={() => navigate('studio')}
             onClose={() => navigate('prompt')}
           />
