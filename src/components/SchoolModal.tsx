@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from 'react';
 import type { ToolMedium, VibeTag } from '../types';
 import type { ColorPalette } from '../types';
+import { BrainstormingView } from './BrainstormingView';
 import { ArtistPinBoardView } from './ArtistPinBoardView';
 import { ALL_VIBES, TOOL_META } from '../data/prompts';
 import { ART_SCHOOL_GUIDES } from '../data/artSchool';
@@ -31,6 +32,7 @@ import {
 
 export type SchoolTab =
   | 'plan'
+  | 'brainstorm'
   | 'fundamentals'
   | 'books'
   | 'exercises'
@@ -62,6 +64,7 @@ interface SchoolModalProps {
 
 const TABS: Array<{ id: SchoolTab; label: string }> = [
   { id: 'plan', label: 'My 12-Month Plan' },
+  { id: 'brainstorm', label: 'Brainstorm' },
   { id: 'fundamentals', label: 'Fundamentals' },
   { id: 'books', label: 'Books' },
   { id: 'exercises', label: 'Exercises & videos' },
@@ -200,6 +203,23 @@ export function SchoolModal({
           )}
 
           {/* TAB 0: ART FUNDAMENTALS CURRICULUM */}
+          {/* TAB: BRAINSTORMING PLAYGROUND */}
+          {tab === 'brainstorm' && (
+            <BrainstormingView
+              onSendIdeaToCard={(sentence, constraint) => {
+                if (onSendStyleMixToCard) {
+                  onSendStyleMixToCard(
+                    sentence,
+                    constraint,
+                    { name: 'Brainstorm Spark', colors: ['#4d6d60', '#c9b3dc', '#e8d9c4'] },
+                    'Playful brainstorm experiment'
+                  );
+                  onClose();
+                }
+              }}
+            />
+          )}
+
           {tab === 'fundamentals' && (
             <FundamentalsView
               completedDrills={completedDrills}

@@ -147,6 +147,10 @@ const PRACTICE_SUBJECTS: Record<TimeEnergy, SubjectEntry[]> = {
     { text: 'A cluster of overlapping clouds lit from the side', vibe: 'Atmospheric' },
     { text: 'Three quick bird silhouettes mid-turn', vibe: 'Nature' },
     { text: 'A messy corner of your desk reduced to five big blocks', vibe: 'Urban' },
+    { text: 'Self portrait drawn without lifting your pen for 90 seconds', vibe: 'Loose' },
+    { text: 'Practice drawing hands: 5 quick studies holding everyday objects', vibe: 'Observational' },
+    { text: 'Practice drawing animals: 4 loose silhouettes of an animal moving', vibe: 'Nature' },
+    { text: 'Draw or paint a face using only 3 colours — stop before it looks polite', vibe: 'Minimal' },
     { text: 'Two intersecting shadows across a blank wall', vibe: 'Dramatic' },
   ],
   '30m': [
@@ -161,6 +165,10 @@ const PRACTICE_SUBJECTS: Record<TimeEnergy, SubjectEntry[]> = {
     { text: 'Four quick costume silhouettes for a tired courier', vibe: 'Whimsical' },
     { text: 'A stormy horizon studied purely as three tonal bands', vibe: 'Moody' },
     { text: 'A pair of well-worn sneakers parked beside an umbrella', vibe: 'Loose' },
+    { text: 'Self portrait from a mirror in 3 flat tonal shapes', vibe: 'Minimal' },
+    { text: 'Practice drawing hands gesturing mid-sentence in a café', vibe: 'Observational' },
+    { text: 'Practice drawing animals with big personalities — grumpy frog, sleepy crow, proud stray cat', vibe: 'Whimsical' },
+    { text: 'Recreate your favourite famous painting as 3 quick shape thumbnails', vibe: 'Minimal' },
     { text: 'A heron standing completely still in tall riverside reeds', vibe: 'Nature' },
   ],
   '60m': [
@@ -173,6 +181,9 @@ const PRACTICE_SUBJECTS: Record<TimeEnergy, SubjectEntry[]> = {
     { text: 'A weathered tree trunk and root system tangled in mossy stones', vibe: 'Nature' },
     { text: 'A draped linen jacket hanging on a chair back to study fabric folds', vibe: 'Observational' },
     { text: 'A rainy reflection study of neon signs shimmering on dark pavement', vibe: 'Atmospheric' },
+    { text: 'Self portrait lit dramatically by your phone screen in a dim room', vibe: 'Moody' },
+    { text: 'Practice drawing hands framing your face in soft mirror light', vibe: 'Observational' },
+    { text: 'Recreate your favourite famous painting — swap the setting to your own neighborhood', vibe: 'Whimsical' },
     { text: 'A character turnaround exploring relaxed shoulders and natural weight', vibe: 'Loose' },
   ],
 };
@@ -188,6 +199,9 @@ const PIECE_SUBJECTS: Record<TimeEnergy, SubjectEntry[]> = {
     { text: 'A fox curled tight inside a mossy hollow root', vibe: 'Nature' },
     { text: 'A paper boat drifting across a dark puddle reflecting dusk', vibe: 'Atmospheric' },
     { text: 'A dramatic silhouette standing at the edge of an open doorway', vibe: 'Dramatic' },
+    { text: 'A quick self portrait wearing a silly hat or oversized scarf', vibe: 'Whimsical' },
+    { text: 'Draw a face using only 3 colours — zero safe skin-tone picks', vibe: 'Loose' },
+    { text: 'A tiny scene paused from your favourite music video', vibe: 'Moody' },
     { text: 'A chaotic bouquet of wildflowers spilling out of a jam jar', vibe: 'Loose' },
   ],
   '30m': [
@@ -201,6 +215,10 @@ const PIECE_SUBJECTS: Record<TimeEnergy, SubjectEntry[]> = {
     { text: 'A lone vending machine humming brightly in a silent midnight alley', vibe: 'Moody' },
     { text: 'A tiny snail climbing a tall mushroom tower like a mountaineer', vibe: 'Whimsical' },
     { text: 'A clean geometric courtyard divided starkly between glare and deep shade', vibe: 'Minimal' },
+    { text: 'Draw a scene from a music video paused on your favourite frame', vibe: 'Atmospheric' },
+    { text: 'Paint or draw a face using only 3 colours: cobalt, peach, and cream', vibe: 'Minimal' },
+    { text: 'A self portrait caught half-turning beside a sunlit window', vibe: 'Observational' },
+    { text: 'A tiny animal parade crossing a mossy wooden footbridge', vibe: 'Whimsical' },
     { text: 'A raven eyeing a shiny brass button on a weathered park bench', vibe: 'Dramatic' },
   ],
   '60m': [
@@ -213,6 +231,9 @@ const PIECE_SUBJECTS: Record<TimeEnergy, SubjectEntry[]> = {
     { text: 'Two koi gliding beneath drifting camellia petals inside a mossy stone garden basin', vibe: 'Minimal' },
     { text: 'An artist’s table after midnight: half-drunk tea, brass compass, sketchbook, and moths near a lamp', vibe: 'Observational' },
     { text: 'A floating post office tucked inside a sleepy willow tree canopy', vibe: 'Whimsical' },
+    { text: 'Recreate your favourite famous painting using your own 3-colour palette & modern twist', vibe: 'Dramatic' },
+    { text: 'A dreamlike music video hallway drenched in colored spotlight and drifting smoke', vibe: 'Atmospheric' },
+    { text: 'A full expressive self portrait surrounded by objects that feel like you today', vibe: 'Cozy' },
     { text: 'A small ferry waiting at a foggy mountain pier just touching mirror-still water', vibe: 'Atmospheric' },
   ],
 };

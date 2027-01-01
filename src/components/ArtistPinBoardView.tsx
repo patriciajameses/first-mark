@@ -323,7 +323,7 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
       localStorage.setItem(STORAGE_MIXES, JSON.stringify(mixes));
       setStorageWarning(null);
     } catch {
-      setStorageWarning('Browser storage is full — remove a saved recipe or use smaller image URLs.');
+      setStorageWarning('Browser storage is full — remove a saved mix or use smaller image URLs.');
     }
   }, [mixes]);
 
@@ -576,7 +576,7 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
     setCustomInput('');
   };
 
-  const buildRecipeSentence = (artist: PinnedArtist, work: PinnedArtwork) => {
+  const buildMixSentence = (artist: PinnedArtist, work: PinnedArtwork) => {
     const base = `Inspired by ${artist.name}'s "${work.title}"`;
     const visualLabels = mixVisuals
       .map((v) => v.label)
@@ -614,7 +614,7 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
 
   // ── LEVEL 3: BUILD A SIMILAR STYLE (STYLE MIXER) ──────────────────────────
   if (selectedArtist && selectedArtwork) {
-    const recipe = buildRecipeSentence(selectedArtist, selectedArtwork);
+    const styleMixText = buildMixSentence(selectedArtist, selectedArtwork);
     return (
       <div className="corkboard-frame p-4 sm:p-8">
         {/* Realistic collage ephemera pinned visibly around the mixer */}
@@ -1047,22 +1047,22 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                   )}
                 </div>
 
-                {/* Live Combined Style Recipe */}
+                {/* Live Combined Style Mix */}
                 <div className="cork-polaroid relative mt-3 border border-[#d6ccb8] p-4 pt-5">
                   <MaskingTape angle={-2} className="absolute -top-2.5 left-1/2 -translate-x-1/2" />
                   <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[#6b5079]">
                     <Sparkles className="h-3.5 w-3.5" />
-                    Your style recipe
+                    Your style mix
                   </span>
                   <p className="font-cork-hand mt-1.5 text-[21px] leading-[1.3] text-[#1f1916]">
-                    {recipe}
+                    {styleMixText}
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() =>
                         onSendStyleMixToCard(
-                          recipe,
+                          styleMixText,
                           allMixTags.length > 0
                             ? `Blend references from ${allMixTags.slice(0, 3).join(' + ')} in one cohesive piece.`
                             : `Study ${selectedArtist.name}’s core value & color balance.`,
@@ -1085,7 +1085,7 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                       className="flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[#1f1916]/25 bg-[#fffdf8] px-3.5 py-1.5 text-[12px] font-medium text-[#1f1916] hover:border-[#6b5079]"
                     >
                       <Bookmark className="h-3.5 w-3.5" />
-                      <span>{savedNotice ? 'Pinned to board!' : 'Save recipe'}</span>
+                      <span>{savedNotice ? 'Pinned to board!' : 'Save mix'}</span>
                     </button>
                     {allMixTags.length > 0 && (
                       <button
@@ -1689,7 +1689,7 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
           <CollageProp src="/pinboard/user-stretch-cat.webp" tilt={4} className="w-14 sm:w-16" />
         </div>
 
-        {/* Saved Style Recipes pinned like Taped Index Scraps */}
+        {/* Saved Style Mixes pinned like Taped Index Scraps */}
         {mixes.length > 0 && (
           <section className="mx-auto max-w-[920px] pt-4">
             <div
@@ -1697,7 +1697,7 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
               style={{ transform: 'rotate(-1.2deg)' }}
             >
               <span className="font-mono-meta text-[12px] font-medium text-[#1f1916]">
-                saved style recipes ({mixes.length})
+                saved style mixes ({mixes.length})
               </span>
             </div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -1778,7 +1778,7 @@ export function ArtistPinBoardView({ onSendStyleMixToCard }: ArtistPinBoardViewP
                       <button
                         type="button"
                         onClick={() => setMixes((prev) => prev.filter((m) => m.id !== mix.id))}
-                        aria-label="Delete saved recipe"
+                        aria-label="Delete saved mix"
                         className="cursor-pointer text-[#665950] hover:text-[#1f1916]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

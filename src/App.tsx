@@ -1134,7 +1134,7 @@ export default function App() {
               setPromptKey((k) => k + 1);
               setLocks(EMPTY_LOCKS);
               navigate('prompt');
-              showToast('Loaded your custom style recipe');
+              showToast('Loaded your custom style mix');
             }}
             onOpenStudio={() => navigate('studio')}
             onClose={() => navigate('prompt')}
