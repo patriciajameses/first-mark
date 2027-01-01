@@ -102,3 +102,20 @@
 .animate-toast-in {
   animation: toast-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* Subtle horizontal scrollbar matching paper/night theme */
+.subtle-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.subtle-scroll::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+.subtle-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.subtle-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 999px;
+}

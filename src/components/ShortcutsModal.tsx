@@ -12,6 +12,7 @@ const SHORTCUTS = [
   { key: 'T', label: 'Pause or resume the timer' },
   { key: 'G', label: 'Go deeper (DIY Art School drawer)' },
   { key: 'L', label: 'Open DIY Art School Library' },
+  { key: 'P', label: 'Open Interactive Practice Tools' },
   { key: 'S', label: 'Save prompt and boost vibe/style' },
   { key: 'V', label: 'Not my vibe (skip vibe & style)' },
   { key: 'C', label: 'Copy prompt text' },

@@ -138,7 +138,7 @@ export function SchoolModal({
         </div>
 
         {/* Calm horizontal tab bar */}
-        <div className="overflow-x-auto border-b border-[var(--border)] px-6 py-3 sm:px-8">
+        <div className="subtle-scroll overflow-x-auto border-b border-[var(--border)] px-6 py-3 sm:px-8">
           <div className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] p-1">
             {TABS.map((t) => (
               <button
