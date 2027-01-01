@@ -8,10 +8,12 @@ import { ColorLabTool } from './ColorLabTool';
 import { DailyArtTool } from './DailyArtTool';
 import { DrawaboxStudioTool } from './DrawaboxStudioTool';
 import { FormViewer3DTool } from './FormViewer3DTool';
+import { GuidedWarmupsTool } from './GuidedWarmupsTool';
 import { MotionSequenceTool } from './MotionSequenceTool';
 import { ScaleComposerTool } from './ScaleComposerTool';
 
 export type StudioToolId =
+  | 'warmups'
   | 'dailyart'
   | 'local'
   | 'color'
@@ -38,6 +40,7 @@ interface PracticeStudioModalProps {
 }
 
 const TOOL_TABS: Array<{ id: StudioToolId; label: string }> = [
+  { id: 'warmups', label: 'Guided Warmups' },
   { id: 'dailyart', label: 'Daily Art' },
   { id: 'local', label: 'Art Around You' },
   { id: 'color', label: 'Color Lab' },
@@ -135,6 +138,7 @@ export function PracticeStudioModal({
             : 'subtle-scroll flex-1 overflow-y-auto overscroll-contain px-6 py-6 sm:px-8'
         }
       >
+        {activeTool === 'warmups' && <GuidedWarmupsTool />}
         {activeTool === 'dailyart' && (
           <DailyArtTool
             onSendStudyToCard={(promptText, constraint, palette, title) => {
