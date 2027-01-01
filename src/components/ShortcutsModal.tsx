@@ -6,14 +6,14 @@ interface ShortcutsModalProps {
 }
 
 const SHORTCUTS = [
-  { key: 'Space', label: 'Roll a new prompt' },
-  { key: '←', label: 'Return to previous prompt' },
-  { key: 'F', label: 'Just start / exit focus timer' },
-  { key: 'T', label: 'Pause or resume the timer' },
+  { key: 'Space', label: 'New prompt (on Prompt page)' },
+  { key: '←', label: 'Previous prompt' },
+  { key: 'F', label: 'Start or exit focus timer' },
+  { key: 'T', label: 'Pause or resume timer' },
   { key: 'G', label: 'Go deeper (DIY Art School drawer)' },
-  { key: 'L', label: 'Open DIY Art School Library' },
-  { key: 'P', label: 'Open Practice Tools & Daily Art' },
-  { key: 'M', label: 'Find Art Around You (near me)' },
+  { key: 'L', label: 'Go to Learn (12-Month Plan & Library)' },
+  { key: 'P', label: 'Go to Studio (Practice tools)' },
+  { key: 'M', label: 'Studio · Art Around You' },
   { key: 'S', label: 'Save prompt and boost vibe/style' },
   { key: 'V', label: 'Not my vibe (skip vibe & style)' },
   { key: 'C', label: 'Copy prompt text' },

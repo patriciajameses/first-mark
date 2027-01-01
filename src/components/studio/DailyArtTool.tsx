@@ -1,5 +1,5 @@
-import { Check, Eye, Heart, RefreshCw } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Check, Eye, Heart, Maximize2, RefreshCw, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { DAILY_ARTWORKS, getDailyArtworkIndex, type DailyArtwork } from '../../data/dailyArtWorks';
 import type { ColorPalette } from '../../types';
 import { ToolCredit } from './ToolCredit';
@@ -19,6 +19,11 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
   const [archiveFilter, setArchiveFilter] = useState<'all' | 'favs' | 'seen'>('all');
   const [selectedQuiz, setSelectedQuiz] = useState<number | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [apiLoading, setApiLoading] = useState(true);
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const zoomTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const wasLightboxOpenRef = useRef(false);
 
   const [favs, setFavs] = useState<string[]>(() => {
     try {
@@ -61,12 +66,15 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
   useEffect(() => {
     let cancelled = false;
     setImageUrl(null);
+    setApiLoading(true);
+    setImgLoaded(false);
     setSelectedQuiz(null);
+    setLightboxOpen(false);
 
     const controller = new AbortController();
     const wikiQuery = `${art.title} ${art.artist}`;
     fetch(
-      `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(wikiQuery)}&gsrlimit=1&prop=pageimages&pithumbsize=720&format=json&origin=*`,
+      `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(wikiQuery)}&gsrlimit=1&prop=pageimages&pithumbsize=960&format=json&origin=*`,
       { signal: controller.signal }
     )
       .then((res) => (res.ok ? res.json() : null))
@@ -74,12 +82,13 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
         const pages = json?.query?.pages;
         const first = pages ? Object.values(pages)[0] : undefined;
         const src = first?.thumbnail?.source;
-        if (!cancelled && src) {
-          setImageUrl(src);
+        if (!cancelled) {
+          setImageUrl(src ?? null);
+          setApiLoading(false);
         }
       })
       .catch(() => {
-        // Fallback smoothly to our painterly palette preview plate
+        if (!cancelled) setApiLoading(false);
       });
 
     return () => {
@@ -87,6 +96,25 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
       controller.abort();
     };
   }, [art.id, art.title, art.artist]);
+
+  useEffect(() => {
+    if (lightboxOpen) {
+      wasLightboxOpenRef.current = true;
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          setLightboxOpen(false);
+        }
+      };
+      window.addEventListener('keydown', onKey, true);
+      return () => window.removeEventListener('keydown', onKey, true);
+    }
+    if (wasLightboxOpenRef.current) {
+      wasLightboxOpenRef.current = false;
+      zoomTriggerRef.current?.focus();
+    }
+  }, [lightboxOpen]);
 
   const isFav = favs.includes(art.id);
   const isSeen = seen.includes(art.id);
@@ -156,20 +184,45 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
       </div>
 
       {view === 'today' ? (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[270px_1fr]">
-          {/* Artwork visual / palette plate + Favorite & Seen actions */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(280px,380px)_1fr]">
+          {/* Artwork framed intact on a calm gallery mat + tap-to-zoom lightbox */}
           <div className="space-y-3">
-            <div className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)]">
+            <div className="group relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)] p-4 sm:p-5">
+              {(apiLoading || (imageUrl && !imgLoaded)) && (
+                <div className="absolute inset-4 flex animate-pulse flex-col items-center justify-center rounded-lg bg-[var(--border)]/50 text-center sm:inset-5">
+                  <span className="font-mono-meta text-[10px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+                    Loading plate…
+                  </span>
+                </div>
+              )}
               {imageUrl ? (
-                <img
-                  src={imageUrl}
-                  alt={`${art.title} by ${art.artist}`}
-                  onError={() => setImageUrl(null)}
-                  className="aspect-[4/5] w-full object-cover"
-                />
-              ) : (
+                <button
+                  ref={zoomTriggerRef}
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label={`Zoom into ${art.title}`}
+                  className={`relative flex w-full cursor-zoom-in items-center justify-center rounded-[4px] transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-subtle)] ${
+                    imgLoaded ? 'opacity-100' : 'opacity-0'
+                  }`}
+                >
+                  <img
+                    src={imageUrl}
+                    alt={`${art.title} by ${art.artist}`}
+                    onLoad={() => setImgLoaded(true)}
+                    onError={() => {
+                      setImageUrl(null);
+                      setImgLoaded(false);
+                    }}
+                    className="max-h-[420px] w-auto max-w-full rounded-[3px] border border-[var(--border)] object-contain shadow-[0_12px_32px_-12px_rgba(0,0,0,0.32)]"
+                  />
+                  <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[10.5px] font-medium text-white opacity-90 backdrop-blur-sm transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
+                    <Maximize2 className="h-3 w-3" />
+                    Zoom
+                  </span>
+                </button>
+              ) : !apiLoading ? (
                 <div
-                  className="flex aspect-[4/5] w-full flex-col justify-between p-5 text-white"
+                  className="flex aspect-[4/3] w-full flex-col justify-between rounded-lg p-5 text-white"
                   style={{
                     background: `linear-gradient(155deg, ${art.palette.colors[0]} 0%, ${art.palette.colors[2]} 70%, ${art.palette.colors[1]} 135%)`,
                   }}
@@ -193,7 +246,7 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
                     </div>
                   </div>
                 </div>
-              )}
+              ) : null}
             </div>
 
             <div className="flex gap-2">
@@ -388,6 +441,35 @@ export function DailyArtTool({ onSendStudyToCard }: DailyArtToolProps) {
         url="https://www.getdailyart.com/"
         description="Inspired by DailyArt’s Masterpiece of the Day, bite-sized art history stories, favorites & seen-in-real-life tracking, archive browser, and quick quizzes. Public-domain artwork previews courtesy of Wikimedia / Wikipedia where available."
       />
+
+      {/* Fullscreen gallery lightbox for close brushwork & value inspection */}
+      {lightboxOpen && imageUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Fullscreen view of ${art.title}`}
+          onClick={() => setLightboxOpen(false)}
+          className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#100f0e]/92 p-4 sm:p-8"
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            aria-label="Close fullscreen view"
+            className="absolute top-5 right-5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={imageUrl}
+            alt={`${art.title} by ${art.artist}`}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[82vh] max-w-[92vw] rounded-[3px] object-contain shadow-2xl"
+          />
+          <p className="mt-4 text-center text-[13px] text-white/80">
+            <span className="font-serif-display text-base text-white">{art.title}</span> — {art.artist} ({art.year})
+          </p>
+        </div>
+      )}
     </div>
   );
 }

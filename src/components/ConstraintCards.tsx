@@ -70,7 +70,13 @@ export function ConstraintCards({
               </div>
 
               {!focusMode && (
-                <div className="mt-3 flex items-center gap-1 border-t border-[var(--border)]/70 pt-2">
+                <div
+                  className={`mt-3 flex items-center gap-1 border-t border-[var(--border)]/60 pt-2 transition-opacity ${
+                    isLocked
+                      ? 'opacity-100'
+                      : 'opacity-100 [@media(hover:hover)]:opacity-55 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => onToggleLock(key)}

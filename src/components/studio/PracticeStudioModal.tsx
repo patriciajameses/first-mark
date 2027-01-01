@@ -34,6 +34,7 @@ interface PracticeStudioModalProps {
     title: string
   ) => void;
   onClose: () => void;
+  asPage?: boolean;
 }
 
 const TOOL_TABS: Array<{ id: StudioToolId; label: string }> = [
@@ -55,6 +56,7 @@ export function PracticeStudioModal({
   onSendCharacterToCard,
   onSendDailyStudyToCard,
   onClose,
+  asPage = false,
 }: PracticeStudioModalProps) {
   const [activeTool, setActiveTool] = useState<StudioToolId>(initialTool);
 
@@ -64,41 +66,53 @@ export function PracticeStudioModal({
 
   if (!open) return null;
 
-  return (
+  const inner = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
-      role="dialog"
-      aria-label="DIY Art School Practice Tools Studio"
+      className={
+        asPage
+          ? 'relative mx-auto flex w-full max-w-5xl flex-1 flex-col px-6 py-7 sm:py-10'
+          : 'relative z-10 flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-2xl'
+      }
     >
-      <div
-        className="absolute inset-0 bg-black/30 backdrop-blur-[2px]"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div className="relative z-10 flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-6 py-5 sm:px-8">
+        <div
+          className={`flex items-start justify-between gap-4 border-b border-[var(--border)] ${
+            asPage ? 'pb-5' : 'px-6 py-5 sm:px-8'
+          }`}
+        >
           <div>
             <span className="font-mono-meta inline-flex items-center gap-1.5 text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
               <Wrench className="h-3.5 w-3.5" />
-              DIY Art School · Practice &amp; Explore
+              DIY Art School · Studio
             </span>
-            <h2 className="font-serif-display mt-1 text-2xl text-[var(--ink)] sm:text-[28px]">
-              Interactive Practice Studio
-            </h2>
+            {asPage ? (
+              <h1 className="font-serif-display mt-1 text-2xl text-[var(--ink)] sm:text-[32px]">
+                Interactive Practice Studio
+              </h1>
+            ) : (
+              <h2 className="font-serif-display mt-1 text-2xl text-[var(--ink)] sm:text-[28px]">
+                Interactive Practice Studio
+              </h2>
+            )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close practice studio"
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          {!asPage && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close practice studio"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         {/* Tool Tabs */}
-        <div className="subtle-scroll overflow-x-auto border-b border-[var(--border)] px-6 py-3 sm:px-8">
+        <div
+          className={`subtle-scroll overflow-x-auto border-b border-[var(--border)] ${
+            asPage ? 'py-3.5' : 'px-6 py-3 sm:px-8'
+          }`}
+        >
           <div className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] p-1">
             {TOOL_TABS.map((t) => (
               <button
@@ -118,7 +132,13 @@ export function PracticeStudioModal({
         </div>
 
         {/* Active Tool Workspace */}
-        <div className="subtle-scroll flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+        <div
+          className={
+            asPage
+              ? 'flex-1 py-7'
+              : 'subtle-scroll flex-1 overflow-y-auto px-6 py-6 sm:px-8'
+          }
+        >
           {activeTool === 'dailyart' && (
             <DailyArtTool
               onSendStudyToCard={(promptText, constraint, palette, title) => {
@@ -151,6 +171,22 @@ export function PracticeStudioModal({
           {activeTool === 'brush' && <BrushPadTool />}
         </div>
       </div>
+  );
+
+  if (asPage) return inner;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+      role="dialog"
+      aria-label="DIY Art School Practice Tools Studio"
+    >
+      <div
+        className="absolute inset-0 bg-black/30 backdrop-blur-[2px]"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      {inner}
     </div>
   );
 }

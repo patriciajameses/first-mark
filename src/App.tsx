@@ -1,21 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  BookOpen,
   Bookmark,
   Check,
   Copy,
   GraduationCap,
   HelpCircle,
-  MapPin,
   Moon,
-  PenTool,
   RefreshCw,
   SlidersHorizontal,
   Sparkles,
   Sun,
   ThumbsDown,
-  Wrench,
   X,
 } from 'lucide-react';
 import type {
@@ -52,6 +48,8 @@ import type { StructuredExercise } from './data/schoolLibrary';
 import type { FundamentalDrill } from './data/fundamentals';
 import { playGentleChime } from './utils/chime';
 
+type AppRoute = 'prompt' | 'learn' | 'studio';
+
 const STORAGE_PREFS = 'first-mark:prefs:v2';
 const STORAGE_SAVED = 'first-mark:saved:v2';
 const STORAGE_LOG = 'first-mark:log:v1';
@@ -67,6 +65,12 @@ const EMPTY_LOCKS: LockState = {
   constraint: false,
   palette: false,
 };
+
+function parseRouteFromHash(): AppRoute {
+  const hash = window.location.hash.replace(/^#/, '').toLowerCase();
+  if (hash === 'learn' || hash === 'studio' || hash === 'prompt') return hash;
+  return 'prompt';
+}
 
 function defaultTimerMinutesFor(time: TimeEnergy): 5 | 10 | 25 {
   if (time === '10m') return 10;
@@ -153,6 +157,7 @@ function loadCompletedDrills(): string[] {
 }
 
 export default function App() {
+  const [route, setRoute] = useState<AppRoute>(() => parseRouteFromHash());
   const [theme, setTheme] = useState<ThemeMode>(loadTheme);
   const [prefs, setPrefs] = useState<UserPreferences | null>(loadPrefs);
   const [showSetup, setShowSetup] = useState<boolean>(() => loadPrefs() === null);
@@ -164,10 +169,8 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>('saved');
   const [goDeeperOpen, setGoDeeperOpen] = useState(false);
-  const [schoolOpen, setSchoolOpen] = useState(false);
   const [schoolTab, setSchoolTab] = useState<SchoolTab>('plan');
-  const [studioOpen, setStudioOpen] = useState(false);
-  const [studioTool, setStudioTool] = useState<StudioToolId>('color');
+  const [studioTool, setStudioTool] = useState<StudioToolId>('dailyart');
   const [careerSteps, setCareerSteps] = useState<string[]>(loadCareerSteps);
   const [completedDrills, setCompletedDrills] = useState<string[]>(loadCompletedDrills);
   const [logModalOpen, setLogModalOpen] = useState(false);
@@ -177,6 +180,32 @@ export default function App() {
   const [skipStreak, setSkipStreak] = useState(0);
   const [nudgeDismissed, setNudgeDismissed] = useState(false);
   const [promptKey, setPromptKey] = useState(0);
+
+  const navigate = useCallback((nextRoute: AppRoute) => {
+    setRoute(nextRoute);
+    if (nextRoute !== 'prompt') setFocusMode(false);
+    const targetHash = `#${nextRoute}`;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  // Keep route synced with browser Back/Forward & unknown hashes
+  useEffect(() => {
+    const syncHash = () => {
+      const parsed = parseRouteFromHash();
+      setRoute(parsed);
+      if (parsed !== 'prompt') setFocusMode(false);
+      const raw = window.location.hash.replace(/^#/, '').toLowerCase();
+      if (raw && raw !== 'prompt' && raw !== 'learn' && raw !== 'studio') {
+        window.history.replaceState(null, '', '#prompt');
+      }
+    };
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
 
   const activePrefs: UserPreferences = prefs ?? {
     intent: 'practice',
@@ -479,6 +508,7 @@ export default function App() {
   );
 
   const handleJustStart = useCallback(() => {
+    navigate('prompt');
     setFocusMode(true);
     setSkipStreak(0);
     setNudgeDismissed(false);
@@ -488,7 +518,7 @@ export default function App() {
     }
     setTimerRunning(true);
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [timerFinished, timerRemaining, timerTotalSeconds]);
+  }, [navigate, timerFinished, timerRemaining, timerTotalSeconds]);
 
   const handleOpenLogModal = useCallback(() => {
     setTimerRunning(false);
@@ -509,14 +539,12 @@ export default function App() {
       };
       setLogEntries((prev) => [entry, ...prev]);
 
-      // Mark saved card as done if it exists
       setSaved((prev) =>
         prev.map((item) =>
           item.prompt.id === currentPrompt.id ? { ...item, done: true } : item
         )
       );
 
-      // Completing a prompt teaches the taste profile that you enjoy this vibe & style
       setTaste((prev) => ({
         ...prev,
         likedVibes: {
@@ -649,9 +677,10 @@ export default function App() {
       setTimerRemaining(secs);
       setTimerRunning(false);
       setTimerFinished(false);
+      navigate('prompt');
       showToast(`Loaded "${drill.title}" (${drill.minutes}m)`);
     },
-    [currentPrompt, showToast]
+    [currentPrompt, navigate, showToast]
   );
 
   const handleStartExercise = useCallback(
@@ -673,9 +702,10 @@ export default function App() {
       setTimerRemaining(secs);
       setTimerRunning(false);
       setTimerFinished(false);
+      navigate('prompt');
       showToast(`Loaded "${exercise.title}" (${exercise.minutes}m)`);
     },
-    [currentPrompt, showToast]
+    [currentPrompt, navigate, showToast]
   );
 
   const handleUseStyleDrillFromLibrary = useCallback(
@@ -692,9 +722,10 @@ export default function App() {
       setShowSetup(false);
       setPromptKey((k) => k + 1);
       setLocks(EMPTY_LOCKS);
+      navigate('prompt');
       showToast(`Loaded ${vibe} style drill`);
     },
-    [currentPrompt, showToast]
+    [currentPrompt, navigate, showToast]
   );
 
   const handleApplyStudioPalette = useCallback(
@@ -704,9 +735,10 @@ export default function App() {
         palette,
       }));
       setLocks((prev) => ({ ...prev, palette: true }));
+      navigate('prompt');
       showToast(`Applied "${palette.name}" palette (locked)`);
     },
-    [showToast]
+    [navigate, showToast]
   );
 
   const handleSendCharacterToCard = useCallback(
@@ -724,9 +756,10 @@ export default function App() {
       setShowSetup(false);
       setPromptKey((k) => k + 1);
       setLocks(EMPTY_LOCKS);
+      navigate('prompt');
       showToast('Loaded character design brief onto card');
     },
-    [currentPrompt, showToast]
+    [currentPrompt, navigate, showToast]
   );
 
   const handleSendDailyStudyToCard = useCallback(
@@ -745,9 +778,10 @@ export default function App() {
       setShowSetup(false);
       setPromptKey((k) => k + 1);
       setLocks(EMPTY_LOCKS);
+      navigate('prompt');
       showToast(`Loaded "${title}" master study`);
     },
-    [currentPrompt, showToast]
+    [currentPrompt, navigate, showToast]
   );
 
   const handleResetTaste = useCallback(() => {
@@ -755,7 +789,7 @@ export default function App() {
     showToast('Taste profile reset');
   }, [showToast]);
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts — strictly scoped so non-prompt pages never mutate hidden card state
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -763,26 +797,56 @@ export default function App() {
         target &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
           target.isContentEditable);
       if (inInput) return;
 
+      // Esc only closes true overlays & focus mode — never yanks you out of Learn/Studio pages
       if (e.key === 'Escape') {
         if (logModalOpen) setLogModalOpen(false);
         else if (shortcutsOpen) setShortcutsOpen(false);
-        else if (studioOpen) setStudioOpen(false);
-        else if (schoolOpen) setSchoolOpen(false);
         else if (goDeeperOpen) setGoDeeperOpen(false);
         else if (drawerOpen) setDrawerOpen(false);
         else if (focusMode) {
           setFocusMode(false);
           setTimerRunning(false);
-        } else if (showSetup && prefs) {
+        } else if (route === 'prompt' && showSetup && prefs) {
           setShowSetup(false);
         }
         return;
       }
 
-      if (logModalOpen || studioOpen || schoolOpen || goDeeperOpen || drawerOpen || shortcutsOpen || showSetup) return;
+      if (logModalOpen || goDeeperOpen || drawerOpen || shortcutsOpen) return;
+
+      const key = e.key.toLowerCase();
+
+      // Global navigation shortcuts
+      if (key === 'l') {
+        e.preventDefault();
+        setSchoolTab('plan');
+        navigate('learn');
+        return;
+      }
+      if (key === 'p') {
+        e.preventDefault();
+        setStudioTool('dailyart');
+        navigate('studio');
+        return;
+      }
+      if (key === 'm') {
+        e.preventDefault();
+        setStudioTool('local');
+        navigate('studio');
+        return;
+      }
+      if (e.key === '?') {
+        e.preventDefault();
+        setShortcutsOpen(true);
+        return;
+      }
+
+      // Prompt-page-only shortcuts
+      if (route !== 'prompt' || showSetup) return;
 
       if (e.code === 'Space' && !focusMode) {
         e.preventDefault();
@@ -790,7 +854,7 @@ export default function App() {
       } else if (e.key === 'ArrowLeft' && !focusMode) {
         e.preventDefault();
         handleBack();
-      } else if (e.key.toLowerCase() === 'f') {
+      } else if (key === 'f') {
         e.preventDefault();
         if (focusMode) {
           setFocusMode(false);
@@ -798,51 +862,36 @@ export default function App() {
         } else {
           handleJustStart();
         }
-      } else if (e.key.toLowerCase() === 't') {
+      } else if (key === 't') {
         e.preventDefault();
         handleToggleTimerRun();
-      } else if (e.key.toLowerCase() === 's') {
+      } else if (key === 's') {
         e.preventDefault();
         handleToggleSave();
-      } else if (e.key.toLowerCase() === 'v' && !focusMode) {
+      } else if (key === 'v' && !focusMode) {
         e.preventDefault();
         handleSkipVibe();
-      } else if (e.key.toLowerCase() === 'g' && !focusMode) {
+      } else if (key === 'g' && !focusMode) {
         e.preventDefault();
         setGoDeeperOpen(true);
-      } else if (e.key.toLowerCase() === 'l' && !focusMode) {
-        e.preventDefault();
-        setSchoolTab('plan');
-        setSchoolOpen(true);
-      } else if (e.key.toLowerCase() === 'p' && !focusMode) {
-        e.preventDefault();
-        setStudioTool('color');
-        setStudioOpen(true);
-      } else if (e.key.toLowerCase() === 'm' && !focusMode) {
-        e.preventDefault();
-        setStudioTool('local');
-        setStudioOpen(true);
-      } else if (e.key.toLowerCase() === 'c') {
+      } else if (key === 'c') {
         e.preventDefault();
         handleCopyPrompt();
-      } else if (e.key === '?') {
-        e.preventDefault();
-        setShortcutsOpen(true);
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
+    route,
     logModalOpen,
-    studioOpen,
-    schoolOpen,
     goDeeperOpen,
     drawerOpen,
     shortcutsOpen,
     showSetup,
     prefs,
     focusMode,
+    navigate,
     handleRoll,
     handleBack,
     handleJustStart,
@@ -852,13 +901,16 @@ export default function App() {
     handleCopyPrompt,
   ]);
 
-  const showNudge = !showSetup && !focusMode && !nudgeDismissed && skipStreak >= 5;
+  const showNudge =
+    route === 'prompt' && !showSetup && !focusMode && !nudgeDismissed && skipStreak >= 5;
+
+  const journalCount = saved.length + logEntries.length;
 
   return (
     <div className="paper-grain relative flex min-h-screen flex-col">
-      {/* Subtle top header */}
-      <header className="relative z-20 mx-auto flex w-full max-w-4xl items-center justify-between px-6 pt-6 pb-2 transition-all duration-300">
-        {focusMode ? (
+      {/* Calm 4-destination top header */}
+      <header className="relative z-20 mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-5 pt-5 pb-2 sm:px-6">
+        {focusMode && route === 'prompt' ? (
           <>
             <span className="font-mono-meta text-[10.5px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
               Focus session · {INTENT_META[currentPrompt.intent].cardLabel}
@@ -889,9 +941,9 @@ export default function App() {
           <>
             <button
               type="button"
-              onClick={() => !showSetup && setShowSetup(true)}
+              onClick={() => navigate('prompt')}
               className="flex cursor-pointer items-center gap-2.5 text-left"
-              title="DIY Art School"
+              title="DIY Art School — Home"
             >
               <span
                 aria-hidden="true"
@@ -902,96 +954,47 @@ export default function App() {
               </span>
             </button>
 
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setStudioTool('local');
-                  setStudioOpen(true);
-                }}
-                aria-label="Art Around You — museums, galleries, workshops and local markets"
-                title="Art Around You (M)"
-                className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
-              >
-                <MapPin className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Near me</span>
-              </button>
+            <nav aria-label="Primary navigation" className="flex items-center gap-0.5 sm:gap-1">
+              {(
+                [
+                  { id: 'prompt', label: 'Prompt' },
+                  { id: 'learn', label: 'Learn' },
+                  { id: 'studio', label: 'Studio' },
+                ] as const
+              ).map((item) => {
+                const active = route === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => navigate(item.id)}
+                    className={`cursor-pointer rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors sm:text-[13px] ${
+                      active
+                        ? 'bg-[var(--ink)] text-[var(--bg)]'
+                        : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
 
               <button
                 type="button"
                 onClick={() => {
-                  setStudioTool('dailyart');
-                  setStudioOpen(true);
-                }}
-                aria-label="Interactive Practice Tools Studio"
-                title="Practice Tools & Daily Art (P)"
-                className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
-              >
-                <Wrench className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Tools</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setSchoolTab('plan');
-                  setSchoolOpen(true);
-                }}
-                aria-label="DIY Art School Library & Fundamentals"
-                title="Fundamentals, books, exercises, videos, artists, supplies & career (L)"
-                className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
-              >
-                <GraduationCap className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Library</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerTab('log');
+                  setDrawerTab(logEntries.length > 0 ? 'log' : 'saved');
                   setDrawerOpen(true);
                 }}
-                aria-label="My Sketchbook Log"
-                title="My Sketchbook Log"
-                className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+                aria-label="Journal — Saved prompts, Sketchbook Log, and Taste Profile"
+                className="flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-[12.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] sm:text-[13px]"
               >
-                <BookOpen className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Log</span>
-                {logEntries.length > 0 && (
+                <span>Journal</span>
+                {journalCount > 0 && (
                   <span className="font-mono-meta rounded-full bg-[var(--bg-subtle)] px-1.5 py-0.2 text-[10px] text-[var(--ink-muted)]">
-                    {logEntries.length}
+                    {journalCount}
                   </span>
                 )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerTab('saved');
-                  setDrawerOpen(true);
-                }}
-                aria-label="Saved prompts"
-                title="Saved prompts"
-                className="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
-              >
-                <Bookmark className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Saved</span>
-                {saved.length > 0 && (
-                  <span className="font-mono-meta rounded-full bg-[var(--bg-subtle)] px-1.5 py-0.2 text-[10px] text-[var(--ink-muted)]">
-                    {saved.length}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerTab('taste');
-                  setDrawerOpen(true);
-                }}
-                className="hidden cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] sm:flex"
-              >
-                <span>Taste</span>
               </button>
 
               <button
@@ -1001,7 +1004,7 @@ export default function App() {
                   theme === 'paper' ? 'Switch to night mode' : 'Switch to paper mode'
                 }
                 title={theme === 'paper' ? 'Studio night' : 'Warm paper'}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+                className="ml-0.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
               >
                 {theme === 'paper' ? (
                   <Moon className="h-4 w-4" />
@@ -1019,13 +1022,43 @@ export default function App() {
               >
                 <HelpCircle className="h-4 w-4" />
               </button>
-            </div>
+            </nav>
           </>
         )}
       </header>
 
-      {/* Main Content */}
-      {showSetup ? (
+      {/* Main Content — True Full-Page Views */}
+      {route === 'learn' ? (
+        <main className="relative z-10 flex flex-1 flex-col">
+          <SchoolModal
+            asPage
+            open
+            initialTab={schoolTab}
+            activeTool={activePrefs.tool}
+            completedCareerSteps={careerSteps}
+            completedDrills={completedDrills}
+            onToggleCareerStep={handleToggleCareerStep}
+            onToggleDrillComplete={handleToggleDrillComplete}
+            onPracticeFundamentalDrill={handlePracticeFundamentalDrill}
+            onStartExercise={handleStartExercise}
+            onUseStyleDrill={handleUseStyleDrillFromLibrary}
+            onOpenStudio={() => navigate('studio')}
+            onClose={() => navigate('prompt')}
+          />
+        </main>
+      ) : route === 'studio' ? (
+        <main className="relative z-10 flex flex-1 flex-col">
+          <PracticeStudioModal
+            asPage
+            open
+            initialTool={studioTool}
+            onApplyPalette={handleApplyStudioPalette}
+            onSendCharacterToCard={handleSendCharacterToCard}
+            onSendDailyStudyToCard={handleSendDailyStudyToCard}
+            onClose={() => navigate('prompt')}
+          />
+        </main>
+      ) : showSetup ? (
         <main className="relative z-10 flex flex-1 items-center justify-center">
           <OnboardingFlow
             initial={prefs}
@@ -1068,7 +1101,7 @@ export default function App() {
               boxShadow: focusMode ? 'none' : 'var(--shadow-card)',
             }}
           >
-            {/* Card top metadata + labeled Save / Not my vibe / Copy */}
+            {/* Card top metadata + labeled Go deeper / Save / Not my vibe / Copy */}
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono-meta text-[10.5px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
                 <span className="whitespace-nowrap">
@@ -1177,7 +1210,6 @@ export default function App() {
                 </div>
               ) : (
                 <>
-                  {/* 3-Part Lock & Swap cards (The What / Style Direction / Mini Constraint) + Palette */}
                   <ConstraintCards
                     prompt={currentPrompt}
                     locks={locks}
@@ -1186,7 +1218,6 @@ export default function App() {
                     onCopyHex={handleCopyHex}
                   />
 
-                  {/* Built-in "Just Start" 5 / 10 / 25-min Timer right on the card */}
                   <FocusTimer
                     variant="inline"
                     totalSeconds={timerTotalSeconds}
@@ -1205,7 +1236,6 @@ export default function App() {
               )}
             </div>
 
-            {/* Focus Mode expanded timer */}
             {focusMode && (
               <div className="mt-9 flex justify-center border-t border-[var(--border)] pt-8">
                 <FocusTimer
@@ -1239,7 +1269,7 @@ export default function App() {
                     onClick={handleJustStart}
                     className="cursor-pointer font-medium text-[var(--ink)] underline decoration-[var(--accent)] underline-offset-2"
                   >
-                    Just start ({currentTimerMinutes}m)
+                    Start ({currentTimerMinutes}m)
                   </button>
                   .
                 </p>
@@ -1255,10 +1285,10 @@ export default function App() {
             </div>
           )}
 
-          {/* Bottom card actions */}
+          {/* Decluttered bottom card actions (no duplicate Focus pill!) */}
           {!focusMode && (
             <div className="mt-5 flex w-full flex-col items-center gap-3">
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <div className="flex items-center justify-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleBack}
@@ -1273,19 +1303,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleRoll()}
-                  className="group flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-5 text-[13.5px] font-medium text-[var(--ink)] transition-all hover:border-[var(--ink)] active:scale-[0.98]"
+                  className="group flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-[13.5px] font-medium text-[var(--bg)] transition-opacity hover:opacity-90 active:scale-[0.98]"
                 >
                   <RefreshCw className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-180" />
                   <span>{anyLocked ? 'Swap unlocked' : 'New prompt'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleJustStart}
-                  className="flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[var(--ink)] px-5 text-[13.5px] font-medium text-[var(--bg)] transition-all hover:opacity-90 active:scale-[0.98]"
-                >
-                  <PenTool className="h-3.5 w-3.5" />
-                  <span>Focus mode · {currentTimerMinutes}m</span>
                 </button>
               </div>
 
@@ -1293,8 +1314,8 @@ export default function App() {
                 <span className="text-[var(--ink-secondary)]">space</span> new ·{' '}
                 <span className="text-[var(--ink-secondary)]">g</span> go deeper ·{' '}
                 <span className="text-[var(--ink-secondary)]">s</span> save ·{' '}
-                <span className="text-[var(--ink-secondary)]">v</span> not my vibe ·{' '}
-                <span className="text-[var(--ink-secondary)]">f</span> focus mode
+                <span className="text-[var(--ink-secondary)]">l</span> learn ·{' '}
+                <span className="text-[var(--ink-secondary)]">p</span> studio
               </p>
             </div>
           )}
@@ -1303,12 +1324,12 @@ export default function App() {
 
       {/* Quiet footer */}
       <footer
-        className={`relative z-10 mx-auto w-full max-w-4xl px-6 pb-5 text-center transition-opacity duration-300 ${
-          focusMode ? 'pointer-events-none opacity-0' : 'opacity-100'
+        className={`relative z-10 mx-auto w-full max-w-5xl px-6 pb-5 text-center transition-opacity duration-300 ${
+          focusMode && route === 'prompt' ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
       >
         <p className="text-[12px] text-[var(--ink-muted)]">
-          {showSetup
+          {route === 'prompt' && showSetup
             ? 'One card at a time. No endless scrolling.'
             : INTENT_META[activePrefs.intent].hint}
         </p>
@@ -1324,7 +1345,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Saved / Log / Taste Profile Drawer */}
+      {/* Journal Slide-Over Drawer (Saved / Log / Your taste) */}
       <SavedDrawer
         open={drawerOpen}
         initialTab={drawerTab}
@@ -1343,6 +1364,7 @@ export default function App() {
           setTimerRemaining(secs);
           setTimerRunning(false);
           setTimerFinished(false);
+          navigate('prompt');
         }}
         onToggleDone={(id) =>
           setSaved((prev) =>
@@ -1370,7 +1392,7 @@ export default function App() {
         onResetTaste={handleResetTaste}
       />
 
-      {/* Version 2: DIY Art School "Go Deeper" Drawer */}
+      {/* Go Deeper Drawer */}
       <GoDeeperDrawer
         open={goDeeperOpen}
         prompt={currentPrompt}
@@ -1378,37 +1400,12 @@ export default function App() {
         onClose={() => setGoDeeperOpen(false)}
         onUseDrill={handleUseDrillFromGuide}
         onOpenLibrary={() => {
-          setSchoolTab('fundamentals');
-          setSchoolOpen(true);
+          setSchoolTab('plan');
+          navigate('learn');
         }}
       />
 
-      {/* Post-Version 2: Full DIY Art School Library */}
-      <SchoolModal
-        open={schoolOpen}
-        initialTab={schoolTab}
-        activeTool={activePrefs.tool}
-        completedCareerSteps={careerSteps}
-        completedDrills={completedDrills}
-        onToggleCareerStep={handleToggleCareerStep}
-        onToggleDrillComplete={handleToggleDrillComplete}
-        onPracticeFundamentalDrill={handlePracticeFundamentalDrill}
-        onStartExercise={handleStartExercise}
-        onUseStyleDrill={handleUseStyleDrillFromLibrary}
-        onClose={() => setSchoolOpen(false)}
-      />
-
-      {/* Interactive Practice Studio — native tools inspired by DailyArt, OpenStreetMap, Adobe Color, Sketchfab, Bodies in Motion, Vishopper, CDR, Drawabox & Ctrl+Paint */}
-      <PracticeStudioModal
-        open={studioOpen}
-        initialTool={studioTool}
-        onApplyPalette={handleApplyStudioPalette}
-        onSendCharacterToCard={handleSendCharacterToCard}
-        onSendDailyStudyToCard={handleSendDailyStudyToCard}
-        onClose={() => setStudioOpen(false)}
-      />
-
-      {/* Sketchbook Log Modal (opens on timer end or tapping Done) */}
+      {/* Sketchbook Log Modal */}
       <SketchbookLogModal
         open={logModalOpen}
         prompt={currentPrompt}

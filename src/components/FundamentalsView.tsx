@@ -1,5 +1,5 @@
-import { ArrowUpRight, BookOpen, Check, PlayCircle, Sparkles } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, PlayCircle, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ART_FUNDAMENTALS,
   type FundamentalDrill,
@@ -12,6 +12,7 @@ interface FundamentalsViewProps {
   initialFundamental?: FundamentalId;
   onToggleDrillComplete: (drillId: string) => void;
   onPracticeDrill: (drill: FundamentalDrill) => void;
+  onOpenStudio?: () => void;
 }
 
 export function FundamentalsView({
@@ -19,15 +20,29 @@ export function FundamentalsView({
   initialFundamental = 'line',
   onToggleDrillComplete,
   onPracticeDrill,
+  onOpenStudio,
 }: FundamentalsViewProps) {
   const [selectedId, setSelectedId] = useState<FundamentalId>(initialFundamental);
+  const articleRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (initialFundamental) setSelectedId(initialFundamental);
   }, [initialFundamental]);
 
-  const active =
-    ART_FUNDAMENTALS.find((f) => f.id === selectedId) ?? ART_FUNDAMENTALS[0];
+  const activeIndex = ART_FUNDAMENTALS.findIndex((f) => f.id === selectedId);
+  const active = ART_FUNDAMENTALS[activeIndex] ?? ART_FUNDAMENTALS[0];
+  const prevFund = activeIndex > 0 ? ART_FUNDAMENTALS[activeIndex - 1] : null;
+  const nextFund =
+    activeIndex >= 0 && activeIndex < ART_FUNDAMENTALS.length - 1
+      ? ART_FUNDAMENTALS[activeIndex + 1]
+      : null;
+
+  const goTo = (id: FundamentalId) => {
+    setSelectedId(id);
+    requestAnimationFrame(() => {
+      articleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   const totalDrills = ART_FUNDAMENTALS.reduce((sum, f) => sum + f.drills.length, 0);
 
@@ -57,7 +72,7 @@ export function FundamentalsView({
               <button
                 key={fund.id}
                 type="button"
-                onClick={() => setSelectedId(fund.id)}
+                onClick={() => goTo(fund.id)}
                 className={`flex shrink-0 cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-left text-[12.5px] transition-colors ${
                   isActive
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--ink)]'
@@ -83,7 +98,7 @@ export function FundamentalsView({
       </nav>
 
       {/* Active in-depth lesson */}
-      <article className="min-w-0 flex-1 space-y-6">
+      <article ref={articleRef} className="min-w-0 max-w-[68ch] flex-1 space-y-6 scroll-mt-6">
         <header>
           <span className="font-mono-meta text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
             Foundation {active.order} of {ART_FUNDAMENTALS.length}
@@ -248,6 +263,48 @@ export function FundamentalsView({
             </a>
           </div>
         </section>
+
+        {/* Editorial Previous / Next lesson flow */}
+        <nav
+          aria-label="Lesson pagination"
+          className="flex items-center justify-between gap-3 border-t border-[var(--border)] pt-5"
+        >
+          {prevFund ? (
+            <button
+              type="button"
+              onClick={() => goTo(prevFund.id)}
+              className="flex max-w-[48%] cursor-pointer items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-2 text-[12.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">
+                {prevFund.order}. {prevFund.shortTitle}
+              </span>
+            </button>
+          ) : (
+            <span />
+          )}
+          {nextFund ? (
+            <button
+              type="button"
+              onClick={() => goTo(nextFund.id)}
+              className="flex max-w-[48%] cursor-pointer items-center gap-2 rounded-full bg-[var(--ink)] px-4 py-2 text-[12.5px] font-medium text-[var(--bg)] transition-opacity hover:opacity-90"
+            >
+              <span className="truncate">
+                Next: {nextFund.order}. {nextFund.shortTitle}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+            </button>
+          ) : onOpenStudio ? (
+            <button
+              type="button"
+              onClick={onOpenStudio}
+              className="flex max-w-[48%] cursor-pointer items-center gap-2 rounded-full bg-[var(--ink)] px-4 py-2 text-[12.5px] font-medium text-[var(--bg)] transition-opacity hover:opacity-90"
+            >
+              <span className="truncate">Open Practice Studio</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+            </button>
+          ) : null}
+        </nav>
       </article>
     </div>
   );

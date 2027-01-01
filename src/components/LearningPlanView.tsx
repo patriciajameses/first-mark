@@ -6,7 +6,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ART_FUNDAMENTALS, type FundamentalId } from '../data/fundamentals';
 
 type GoalStatus = 'planned' | 'active' | 'achieved';
@@ -92,6 +92,9 @@ interface LearningPlanViewProps {
 export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
   const [goals, setGoals] = useState<LearningGoal[]>(loadGoals);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const pendingFocusRef = useRef<string | null>(null);
   const [startMonth, setStartMonth] = useState<string>(() => {
     try {
       return (
@@ -112,6 +115,19 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
       // ignore
     }
   }, [goals]);
+
+  useEffect(() => {
+    const id = pendingFocusRef.current;
+    if (!id) return;
+    pendingFocusRef.current = null;
+    requestAnimationFrame(() => {
+      rowRefs.current[id]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const target = goals.find((g) => g.id === id);
+      if (target && target.text.trim() === '') {
+        inputRefs.current[id]?.focus();
+      }
+    });
+  }, [goals, expandedId]);
 
   useEffect(() => {
     try {
@@ -298,6 +314,9 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
           return (
             <div
               key={goal.id}
+              ref={(el) => {
+                rowRefs.current[goal.id] = el;
+              }}
               className={`rounded-2xl border p-4 transition-colors ${
                 goal.status === 'achieved'
                   ? 'border-[#5a8b78]/45 bg-[#5a8b78]/10'
@@ -323,6 +342,9 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
                 </button>
 
                 <input
+                  ref={(el) => {
+                    inputRefs.current[goal.id] = el;
+                  }}
                   type="text"
                   value={goal.text}
                   onChange={(e) => updateGoal(goal.id, { text: e.target.value })}
@@ -493,23 +515,80 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
         </div>
       </div>
 
-      {/* Calm 12-Month Pace Overview */}
+      {/* Calm 12-Month Pace Overview — clickable to jump to or add a goal for that month */}
       <div>
-        <span className="font-mono-meta mb-2.5 block text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-          12-month pace overview (recommended ~1 goal/month)
-        </span>
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+            12-month pace overview · click any month to focus or add
+          </span>
+          <span className="flex items-center gap-3 text-[11px] text-[var(--ink-muted)]">
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full border border-[var(--ink-muted)]" />
+              Blank
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-[var(--ink-secondary)]" />
+              Planned
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+              Active
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-[#4b7c68]" />
+              Achieved
+            </span>
+          </span>
+        </div>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
-            const monthGoals = filledGoals.filter((g) => g.month === m);
+            const assignedGoals = goals.filter((g) => g.month === m);
+            const filledMonthGoals = assignedGoals.filter((g) => g.text.trim().length > 0);
             const allDone =
-              monthGoals.length > 0 && monthGoals.every((g) => g.status === 'achieved');
+              filledMonthGoals.length > 0 &&
+              filledMonthGoals.every((g) => g.status === 'achieved');
+            const handleMonthClick = () => {
+              const existing = goals.find((g) => g.month === m);
+              if (existing) {
+                setExpandedId(existing.id);
+                pendingFocusRef.current = existing.id;
+              } else {
+                const empty = goals.find((g) => g.text.trim() === '' && g.month === null);
+                if (empty) {
+                  updateGoal(empty.id, { month: m });
+                  setExpandedId(empty.id);
+                  pendingFocusRef.current = empty.id;
+                } else {
+                  const created = makeGoal({ month: m });
+                  setGoals((prev) => [...prev, created]);
+                  setExpandedId(created.id);
+                  pendingFocusRef.current = created.id;
+                }
+              }
+            };
+            const ariaDesc =
+              assignedGoals.length === 0
+                ? `Month ${m}: no goal yet, click to add`
+                : filledMonthGoals.length === 0
+                  ? `Month ${m}: ${assignedGoals.length} blank slot assigned`
+                  : `Month ${m}: ${filledMonthGoals.length} goal${filledMonthGoals.length > 1 ? 's' : ''}, ${filledMonthGoals.filter((g) => g.status === 'achieved').length} achieved`;
             return (
-              <div
+              <button
                 key={m}
-                className={`rounded-xl border p-2.5 text-center ${
+                type="button"
+                onClick={handleMonthClick}
+                aria-label={ariaDesc}
+                title={
+                  filledMonthGoals.length > 0
+                    ? filledMonthGoals.map((g) => g.text).join(' • ')
+                    : assignedGoals.length > 0
+                      ? `Month ${m}: blank goal slot`
+                      : `Add a goal for Month ${m}`
+                }
+                className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-colors hover:border-[var(--accent)] ${
                   allDone
                     ? 'border-[#4b7c68] bg-[#5a8b78]/18'
-                    : monthGoals.length > 0
+                    : assignedGoals.length > 0
                       ? 'border-[var(--accent)]/40 bg-[var(--surface-elevated)]'
                       : 'border-[var(--border)] bg-[var(--bg)]/45'
                 }`}
@@ -517,14 +596,30 @@ export function LearningPlanView({ onOpenFundamental }: LearningPlanViewProps) {
                 <span className="font-mono-meta block text-[10px] text-[var(--ink-muted)]">
                   M{m}
                 </span>
-                <span className="mt-0.5 block truncate text-[11px] font-medium text-[var(--ink)]">
-                  {monthGoals.length === 0
-                    ? '—'
-                    : monthGoals.length === 1
-                      ? monthGoals[0].text
-                      : `${monthGoals.length} goals`}
+                <span className="mt-1 flex min-h-[18px] items-center justify-center gap-1">
+                  {assignedGoals.length === 0 ? (
+                    <span className="text-[11px] text-[var(--ink-muted)]">+</span>
+                  ) : (
+                    assignedGoals.map((g) => {
+                      const isBlank = g.text.trim().length === 0;
+                      return (
+                        <span
+                          key={g.id}
+                          className={`h-2 w-2 rounded-full ${
+                            isBlank
+                              ? 'border border-[var(--ink-muted)] bg-transparent'
+                              : g.status === 'achieved'
+                                ? 'bg-[#4b7c68]'
+                                : g.status === 'active'
+                                  ? 'bg-[var(--accent)]'
+                                  : 'bg-[var(--ink-secondary)]'
+                          }`}
+                        />
+                      );
+                    })
+                  )}
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>

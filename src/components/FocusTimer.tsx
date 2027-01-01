@@ -140,9 +140,10 @@ export function FocusTimer({
                 onClick={onExpandFocus}
                 aria-label="Open distraction-free focus mode"
                 title="Focus mode (F)"
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
+                className="flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[var(--border)] px-2.5 text-[11.5px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
               >
-                <Maximize2 className="h-3.5 w-3.5" />
+                <Maximize2 className="h-3 w-3" />
+                <span>Focus</span>
               </button>
             )}
           </div>
